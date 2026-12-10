@@ -1,29 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In · UM Library Noise Monitor</title>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
             <line x1="12" y1="19" x2="12" y2="22"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">UM Library Collaboration Room</div>
-          <div class="brand-sub">Portal Authentication</div>
-        </div>
+        <span class="brand-wordmark">
+          <span class="brand-bold">UM Library</span>
+          <span class="brand-regular">Portal Auth</span>
+        </span>
       </a>
       <div class="topbar-actions">
-        <a class="btn btn-sm" href="/">Back to Home</a>
+        <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
+        <a class="nav-btn-ghost" href="/">Back to Home</a>
       </div>
     </div>
   </header>
@@ -31,7 +33,7 @@
   <main class="auth-shell">
     <section class="panel" aria-label="Account Sign In and Registration">
       <div style="margin-bottom: 18px;">
-        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;" id="auth-heading">Sign in to UM Library</h1>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-strong);" id="auth-heading">Sign in as Student</h1>
         <p class="panel-subtitle" style="margin-top: 4px;">Choose your role to continue to your Student Profile or the Librarian Web Dashboard.</p>
       </div>
 

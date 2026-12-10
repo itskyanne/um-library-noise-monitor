@@ -1,99 +1,136 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Librarian Web Dashboard · UM Library Noise Monitor</title>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/admin.html">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
+      <div class="row" style="gap: 10px;">
+        <button type="button" class="nav-icon-btn mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
-        </div>
-        <div>
-          <div class="brand-title">Librarian Web Dashboard</div>
-          <div class="brand-sub" id="staff-identity">UM Library Staff Console</div>
-        </div>
-      </a>
+        </button>
+        <a class="brand" href="/admin.html">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <span class="brand-wordmark">
+            <span class="brand-bold">UM Library</span>
+            <span class="brand-regular">Librarian Console</span>
+          </span>
+        </a>
+      </div>
 
       <div class="topbar-actions">
-        <span id="storage-mode-pill" class="pill"><span class="pill-dot"></span>Storage</span>
-        <span id="esp-status-pill" class="pill"><span class="pill-dot"></span>Connecting...</span>
-        <button type="button" class="btn btn-sm" onclick="resetDemoState()">Reset Demo Data</button>
-        <button type="button" class="btn btn-sm" onclick="signOut()">Sign Out</button>
+        <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
+        <button type="button" class="nav-btn-ghost" onclick="resetDemoState()">Reset Demo</button>
+        <button type="button" class="nav-btn-solid" onclick="signOut()">Sign Out</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Active Binding Tap Banner -->
-    <div id="pairing-banner" class="notice notice-maroon" style="display: none; margin-bottom: 20px;">
-      <div>
-        <strong>Binding Tap Active:</strong> Waiting for physical RFID card tap at the ESP32 reader for
-        <strong id="pairing-target-name">Student</strong>.
-      </div>
-      <button type="button" class="btn btn-sm btn-danger" onclick="cancelPairing()">Cancel Binding</button>
-    </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- PANEL 1: Live Telemetry Strip -->
-    <section class="telemetry-strip" aria-label="Live Room Telemetry">
-      <div class="metric-block">
-        <div class="row-between">
-          <span class="metric-label">Live Sound Level</span>
-          <span id="noise-badge" class="pill pill-ok">Quiet</span>
+  <div class="docs-shell">
+    <!-- 300px Sticky Left Sidebar (design-system.md) -->
+    <aside id="admin-sidebar" class="sidebar" aria-label="Dashboard Navigation">
+      <div class="sidebar-sticky">
+        <div class="notice" style="flex-direction: column; gap: 8px;">
+          <div style="font-size: 13px; font-weight: 700; color: var(--ink-strong);" id="staff-identity">UM Library Staff</div>
+          <div class="row" style="gap: 6px;">
+            <span id="esp-status-pill" class="pill"><span class="pill-dot"></span>ESP32 Offline</span>
+            <span id="storage-mode-pill" class="pill"><span class="pill-dot"></span>Storage</span>
+          </div>
         </div>
-        <div class="row" style="align-items: baseline;">
-          <span class="metric-value mono" id="db-readout">--.- dB</span>
-          <span class="metric-note mono">Raw: <span id="raw-readout">0</span> / <span id="raw-limit">950</span></span>
+
+        <div>
+          <div class="sidebar-group-title">Room 1 Controls</div>
+          <nav class="sidebar-nav">
+            <a class="sidebar-link active" href="#sec-telemetry" onclick="toggleSidebar(false)">Live Telemetry</a>
+            <a class="sidebar-link" href="#sec-profiles" onclick="toggleSidebar(false)">Noise Profiles</a>
+            <a class="sidebar-link" href="#sec-policy" onclick="toggleSidebar(false)">Room Policy &amp; Quorum</a>
+          </nav>
         </div>
-        <div class="meter-track" style="margin-top: 6px;">
-          <div id="meter-fill" class="meter-fill"></div>
-          <div id="meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+
+        <div>
+          <div class="sidebar-group-title">Students &amp; Desk</div>
+          <nav class="sidebar-nav">
+            <a class="sidebar-link" href="#sec-occupants" onclick="toggleSidebar(false)">Active Occupants</a>
+            <a class="sidebar-link" href="#sec-binding" onclick="toggleSidebar(false)">Card Binding Desk</a>
+            <a class="sidebar-link" href="#sec-directory" onclick="toggleSidebar(false)">Student Directory</a>
+            <a class="sidebar-link" href="#sec-logs" onclick="toggleSidebar(false)">Activity Log</a>
+          </nav>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+          <a class="sidebar-link" href="/">View Public Landing Page</a>
         </div>
       </div>
+    </aside>
 
-      <div class="metric-block">
-        <span class="metric-label">Room Session</span>
-        <div class="metric-value" style="font-size: 22px;" id="session-status-text">Available</div>
-        <span class="metric-note tabular" id="occupants-summary">0 / 8 inside · Min 3</span>
+    <!-- Main Scrollable Operational Workspace -->
+    <main class="docs-main">
+      <!-- Active Binding Tap Banner -->
+      <div id="pairing-banner" class="notice notice-maroon" style="display: none; margin-bottom: 20px;">
+        <div>
+          <strong>Binding Tap Active:</strong> Waiting for physical RFID card tap at the ESP32 reader for
+          <strong id="pairing-target-name">Student</strong>.
+        </div>
+        <button type="button" class="btn btn-sm btn-danger" onclick="cancelPairing()">Cancel Binding</button>
       </div>
 
-      <div class="metric-block">
-        <span class="metric-label">Session Strikes</span>
-        <div class="metric-value tabular" id="strikes-summary">0 / 3</div>
-        <span class="metric-note" id="cooldown-summary">10s strike cooldown</span>
-      </div>
+      <!-- PANEL 1: Live Telemetry Strip -->
+      <section id="sec-telemetry" class="telemetry-strip" aria-label="Live Room Telemetry" style="scroll-margin-top: 95px;">
+        <div class="metric-block">
+          <div class="row-between">
+            <span class="metric-label">Live Sound Level</span>
+            <span id="noise-badge" class="pill">Sensor Offline</span>
+          </div>
+          <div class="row" style="align-items: baseline;">
+            <span class="metric-value mono" id="db-readout">--.- dB</span>
+            <span class="metric-note mono">Raw: <span id="raw-readout">--</span> / <span id="raw-limit">950</span></span>
+          </div>
+          <div class="meter-track" style="margin-top: 6px;">
+            <div id="meter-fill" class="meter-fill"></div>
+            <div id="meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+          </div>
+        </div>
 
-      <div class="metric-block">
-        <span class="metric-label">Active Noise Profile</span>
-        <div class="metric-value" style="font-size: 20px;" id="active-profile-name">Group Discussion</div>
-        <span class="metric-note mono">Threshold: <span id="threshold-summary">75.0</span> dB</span>
-      </div>
-    </section>
+        <div class="metric-block">
+          <span class="metric-label">Room Session</span>
+          <div class="metric-value" style="font-size: 22px;" id="session-status-text">Available</div>
+          <span class="metric-note tabular" id="occupants-summary">0 / 8 inside · Min 3</span>
+        </div>
 
-    <div class="grid-main-side">
-      <!-- LEFT COLUMN: Noise Profiles + Room Policy + Activity Log -->
+        <div class="metric-block">
+          <span class="metric-label">Session Strikes</span>
+          <div class="metric-value tabular" id="strikes-summary">0 / 3</div>
+          <span class="metric-note" id="cooldown-summary">10s strike cooldown</span>
+        </div>
+
+        <div class="metric-block">
+          <span class="metric-label">Active Noise Profile</span>
+          <div class="metric-value" style="font-size: 20px;" id="active-profile-name">Group Discussion</div>
+          <span class="metric-note mono">Threshold: <span id="threshold-summary">75.0</span> dB</span>
+        </div>
+      </section>
+
       <div class="stack">
         <!-- PANEL 2: Noise Profile Manager -->
-        <section class="panel" aria-label="Noise Profile Manager">
+        <section id="sec-profiles" class="panel" aria-label="Noise Profile Manager" style="scroll-margin-top: 95px;">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-                  <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-                  <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-                  <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-                </svg>
-                Noise Profile Manager
-              </h2>
+              <h2 class="panel-title">Noise Profile Manager</h2>
               <p class="panel-subtitle">Save, rename, adjust, and activate presets. Changes sync to the ESP32 within 2 seconds.</p>
             </div>
             <button type="button" id="calibrate-btn" class="btn btn-sm btn-ok" onclick="runAutoCalibrate()">
@@ -101,10 +138,8 @@
             </button>
           </div>
 
-          <!-- Saved Presets List -->
           <div id="profiles-list" class="profile-list" style="margin-bottom: 18px;"></div>
 
-          <!-- Live Threshold Adjuster for Active Profile -->
           <div class="notice" style="flex-direction: column; align-items: stretch; margin-bottom: 18px;">
             <div class="row-between">
               <strong style="font-size: 13.5px;">Fine-Tune Active Profile (<span id="slider-profile-name">Group Discussion</span>)</strong>
@@ -118,7 +153,6 @@
             </div>
           </div>
 
-          <!-- Create / Save New Noise Profile -->
           <form id="new-profile-form" class="grid-2" style="gap: 10px; align-items: end;" onsubmit="createNoiseProfile(event)">
             <div class="field">
               <label for="new-prof-name">New Profile Name</label>
@@ -139,15 +173,10 @@
         </section>
 
         <!-- PANEL 3: Room Policy & Session Controls -->
-        <section class="panel" aria-label="Room Policy and Session Controls">
+        <section id="sec-policy" class="panel" aria-label="Room Policy and Session Controls" style="scroll-margin-top: 95px;">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-                Room Policy &amp; Session Controls
-              </h2>
+              <h2 class="panel-title">Room Policy &amp; Session Controls</h2>
               <p class="panel-subtitle">Configure group quorum, customizable strike limits, and email rules.</p>
             </div>
           </div>
@@ -195,66 +224,33 @@
           </div>
         </section>
 
-        <!-- PANEL 5: Activity & Violation Log -->
-        <section class="panel" aria-label="Activity and Violation Log">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Activity &amp; Violation Log</h2>
-              <p class="panel-subtitle">Live stream of check-ins, noise strikes, card bindings, and policy changes.</p>
+        <!-- PANEL 4A & 4B: Occupants + Card Binding Desk -->
+        <div class="grid-2">
+          <section id="sec-occupants" class="panel" aria-label="Current Room Occupants" style="scroll-margin-top: 95px;">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Active Occupants</h2>
+                <p class="panel-subtitle">Students currently tapped into Room 1.</p>
+              </div>
+              <span class="pill pill-maroon tabular" id="occ-count-badge">0 inside</span>
             </div>
-            <div class="row">
-              <select id="log-filter" class="select" style="width: auto; padding: 6px 10px; font-size: 13px;" onchange="renderLogs()">
-                <option value="ALL">All Events</option>
-                <option value="STRIKE">Strikes &amp; Bans</option>
-                <option value="ROOM">Check-In / Out</option>
-                <option value="CARD">Card Binding</option>
-                <option value="PROFILE">Noise Profiles</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Event</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="logs-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+            <div id="occupants-list"></div>
+          </section>
 
-      <!-- RIGHT COLUMN: Occupants + Card Binding Queue + Student Directory -->
-      <div class="stack">
-        <!-- PANEL 4A: Active Occupants -->
-        <section class="panel" aria-label="Current Room Occupants">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Active Occupants</h2>
-              <p class="panel-subtitle">Students currently tapped into Collaboration Room 1.</p>
+          <section id="sec-binding" class="panel" aria-label="RFID Registration Requests" style="scroll-margin-top: 95px;">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Card Binding Desk</h2>
+                <p class="panel-subtitle">Approve requests and trigger a Binding Tap on the ESP32.</p>
+              </div>
+              <span class="pill pill-gold tabular" id="req-count-badge">0 pending</span>
             </div>
-            <span class="pill pill-maroon tabular" id="occ-count-badge">0 inside</span>
-          </div>
-          <div id="occupants-list"></div>
-        </section>
+            <div id="requests-list"></div>
+          </section>
+        </div>
 
-        <!-- PANEL 4B: Registration Requests & Card Binding Desk -->
-        <section class="panel" aria-label="RFID Registration Requests">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Card Binding Desk</h2>
-              <p class="panel-subtitle">Approve student requests and trigger a Binding Tap on the ESP32.</p>
-            </div>
-            <span class="pill pill-gold tabular" id="req-count-badge">0 pending</span>
-          </div>
-          <div id="requests-list"></div>
-        </section>
-
-        <!-- PANEL 4C: Registered Students & Manual Strike Controls -->
-        <section class="panel" aria-label="Registered Students">
+        <!-- PANEL 4C: Student Directory -->
+        <section id="sec-directory" class="panel" aria-label="Registered Students" style="scroll-margin-top: 95px;">
           <div class="panel-header">
             <div>
               <h2 class="panel-title">Student Directory &amp; Strikes</h2>
@@ -275,14 +271,42 @@
             </table>
           </div>
         </section>
+
+        <!-- PANEL 5: Activity & Violation Log -->
+        <section id="sec-logs" class="panel" aria-label="Activity and Violation Log" style="scroll-margin-top: 95px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Activity &amp; Violation Log</h2>
+              <p class="panel-subtitle">Live history of check-ins, noise strikes, card bindings, and policy changes.</p>
+            </div>
+            <select id="log-filter" class="select" style="width: auto; padding: 6px 10px; font-size: 13px;" onchange="renderLogs()">
+              <option value="ALL">All Events</option>
+              <option value="STRIKE">Strikes &amp; Bans</option>
+              <option value="ROOM">Check-In / Out</option>
+              <option value="CARD">Card Binding</option>
+              <option value="PROFILE">Noise Profiles</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Role guard
     const storedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
     if (!storedUser || storedUser.role !== 'librarian') {
       window.location.href = '/login.html?role=librarian';
@@ -290,13 +314,16 @@
       document.getElementById('staff-identity').textContent = `${storedUser.name} (${storedUser.email})`;
     }
 
-    let state = {
-      roomState: null,
-      noiseProfiles: [],
-      students: [],
-      requests: [],
-      logs: []
-    };
+    function toggleSidebar(forceState) {
+      const sb = document.getElementById('admin-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const open = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+
+    let state = { roomState: null, noiseProfiles: [], students: [], requests: [], logs: [] };
+    let lastSliderTouch = 0;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -364,7 +391,7 @@
       }
 
       const espPill = document.getElementById('esp-status-pill');
-      if (r.esp32Online) {
+      if (online) {
         espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
         espPill.className = 'pill pill-ok';
       } else {
@@ -381,13 +408,11 @@
       document.getElementById('strikes-summary').textContent = `${r.groupStrikes || 0} / ${policy.maxStrikes}`;
       document.getElementById('cooldown-summary').textContent = `${policy.strikeCooldownSec}s strike cooldown`;
 
-      // Sync policy selects
       document.getElementById('policy-quorum').value = String(policy.minQuorum);
       document.getElementById('policy-max-strikes').value = String(policy.maxStrikes);
       document.getElementById('policy-cooldown').value = String(policy.strikeCooldownSec);
       document.getElementById('policy-strict-email').value = String(Boolean(policy.strictUmEmail));
 
-      // Pairing banner
       const banner = document.getElementById('pairing-banner');
       if (r.pairingMode && r.pairingMode.active) {
         banner.style.display = 'flex';
@@ -498,8 +523,8 @@
           </td>
           <td>
             <div class="row" style="gap: 4px; flex-wrap: nowrap;">
-              <button type="button" class="btn btn-sm" title="Remove 1 strike" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
-              <button type="button" class="btn btn-sm btn-danger" title="Add 1 strike" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
+              <button type="button" class="btn btn-sm" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
               ${s.strikes > 0 || s.banned ? `<button type="button" class="btn btn-sm btn-ok" onclick="clearStudentStrikes('${s.id}')">Clear</button>` : ''}
             </div>
           </td>
@@ -538,8 +563,8 @@
       }).join('');
     }
 
-    // Actions
     function previewSlider(val) {
+      lastSliderTouch = Date.now();
       document.getElementById('slider-val-label').textContent = Number(val).toFixed(1);
     }
 
@@ -550,6 +575,7 @@
         body: JSON.stringify({ threshold: parseFloat(val) })
       });
       showToast(`Threshold updated to ${Number(val).toFixed(1)} dB (syncing to ESP32)`);
+      syncOverview();
     }
 
     async function createNoiseProfile(e) {
@@ -567,12 +593,13 @@
       if (res.ok) {
         document.getElementById('new-prof-name').value = '';
         showToast(`Saved Noise Profile "${name}"`);
+        syncOverview();
       }
     }
 
     async function activateProfile(id) {
       const res = await fetch(`/api/profiles/${id}/activate`, { method: 'POST' });
-      if (res.ok) showToast('Active Noise Profile switched — syncing to ESP32');
+      if (res.ok) { showToast('Active Noise Profile switched — syncing to ESP32'); syncOverview(); }
     }
 
     async function renameProfile(id, oldName) {
@@ -583,13 +610,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newName.trim() })
       });
-      if (res.ok) showToast(`Renamed to "${newName.trim()}"`);
+      if (res.ok) { showToast(`Renamed to "${newName.trim()}"`); syncOverview(); }
     }
 
     async function deleteProfile(id) {
       if (!confirm('Delete this saved Noise Profile?')) return;
       const res = await fetch(`/api/profiles/${id}`, { method: 'DELETE' });
-      if (res.ok) showToast('Noise Profile deleted');
+      if (res.ok) { showToast('Noise Profile deleted'); syncOverview(); }
     }
 
     async function runAutoCalibrate() {
@@ -612,7 +639,7 @@
       const data = await res.json();
       btn.disabled = false;
       btn.textContent = 'Auto-Calibrate (5s)';
-      if (res.ok) showToast(`Calibrated to ${data.calibratedDb} dB (ambient ${avg.toFixed(1)} dB + 10 dB margin)`);
+      if (res.ok) { showToast(`Calibrated to ${data.calibratedDb} dB`); syncOverview(); }
     }
 
     async function savePolicy() {
@@ -627,32 +654,34 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      if (res.ok) showToast('Room Policy saved — syncing to ESP32');
+      if (res.ok) { showToast('Room Policy saved — syncing to ESP32'); syncOverview(); }
     }
 
     async function resetRoomStrikes() {
       const res = await fetch('/api/room/reset-strikes', { method: 'POST' });
-      if (res.ok) showToast('Room & active occupant strikes forgiven');
+      if (res.ok) { showToast('Room & active occupant strikes forgiven'); syncOverview(); }
     }
 
     async function endSessionNow() {
       const res = await fetch('/api/room/end-session', { method: 'POST' });
-      if (res.ok) showToast('Room Session ended and cleared');
+      if (res.ok) { showToast('Room Session ended and cleared'); syncOverview(); }
     }
 
     async function startPairing(reqId) {
       const res = await fetch(`/api/admin/requests/${reqId}/start-pairing`, { method: 'POST' });
-      if (res.ok) showToast('Binding Tap active — tap the student RFID card on the ESP32');
+      if (res.ok) { showToast('Binding Tap active — tap the RFID card on the ESP32'); syncOverview(); }
     }
 
     async function cancelPairing() {
       await fetch('/api/admin/cancel-pairing', { method: 'POST' });
       showToast('Binding Tap cancelled');
+      syncOverview();
     }
 
     async function rejectRequest(reqId) {
       await fetch(`/api/admin/requests/${reqId}/reject`, { method: 'POST' });
       showToast('Request rejected');
+      syncOverview();
     }
 
     async function adjustStudentStrikes(studentId, delta) {
@@ -661,30 +690,19 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ delta })
       });
-      if (res.ok) showToast('Student strike count updated');
+      if (res.ok) { showToast('Student strike count updated'); syncOverview(); }
     }
 
     async function clearStudentStrikes(studentId) {
       const res = await fetch(`/api/admin/students/${studentId}/reset-strikes`, { method: 'POST' });
-      if (res.ok) showToast('Student strikes cleared & unbanned');
+      if (res.ok) { showToast('Student strikes cleared & unbanned'); syncOverview(); }
     }
 
     async function resetDemoState() {
-      if (!confirm('Reset room occupants, all strikes, and logs for a fresh demo? (Registered students & Noise Profiles stay saved.)')) return;
+      if (!confirm('Reset room occupants, all strikes, and logs for a fresh demo?')) return;
       const res = await fetch('/api/admin/reset-demo', { method: 'POST' });
-      if (res.ok) {
-        state.logs = [];
-        showToast('System reset cleanly for next exhibit demo');
-      }
+      if (res.ok) { showToast('System reset cleanly for next exhibit demo'); syncOverview(); }
     }
-
-    // Serverless-compatible 2-second polling (works identically on localhost and Vercel)
-    let lastSliderTouch = 0;
-    const origPreviewSlider = previewSlider;
-    previewSlider = function(val) {
-      lastSliderTouch = Date.now();
-      origPreviewSlider(val);
-    };
 
     async function syncOverview() {
       try {
@@ -710,7 +728,6 @@
 
         renderAll();
 
-        // Don't snap the slider back while the librarian is actively dragging it
         if (Date.now() - lastSliderTouch < 2500) {
           document.getElementById('threshold-slider').value = prevThreshold;
           document.getElementById('slider-val-label').textContent = Number(prevThreshold).toFixed(1);

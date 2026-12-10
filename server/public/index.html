@@ -1,64 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UM Library · Collaboration Room Noise Monitor</title>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
             <line x1="12" y1="19" x2="12" y2="22"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">UM Library Collaboration Room</div>
-          <div class="brand-sub">Smart Acoustic &amp; RFID Access System</div>
-        </div>
+        <span class="brand-wordmark">
+          <span class="brand-bold">UM Library</span>
+          <span class="brand-regular">Noise Monitor</span>
+        </span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
         <a href="#live-status">Live Status</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#roles">For Students &amp; Staff</a>
+        <a href="#roles">Students &amp; Staff</a>
       </nav>
 
       <div class="topbar-actions">
-        <a class="btn btn-sm" href="/login.html">Sign In</a>
-        <a class="btn btn-sm btn-primary" href="/login.html?mode=register">Register Card</a>
+        <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
+        <a class="nav-btn-ghost" href="/login.html">Sign In</a>
+        <a class="nav-btn-solid" href="/login.html?mode=register">Register Card</a>
       </div>
     </div>
   </header>
 
-  <main class="container" style="padding-top: 0;">
-    <!-- Hero Section -->
-    <section class="hero" id="live-status">
-      <div class="hero-grid">
+  <main>
+    <!-- Full-Bleed Deep UM Maroon Hero Band -->
+    <section class="hero-band" id="live-status">
+      <div class="hero-inner">
         <div>
-          <h1>Fair, quiet collaboration rooms powered by live IoT sensing.</h1>
+          <h1>Quiet study rooms, fairly managed.</h1>
           <p class="hero-lead">
-            Built for the University of Mindanao Library, this ESP32-powered monitor tracks group quorum via RFID check-in, adapts to custom noise profiles, and keeps every study room fair and accountable.
+            Powered by an ESP32 acoustic sensor and RC522 RFID reader, this University of Mindanao system enforces group quorum, adapts to custom Noise Profiles, and logs every violation transparently.
           </p>
           <div class="row">
-            <a class="btn btn-primary" href="/login.html">Sign In to Portal</a>
-            <a class="btn" href="/login.html?role=librarian">Librarian Console</a>
+            <a class="btn btn-hero" href="/login.html">Sign In to Portal</a>
+            <a class="btn btn-hero-secondary" href="/login.html?role=librarian">Librarian Console</a>
           </div>
         </div>
 
-        <!-- Live Privacy-Safe Room Telemetry Card -->
-        <aside class="panel" aria-label="Live Collaboration Room 1 Status">
+        <!-- Crisp White Live Room Status Card -->
+        <aside class="hero-card" aria-label="Live Collaboration Room 1 Status">
           <div class="panel-header">
             <div>
               <h2 class="panel-title">Collaboration Room 1</h2>
-              <p class="panel-subtitle">Live status · Occupant identities hidden</p>
+              <p class="panel-subtitle">Live telemetry · Occupant names hidden for privacy</p>
             </div>
-            <span id="live-noise-pill" class="pill pill-ok">Quiet</span>
+            <span id="live-noise-pill" class="pill">Sensor Offline</span>
           </div>
 
           <div class="row-between" style="margin-bottom: 10px;">
@@ -68,61 +70,61 @@
             </div>
             <div style="text-align: right;">
               <div class="metric-label">Active Noise Profile</div>
-              <div style="font-weight: 700; font-size: 15px;" id="live-profile">Group Discussion</div>
+              <div style="font-weight: 700; font-size: 15px; color: #000000;" id="live-profile">Group Discussion</div>
               <div class="metric-note mono">Limit: <span id="live-threshold">75.0</span> dB</div>
             </div>
           </div>
 
-          <div class="meter-track" style="margin-bottom: 16px;">
+          <div class="meter-track" style="margin-bottom: 16px; background: #F5F6F7; border-color: #DADDE1;">
             <div id="live-meter-fill" class="meter-fill"></div>
-            <div id="live-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+            <div id="live-meter-mark" class="meter-threshold-mark" style="left: 65%; background: #000000;"></div>
           </div>
 
-          <div class="row-between" style="padding-top: 12px; border-top: 1px solid var(--border); font-size: 13.5px;">
+          <div class="row-between" style="padding-top: 12px; border-top: 1px solid #EBEBEB; font-size: 13.5px;">
             <span id="live-session-pill" class="pill pill-ok"><span class="pill-dot"></span>Available</span>
-            <span class="tabular" style="color: var(--ink-secondary); font-weight: 600;">
+            <span class="tabular" style="color: #1C1E21; font-weight: 600;">
               <span id="live-occupants">0</span> / <span id="live-capacity">8</span> inside · Min <span id="live-quorum">3</span>
             </span>
           </div>
 
-          <div class="row-between" style="margin-top: 10px; font-size: 12.5px; color: var(--ink-muted);">
+          <div class="row-between" style="margin-top: 10px; font-size: 12.5px; color: #525860;">
             <span id="nav-esp-pill" class="pill"><span class="pill-dot"></span>Checking ESP32...</span>
-            <span class="tabular">Session Strikes: <strong id="live-strikes">0</strong> / <span id="live-max-strikes">3</span></span>
+            <span class="tabular">Session Strikes: <strong id="live-strikes" style="color:#000000;">0</strong> / <span id="live-max-strikes">3</span></span>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- How It Works -->
-    <section class="section" id="how-it-works">
+    <!-- Flat Editorial Section 1: How It Works -->
+    <section class="editorial-section" id="how-it-works">
       <h2 class="section-heading">How Collaboration Room Access Works</h2>
-      <p class="section-lead">Three clear steps keep group study spaces orderly without requiring a librarian to stand inside the room.</p>
+      <p class="section-lead">Three transparent steps keep group study spaces orderly without requiring a librarian to stand inside the room.</p>
 
-      <div class="steps-grid">
-        <div class="step-item">
+      <div class="triple-col">
+        <div class="step-block">
           <div class="step-badge">1</div>
           <h3>Link Your Student RFID Card</h3>
           <p>Sign in with your Google or UM account, submit a Registration Request, and complete a one-time Binding Tap at the librarian desk.</p>
         </div>
 
-        <div class="step-item">
+        <div class="step-block">
           <div class="step-badge">2</div>
           <h3>Meet the Group Quorum</h3>
           <p>Tap in at the room door. Once the required Minimum Quorum (3–4 students, or 1 in Testing Mode) taps in, the Room Session activates automatically.</p>
         </div>
 
-        <div class="step-item">
+        <div class="step-block">
           <div class="step-badge">3</div>
           <h3>Fair Acoustic Enforcement</h3>
-          <p>The MAX4466 sensor samples ambient dB against the active Noise Profile. Sustained violations issue a Strike after the cooldown window and log to the dashboard.</p>
+          <p>The MAX4466 sensor samples ambient dB against the active Noise Profile. Sustained noise adds a Strike only after the cooldown window elapses.</p>
         </div>
       </div>
     </section>
 
-    <!-- Role Breakdown -->
-    <section class="section" id="roles">
+    <!-- Flat Editorial Section 2: Roles -->
+    <section class="editorial-section" id="roles">
       <h2 class="section-heading">Built for Students and Library Staff</h2>
-      <p class="section-lead">Each role gets a focused workspace designed for clarity and student privacy.</p>
+      <p class="section-lead">Each role gets a focused workspace designed for clarity, accountability, and student privacy.</p>
 
       <div class="grid-2">
         <div class="panel">
@@ -142,7 +144,7 @@
               <span>View live room availability before walking over—without exposing other students' names.</span>
             </li>
           </ul>
-          <div style="margin-top: 20px;">
+          <div style="margin-top: 22px;">
             <a class="btn btn-primary" href="/login.html?role=student">Open Student Sign In</a>
           </div>
         </div>
@@ -164,9 +166,23 @@
               <span>Run 5-second Auto-Calibration, bind new RFID cards, and review filterable activity logs.</span>
             </li>
           </ul>
-          <div style="margin-top: 20px;">
+          <div style="margin-top: 22px;">
             <a class="btn" href="/login.html?role=librarian">Open Librarian Sign In</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Soft UM Gold Prefooter CTA Band -->
+    <section class="prefooter-band" aria-label="Get Started">
+      <div class="prefooter-inner">
+        <div>
+          <h2>Ready to use Collaboration Room 1?</h2>
+          <p>Sign in with your Google or UM account to link your RFID card or manage live room settings.</p>
+        </div>
+        <div class="row">
+          <a class="btn btn-primary" href="/login.html?mode=register">Register Student Card</a>
+          <a class="btn" href="/login.html?role=librarian" style="background: transparent; border-color: currentColor; color: inherit;">Librarian Login</a>
         </div>
       </div>
     </section>
@@ -175,7 +191,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span>University of Mindanao · IT 10: Internet of Things Project</span>
-      <span>ESP32 DevKit V1 · MAX4466 · RC522 RFID · 16x2 I2C LCD</span>
+      <span class="mono" style="font-size: 13px;">ESP32 DevKit V1 · MAX4466 · RC522 RFID · Cloud Firestore</span>
     </div>
   </footer>
 
@@ -217,7 +233,7 @@
       }
 
       const espPill = document.getElementById('nav-esp-pill');
-      if (room.esp32Online) {
+      if (online) {
         espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
         espPill.className = 'pill pill-ok';
       } else {
