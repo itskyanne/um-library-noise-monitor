@@ -1303,3 +1303,176 @@ tr:last-child td { border-bottom: none; }
   .modal-grid { grid-template-columns: 1fr; }
   .toast { left: 16px; right: 16px; text-align: center; }
 }
+
+/* ================= UM STICKMAN CHARACTERS & STICKER ANIMATIONS ================= */
+@keyframes charBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.6deg); }
+}
+
+@keyframes charWave {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-3px); }
+}
+
+@keyframes charRun {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-7px) rotate(2.5deg); }
+}
+
+@keyframes charWiggle {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-5deg) scale(1.06); }
+  60% { transform: rotate(5deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1.03); }
+}
+
+.char-sticker {
+  display: block;
+  width: auto;
+  height: 96px;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.14));
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+.hero-band .char-sticker {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.5)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.30));
+}
+
+[data-theme="dark"] .char-sticker {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+}
+
+.char-bob { animation: charBob 3.2s ease-in-out infinite; }
+.char-wave { animation: charWave 2.8s ease-in-out infinite; }
+.char-run { animation: charRun 0.85s ease-in-out infinite; }
+
+.char-sticker:hover,
+.step-card:hover .char-sticker,
+.role-card:hover .char-sticker {
+  animation: charWiggle 0.48s ease-in-out 1;
+}
+
+/* Placement Helpers */
+.hero-greeter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.hero-greeter-img {
+  height: 112px;
+}
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-char-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.step-char-img {
+  height: 104px;
+}
+
+.role-card-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.role-char-img {
+  height: 96px;
+}
+
+.prefooter-inner-mascot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.prefooter-lead-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1 1 320px;
+}
+
+.prefooter-char-img {
+  height: 108px;
+}
+
+.login-char-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+.login-char-img {
+  height: 76px;
+}
+
+.empty-char-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 14px;
+}
+
+.empty-char-img {
+  height: 96px;
+}
+
+.rfid-callout-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rfid-callout-char {
+  height: 92px;
+}
+
+@media (max-width: 640px) {
+  .hero-greeter-img { height: 84px; }
+  .step-char-img { height: 88px; }
+  .role-char-img { height: 80px; }
+  .prefooter-char-img { height: 84px; }
+  .prefooter-lead-group { gap: 14px; }
+  .login-char-img { height: 64px; }
+  .rfid-callout-flex { flex-direction: column; align-items: flex-start; }
+  .rfid-callout-char { height: 76px; align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char-bob,
+  .char-wave,
+  .char-run,
+  .char-sticker:hover,
+  .step-card:hover .char-sticker,
+  .role-card:hover .char-sticker {
+    animation: none !important;
+    transition: none !important;
+  }
+}

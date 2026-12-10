@@ -9,6 +9,7 @@ docs/
 *.jpg
 *.png
 !server/public/assets/*.png
+!server/public/assets/characters/*.png
 *.pdf
 *.docx
 *.pptx

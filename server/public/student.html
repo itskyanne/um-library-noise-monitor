@@ -187,51 +187,58 @@
             </div>
           </div>
 
-          <div id="card-pending-box" class="notice notice-warn" style="display: none;">
+          <div id="card-pending-box" class="notice notice-warn" style="display: none; align-items: center; justify-content: space-between; gap: 16px;">
             <div>
               <strong>Registration Request Pending Binding Tap</strong><br>
               Visit the library desk and ask the librarian to click <em>Start Binding Tap</em>, then tap your physical RFID card on the reader.
             </div>
+            <img src="/assets/characters/officer-peace.png" alt="UM Library Staff" class="char-sticker char-wave rfid-callout-char" loading="lazy">
           </div>
 
-          <form id="card-request-form" class="stack" style="gap: 16px; display: none;" onsubmit="submitCardRequest(event)">
-            <div class="callout-gold">
-              <div class="callout-gold-title">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                Activate Your RFID Access in 2 Steps
+          <form id="card-request-form" class="stack" style="gap: 16px; display: none;" autocomplete="off" onsubmit="submitCardRequest(event)">
+            <div class="callout-gold rfid-callout-flex">
+              <div>
+                <div class="callout-gold-title">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  Activate Your RFID Access in 2 Steps
+                </div>
+                <ol>
+                  <li><strong>Submit Registration Request</strong> using your official 6-digit UM Student ID, Year Level, College, and Program below.</li>
+                  <li><strong>Complete a one-time Binding Tap</strong> by visiting the librarian desk and tapping your physical RFID card on the ESP32 reader.</li>
+                </ol>
               </div>
-              <ol>
-                <li><strong>Submit Registration Request</strong> using your official 6-digit UM Student ID, College, and Program below.</li>
-                <li><strong>Complete a one-time Binding Tap</strong> by visiting the librarian desk and tapping your physical RFID card on the ESP32 reader.</li>
-              </ol>
+              <img src="/assets/characters/student-notebook.png" alt="UM Student" class="char-sticker char-bob rfid-callout-char" loading="lazy">
             </div>
 
-            <div class="grid-2" style="gap: 14px;">
+            <div class="stack" style="gap: 14px; max-width: 520px;">
               <div class="field">
                 <label for="req-student-id">UM Student ID (6 digits)</label>
-                <input id="req-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)">
+                <input id="req-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6); validateRfidForm();">
               </div>
               <div class="field">
                 <label for="req-year">Year Level</label>
-                <select id="req-year" class="select">
-                  <option>1st Year</option>
-                  <option>2nd Year</option>
-                  <option selected>3rd Year</option>
-                  <option>4th Year</option>
+                <select id="req-year" class="select" required onchange="validateRfidForm()">
+                  <option value="" selected disabled>-- Select Year Level --</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
                 </select>
               </div>
               <div class="field">
                 <label for="req-college">College</label>
-                <select id="req-college" class="select" required onchange="populatePrograms()"></select>
+                <select id="req-college" class="select" required onchange="populatePrograms(); validateRfidForm();"></select>
               </div>
               <div class="field">
                 <label for="req-program">Program</label>
-                <select id="req-program" class="select" required></select>
+                <select id="req-program" class="select" required disabled onchange="validateRfidForm()">
+                  <option value="" selected disabled>-- Select a College first --</option>
+                </select>
               </div>
             </div>
 
             <label class="checkbox-row">
-              <input id="req-terms" type="checkbox" required onchange="document.getElementById('req-submit-btn').disabled = !this.checked">
+              <input id="req-terms" type="checkbox" required onchange="validateRfidForm()">
               <span>I agree to the <a href="#terms" onclick="event.preventDefault(); navigateTo('terms')">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
             </label>
 
@@ -540,20 +547,38 @@
 
     function initCollegeDropdowns() {
       const colSel = document.getElementById('req-college');
-      colSel.innerHTML = Object.entries(UM_COLLEGES)
-        .map(([code, info]) => `<option value="${code}">${info.label}</option>`)
-        .join('');
+      colSel.innerHTML = '<option value="" selected disabled>-- Select College --</option>' +
+        Object.entries(UM_COLLEGES)
+          .map(([code, info]) => `<option value="${code}">${info.label}</option>`)
+          .join('');
       populatePrograms();
+      validateRfidForm();
     }
 
-    function populatePrograms(selectedProgram) {
+    function populatePrograms() {
       const code = document.getElementById('req-college').value;
       const progSel = document.getElementById('req-program');
       const list = (UM_COLLEGES[code] && UM_COLLEGES[code].programs) || [];
-      progSel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
-      if (selectedProgram && list.includes(selectedProgram)) {
-        progSel.value = selectedProgram;
+      if (!code || !list.length) {
+        progSel.disabled = true;
+        progSel.innerHTML = '<option value="" selected disabled>-- Select a College first --</option>';
+      } else {
+        progSel.disabled = false;
+        progSel.innerHTML = '<option value="" selected disabled>-- Select Program --</option>' +
+          list.map(p => `<option value="${p}">${p}</option>`).join('');
       }
+      validateRfidForm();
+    }
+
+    function validateRfidForm() {
+      const id = (document.getElementById('req-student-id')?.value || '').trim();
+      const year = document.getElementById('req-year')?.value || '';
+      const college = document.getElementById('req-college')?.value || '';
+      const program = document.getElementById('req-program')?.value || '';
+      const agreed = Boolean(document.getElementById('req-terms')?.checked);
+      const valid = /^[0-9]{6}$/.test(id) && Boolean(year) && Boolean(college) && Boolean(program) && agreed;
+      const btn = document.getElementById('req-submit-btn');
+      if (btn) btn.disabled = !valid;
     }
 
     const VALID_VIEWS = ['dashboard', 'card', 'room', 'history', 'terms'];
@@ -664,22 +689,6 @@
           : (student.program || 'UM Student');
         document.getElementById('sb-student-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `ID ${student.id}` : 'ID Pending';
 
-        if (!formPrefilled) {
-          // Never pre-fill auto-generated UM-XXXXXX IDs
-          const idInput = document.getElementById('req-student-id');
-          if (/^[0-9]{6}$/.test(student.id || '')) {
-            idInput.value = student.id;
-          }
-          if (student.college && UM_COLLEGES[student.college]) {
-            document.getElementById('req-college').value = student.college;
-            populatePrograms(student.program);
-          }
-          if (student.year) {
-            document.getElementById('req-year').value = student.year;
-          }
-          formPrefilled = true;
-        }
-
         // Strike Standing + Locked Blur Overlay when no card is linked
         document.getElementById('my-strikes').textContent = `${student.strikes || 0} / ${currentMaxStrikes}`;
         const standingPill = document.getElementById('standing-pill');
@@ -782,7 +791,12 @@
 
           const sesTbody = document.getElementById('sessions-tbody');
           if (!loadedSessions.length) {
-            sesTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:18px;">No completed room sessions recorded yet.</td></tr>';
+            sesTbody.innerHTML = `<tr><td colspan="5">
+              <div class="empty-char-state">
+                <img src="/assets/characters/student-drink.png" alt="UM Student Taking a Break" class="char-sticker char-bob empty-char-img" loading="lazy">
+                <div style="color:var(--ink-muted);font-size:13.5px;">No completed room sessions recorded yet. Grab a study group and tap in!</div>
+              </div>
+            </td></tr>`;
           } else {
             sesTbody.innerHTML = loadedSessions.map((ses, idx) => {
               const dt = new Date(ses.endedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });

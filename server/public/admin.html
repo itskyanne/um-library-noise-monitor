@@ -955,7 +955,10 @@
       document.getElementById('occ-count-badge').textContent = `${occ.length} inside`;
 
       if (!occ.length) {
-        wrap.innerHTML = '<div class="empty-state">No occupants inside Collaboration Room 1 right now.</div>';
+        wrap.innerHTML = `<div class="empty-char-state">
+          <img src="/assets/characters/librarian-clipboard.png" alt="UM Librarian" class="char-sticker char-bob empty-char-img" loading="lazy">
+          <div style="color:var(--ink-muted);font-size:13.5px;">No occupants inside Collaboration Room 1 right now.</div>
+        </div>`;
         return;
       }
       wrap.innerHTML = '<div class="profile-list">' + occ.map(o => `
@@ -985,7 +988,10 @@
       sbBadge.style.display = openReqs.length > 0 ? 'inline-flex' : 'none';
 
       if (!openReqs.length) {
-        wrap.innerHTML = '<div class="empty-state">No pending RFID Registration Requests.</div>';
+        wrap.innerHTML = `<div class="empty-char-state">
+          <img src="/assets/characters/librarian-clipboard.png" alt="UM Librarian" class="char-sticker char-bob empty-char-img" loading="lazy">
+          <div style="color:var(--ink-muted);font-size:13.5px;">All caught up! No pending RFID Registration Requests.</div>
+        </div>`;
         return;
       }
       wrap.innerHTML = '<div class="profile-list">' + openReqs.map(req => `
