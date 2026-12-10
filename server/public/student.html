@@ -819,82 +819,8 @@
             }).join('');
           }
         }
-        lastRoomPayload = r;
-        renderStudentChart();
       } catch (e) {}
     }
-
-    function renderStudentChart() {
-      if (typeof Chart === 'undefined' || !lastRoomPayload) return;
-      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const textCol = dark ? '#E3E3E3' : '#525860';
-      const gridCol = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
-      const lineCol = dark ? '#F08084' : '#7A1315';
-      const fillCol = dark ? 'rgba(240,128,132,0.16)' : 'rgba(122,19,21,0.10)';
-      const threshCol = dark ? '#F0C45C' : '#000000';
-
-      const online = Boolean(lastRoomPayload.esp32Online);
-      const hist = lastRoomPayload.telemetryHistory || [];
-      const limit = Number(lastRoomPayload.threshold || 75);
-
-      const emptyEl = document.getElementById('student-noise-empty');
-      const pillEl = document.getElementById('stu-chart-pill');
-      if (!hist.length || !online) {
-        emptyEl.style.display = 'flex';
-        pillEl.textContent = online ? 'Sampling...' : 'Sensor Offline';
-        pillEl.className = 'pill';
-      } else {
-        emptyEl.style.display = 'none';
-        pillEl.textContent = `Live (${hist.length} pts)`;
-        pillEl.className = 'pill pill-ok';
-      }
-
-      const labels = hist.map(pt => new Date(pt.time).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }));
-      const dbData = hist.map(pt => Number(pt.decibels));
-      const threshData = hist.map(pt => Number(pt.threshold || limit));
-
-      const ctx = document.getElementById('student-noise-line');
-      if (!ctx) return;
-      if (!studentLineChart) {
-        studentLineChart = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [
-              { label: 'Live dB', data: dbData, borderColor: lineCol, backgroundColor: fillCol, fill: true, tension: 0.3, pointRadius: 2.5, borderWidth: 2 },
-              { label: 'Threshold', data: threshData, borderColor: threshCol, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false, animation: false,
-            plugins: { legend: { labels: { color: textCol, boxWidth: 12 } } },
-            scales: {
-              x: { ticks: { color: textCol, maxTicksLimit: 6 }, grid: { color: gridCol } },
-              y: { min: 35, max: 95, ticks: { color: textCol }, grid: { color: gridCol } }
-            }
-          }
-        });
-      } else {
-        studentLineChart.data.labels = labels;
-        studentLineChart.data.datasets[0].data = dbData;
-        studentLineChart.data.datasets[0].borderColor = lineCol;
-        studentLineChart.data.datasets[0].backgroundColor = fillCol;
-        studentLineChart.data.datasets[1].data = threshData;
-        studentLineChart.data.datasets[1].borderColor = threshCol;
-        studentLineChart.options.plugins.legend.labels.color = textCol;
-        studentLineChart.options.scales.x.ticks.color = textCol;
-        studentLineChart.options.scales.x.grid.color = gridCol;
-        studentLineChart.options.scales.y.ticks.color = textCol;
-        studentLineChart.options.scales.y.grid.color = gridCol;
-        studentLineChart.update('none');
-      }
-    }
-
-    const origToggleTheme = window.toggleSiteTheme;
-    window.toggleSiteTheme = function() {
-      if (origToggleTheme) origToggleTheme();
-      setTimeout(renderStudentChart, 30);
-    };
 
     async function loadPublicRoom() {
       try {
