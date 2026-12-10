@@ -17,7 +17,7 @@
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
-        <a class="brand" href="#dashboard" onclick="navigateTo('dashboard')">
+        <a class="brand" href="#dashboard" onclick="event.preventDefault(); navigateTo('dashboard')">
           <img src="/assets/um-logo.png" alt="University of Mindanao Logo" class="brand-logo">
           <span class="brand-wordmark">
             <span class="brand-bold">UM Library</span>
@@ -372,35 +372,54 @@
         </div>
       </div>
 
-      <!-- VIEW 5: ACTIVITY LOGS -->
+      <!-- VIEW 5: ACTIVITY LOGS & SESSION NOTES -->
       <div id="view-logs" class="view-section">
         <div class="view-header">
           <div>
-            <h1>Activity Logs</h1>
-            <p>Full searchable and filterable audit trail of room check-ins, strikes, card bindings, and profile changes.</p>
+            <h1>Activity Logs &amp; Sessions</h1>
+            <p>Review completed Room Sessions, add librarian feedback notes, and search the full audit trail.</p>
           </div>
         </div>
 
-        <section class="panel" aria-label="Audit Trail">
-          <div class="row" style="margin-bottom: 16px;">
-            <input id="log-search" class="input" type="search" placeholder="Search by student name, event, or details..." style="flex: 1; min-width: 220px;" oninput="renderLogs()">
-            <select id="log-filter" class="select" style="width: auto; min-width: 170px;" onchange="renderLogs()">
-              <option value="ALL">All Events</option>
-              <option value="STRIKE">Strikes &amp; Bans</option>
-              <option value="ROOM">Check-In / Out</option>
-              <option value="CARD">Card Binding</option>
-              <option value="PROFILE">Noise Profiles &amp; Policy</option>
-            </select>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Time</th><th>Event</th><th>Details</th></tr>
-              </thead>
-              <tbody id="logs-tbody"></tbody>
-            </table>
-          </div>
-        </section>
+        <div class="stack">
+          <section class="panel" aria-label="Completed Room Sessions">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Completed Room Sessions</h2>
+                <p class="panel-subtitle">Add or edit librarian feedback notes visible to participating students in their History.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Ended</th><th>Members</th><th>Avg / Peak dB</th><th>Strikes</th><th>Librarian Note</th><th>Action</th></tr>
+                </thead>
+                <tbody id="admin-sessions-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Audit Trail">
+            <div class="row" style="margin-bottom: 16px;">
+              <input id="log-search" class="input" type="search" placeholder="Search by student name, event, or details..." style="flex: 1; min-width: 220px;" oninput="renderLogs()">
+              <select id="log-filter" class="select" style="width: auto; min-width: 170px;" onchange="renderLogs()">
+                <option value="ALL">All Events</option>
+                <option value="STRIKE">Strikes &amp; Bans</option>
+                <option value="ROOM">Check-In / Out</option>
+                <option value="CARD">Card Binding</option>
+                <option value="PROFILE">Noise Profiles &amp; Policy</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Event</th><th>Details</th></tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </div>
 
       <!-- VIEW 6: SETTINGS -->
@@ -514,7 +533,7 @@
       bd.classList.toggle('open', open);
     }
 
-    let state = { roomState: null, noiseProfiles: [], students: [], requests: [], logs: [] };
+    let state = { roomState: null, noiseProfiles: [], students: [], requests: [], logs: [], sessionHistory: [] };
     let lastSliderTouch = 0;
 
     function showToast(msg) {
@@ -540,6 +559,7 @@
       renderOccupants();
       renderRequests();
       renderStudents();
+      renderSessions();
       renderLogs();
     }
 
@@ -677,8 +697,8 @@
           </div>
           ${o.id ? `
             <div class="row" style="gap: 4px;">
-              <button type="button" class="btn btn-sm" onclick="adjustStudentStrikes('${o.id}', -1)">-1</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="adjustStudentStrikes('${o.id}', 1)">+1</button>
+              <button type="button" class="btn btn-xs" onclick="adjustStudentStrikes('${o.id}', -1)">-1</button>
+              <button type="button" class="btn btn-xs btn-danger" onclick="adjustStudentStrikes('${o.id}', 1)">+1</button>
             </div>
           ` : ''}
         </div>
@@ -734,13 +754,51 @@
           </td>
           <td>
             <div class="row" style="gap: 4px; flex-wrap: nowrap;">
-              <button type="button" class="btn btn-sm" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
-              ${s.strikes > 0 || s.banned ? `<button type="button" class="btn btn-sm btn-ok" onclick="clearStudentStrikes('${s.id}')">Clear</button>` : ''}
+              <button type="button" class="btn btn-xs" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
+              <button type="button" class="btn btn-xs btn-danger" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
+              ${s.strikes > 0 || s.banned ? `<button type="button" class="btn btn-xs btn-ok" onclick="clearStudentStrikes('${s.id}')">Clear</button>` : ''}
             </div>
           </td>
         </tr>
       `).join('');
+    }
+
+    function renderSessions() {
+      const tbody = document.getElementById('admin-sessions-tbody');
+      if (!tbody) return;
+      const list = state.sessionHistory || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:18px;">No completed room sessions recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 20).map(ses => {
+        const dt = new Date(ses.endedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const members = (ses.participants || []).map(p => p.name).join(', ') || `${ses.occupantCount || 0} student(s)`;
+        const avgDb = ses.avgDecibels !== undefined ? `${Number(ses.avgDecibels).toFixed(1)}` : '--';
+        const peakDb = ses.peakDecibels !== undefined ? `${Number(ses.peakDecibels).toFixed(1)}` : '--';
+        const noteText = ses.librarianNote ? escapeHtml(ses.librarianNote) : '<span style="color:var(--ink-muted);">No note</span>';
+        return `
+          <tr>
+            <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${dt}</td>
+            <td>${escapeHtml(members)}</td>
+            <td class="mono">${avgDb} / ${peakDb} dB</td>
+            <td class="tabular">${ses.finalStrikes || 0}/${ses.maxStrikes || 3}</td>
+            <td>${noteText}</td>
+            <td><button type="button" class="btn btn-sm" onclick="editSessionNote('${ses.id}', '${escapeHtml(ses.librarianNote || '')}')">Edit Note</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function editSessionNote(sessionId, currentNote) {
+      const note = prompt('Librarian feedback note for this session:', currentNote);
+      if (note === null) return;
+      const res = await fetch(`/api/admin/sessions/${encodeURIComponent(sessionId)}/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note })
+      });
+      if (res.ok) { showToast('Session feedback note saved'); syncOverview(); }
     }
 
     function formatLogRow(l) {
@@ -935,6 +993,7 @@
         state.students = d.students || [];
         state.requests = d.requests || [];
         state.logs = d.logs || [];
+        state.sessionHistory = d.sessionHistory || [];
 
         const storagePill = document.getElementById('storage-mode-pill');
         if (d.storageMode === 'firestore') {

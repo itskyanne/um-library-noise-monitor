@@ -25,10 +25,11 @@
         <a href="#roles">Students &amp; Staff</a>
       </nav>
 
-      <div class="topbar-actions">
+      <div class="topbar-actions" id="nav-auth-actions">
         <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
-        <a class="nav-btn-ghost" href="/login.html">Sign In</a>
-        <a class="nav-btn-solid" href="/login.html?mode=register">Register Card</a>
+        <a class="nav-btn-ghost" id="nav-signin-btn" href="/login.html">Sign In</a>
+        <a class="nav-btn-solid" id="nav-register-btn" href="/login.html?mode=register">Register Card</a>
+        <a class="nav-btn-solid" id="nav-portal-btn" href="/student.html#overview" style="display: none;">Go to Portal</a>
       </div>
     </div>
   </header>
@@ -264,6 +265,18 @@
         if (res.ok) renderPublicStatus(await res.json());
       } catch (e) {}
     }
+
+    // Show "Go to Portal" if user is already signed in
+    try {
+      const savedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
+      if (savedUser && savedUser.email) {
+        document.getElementById('nav-signin-btn').style.display = 'none';
+        document.getElementById('nav-register-btn').style.display = 'none';
+        const portalBtn = document.getElementById('nav-portal-btn');
+        portalBtn.href = savedUser.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#overview';
+        portalBtn.style.display = 'inline-flex';
+      }
+    } catch (e) {}
 
     refreshPublicStatus();
     setInterval(refreshPublicStatus, 2000);

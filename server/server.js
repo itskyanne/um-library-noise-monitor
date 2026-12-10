@@ -77,7 +77,7 @@ function sanitizeStudent(s) {
   };
 }
 
-// Helper: end active room session cleanly
+// Helper: end active room session cleanly with rich acoustic & participant metrics
 function endRoomSession(db, reason = 'Ended by Librarian') {
   const room = db.roomState;
   const previousCount = room.activeOccupants.length;
@@ -87,15 +87,29 @@ function endRoomSession(db, reason = 'Ended by Librarian') {
     .map(s => ({ id: s.id, name: s.name }));
 
   if (previousCount > 0) {
+    const m = room.sessionMetrics || {};
+    const count = m.dbSamplesCount || 0;
+    const avgDecibels = count > 0
+      ? Math.round((m.dbSamplesSum / count) * 10) / 10
+      : (typeof room.decibels === 'number' ? Math.round(room.decibels * 10) / 10 : 0);
+    const peakDecibels = m.peakDecibels !== undefined && m.peakDecibels > 0
+      ? Math.round(m.peakDecibels * 10) / 10
+      : avgDecibels;
+
     db.sessionHistory.unshift({
       id: `SES-${Date.now()}`,
+      roomName: room.name || 'Collaboration Room 1',
+      startedAt: m.startedAt || new Date().toISOString(),
       endedAt: new Date().toISOString(),
       occupantCount: previousCount,
       participants: participantIds,
+      avgDecibels,
+      peakDecibels,
       finalStrikes: room.groupStrikes,
       maxStrikes: room.policy.maxStrikes,
       profileName: room.activeProfileName,
-      reason
+      reason,
+      librarianNote: ''
     });
     if (db.sessionHistory.length > 50) db.sessionHistory.pop();
   }
@@ -105,6 +119,7 @@ function endRoomSession(db, reason = 'Ended by Librarian') {
   room.isBanned = false;
   room.sessionStatus = 'available';
   room.lastStrikeAt = null;
+  room.sessionMetrics = null;
 }
 
 // -------------------------------------------------------------
@@ -181,6 +196,19 @@ app.post('/api/telemetry', async (req, res) => {
   if (decibels !== undefined) room.decibels = parseFloat(decibels);
   if (rawPeakToPeak !== undefined) room.rawPeakToPeak = parseInt(rawPeakToPeak, 10);
   if (noiseLevel) room.noiseLevel = noiseLevel;
+
+  // Track active session acoustic metrics (avg & peak dB)
+  if (room.sessionStatus === 'active' && decibels !== undefined) {
+    if (!room.sessionMetrics) {
+      room.sessionMetrics = { startedAt: new Date(now).toISOString(), dbSamplesSum: 0, dbSamplesCount: 0, peakDecibels: 0 };
+    }
+    const dbVal = parseFloat(decibels);
+    room.sessionMetrics.dbSamplesSum += dbVal;
+    room.sessionMetrics.dbSamplesCount += 1;
+    if (dbVal > (room.sessionMetrics.peakDecibels || 0)) {
+      room.sessionMetrics.peakDecibels = dbVal;
+    }
+  }
 
   // Handle a strike reported by ESP32 (only while Room Session is Active + cooldown elapsed)
   const triggeredStrike = Boolean(strikeEvent) ||
@@ -660,6 +688,12 @@ app.post('/api/rfid/tap', async (req, res) => {
   if (room.sessionStatus !== 'active') {
     if (count >= minQuorum) {
       room.sessionStatus = 'active';
+      room.sessionMetrics = {
+        startedAt: new Date().toISOString(),
+        dbSamplesSum: 0,
+        dbSamplesCount: 0,
+        peakDecibels: 0
+      };
       sessionJustActivated = true;
     } else {
       room.sessionStatus = 'pending';
@@ -1098,6 +1132,20 @@ app.post('/api/admin/students/:id/reset-strikes', async (req, res) => {
   dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
 
   res.json({ success: true, student: sanitizeStudent(student) });
+});
+
+// Librarian adds or updates a feedback note on a completed Room Session
+app.post('/api/admin/sessions/:id/note', async (req, res) => {
+  const db = dbHelper.getDB();
+  const session = db.sessionHistory.find(s => s.id === req.params.id);
+  if (!session) return res.status(404).json({ error: 'Session record not found' });
+
+  session.librarianNote = String(req.body.note || '').trim();
+  dbHelper.logActivity('SESSION_NOTE_UPDATED', `Librarian updated feedback note on session ${session.id}.`);
+  await dbHelper.saveDB();
+  dbHelper.broadcastEvent('sessions_update', db.sessionHistory.slice(0, 15));
+
+  res.json({ success: true, session });
 });
 
 // Reset demo state cleanly between exhibit judges (keeps registered students & Noise Profiles)

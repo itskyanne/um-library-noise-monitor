@@ -215,12 +215,12 @@ a:hover { color: var(--maroon-hover); }
 .brand:hover { color: var(--ink-inverse); }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
-  border-radius: 6px;
-  background: #FFFFFF;
-  padding: 2px;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
   flex-shrink: 0;
 }
 
@@ -664,7 +664,8 @@ a:hover { color: var(--maroon-hover); }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
+  min-height: 40px;
+  padding: 9px 16px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -728,7 +729,8 @@ a:hover { color: var(--maroon-hover); }
 .btn-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
 .btn-ok:hover:not(:disabled) { filter: brightness(0.96); color: var(--ok); }
 
-.btn-sm { padding: 6px 11px; font-size: 12.5px; }
+.btn-sm { min-height: 34px; min-width: 96px; padding: 6px 12px; font-size: 12.5px; }
+.btn-xs { min-height: 30px; min-width: 38px; padding: 4px 8px; font-size: 12px; }
 .btn-full { width: 100%; }
 
 .btn-google {
@@ -1077,6 +1079,72 @@ tr:last-child td { border-bottom: none; }
   accent-color: var(--maroon);
   flex-shrink: 0;
   cursor: pointer;
+}
+
+/* Clickable Table Rows & Session Details Modal */
+.clickable-row {
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease);
+}
+.clickable-row:hover td {
+  background: var(--surface-subtle);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.52);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-tl);
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-stat {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .toast {

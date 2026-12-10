@@ -49,9 +49,11 @@ export async function signInWithGooglePopup(strictUmDomain = false) {
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
 
+  const customParams = { prompt: "select_account" };
   if (strictUmDomain) {
-    provider.setCustomParameters({ hd: "umindanao.edu.ph" });
+    customParams.hd = "umindanao.edu.ph";
   }
+  provider.setCustomParameters(customParams);
 
   const result = await signInWithPopup(auth, provider);
   return {

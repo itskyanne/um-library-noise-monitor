@@ -17,7 +17,7 @@
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
-        <a class="brand" href="#overview" onclick="navigateTo('overview')">
+        <a class="brand" href="#overview" onclick="event.preventDefault(); navigateTo('overview')">
           <img src="/assets/um-logo.png" alt="University of Mindanao Logo" class="brand-logo">
           <span class="brand-wordmark">
             <span class="brand-bold">UM Library</span>
@@ -67,7 +67,7 @@
         </div>
 
         <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px;">
-          <a class="sidebar-link" href="/terms.html">
+          <a class="sidebar-link" data-nav="terms" href="#terms" onclick="navigateTo('terms')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             Terms &amp; Privacy
           </a>
@@ -208,13 +208,13 @@
             </div>
 
             <label class="checkbox-row">
-              <input id="req-terms" type="checkbox" required>
-              <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
+              <input id="req-terms" type="checkbox" required onchange="document.getElementById('req-submit-btn').disabled = !this.checked">
+              <span>I agree to the <a href="#terms" onclick="event.preventDefault(); navigateTo('terms')">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
             </label>
 
             <div id="req-error" class="notice notice-danger" style="display: none;"></div>
             <div>
-              <button type="submit" class="btn btn-primary">Submit RFID Registration Request</button>
+              <button type="submit" id="req-submit-btn" class="btn btn-primary" disabled>Submit RFID Registration Request</button>
             </div>
           </form>
         </section>
@@ -256,27 +256,146 @@
         </section>
       </div>
 
-      <!-- VIEW 4: MY HISTORY -->
+      <!-- VIEW 4: MY HISTORY (Clickable Sessions + Personal Logs) -->
       <div id="view-history" class="view-section">
         <div class="view-header">
           <div>
             <h1>My History</h1>
-            <p>Your personal room check-ins, check-outs, and behavioral records.</p>
+            <p>Click any completed room session to inspect group members, noise metrics, and librarian feedback.</p>
           </div>
         </div>
 
-        <section class="panel" aria-label="Personal Activity History">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Date &amp; Time</th><th>Event</th><th>Details</th></tr>
-              </thead>
-              <tbody id="history-tbody"></tbody>
-            </table>
+        <div class="stack">
+          <section class="panel" aria-label="Completed Room Sessions">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Room Sessions</h2>
+                <p class="panel-subtitle">Click a session row to view full acoustic metrics and librarian notes.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date &amp; Time</th><th>Members</th><th>Avg / Peak dB</th><th>Strikes</th><th>Outcome</th></tr>
+                </thead>
+                <tbody id="sessions-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Personal Activity Log">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Personal Activity Log</h2>
+                <p class="panel-subtitle">Individual check-ins, check-outs, and strike records.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date &amp; Time</th><th>Event</th><th>Details</th></tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 5: IN-PORTAL TERMS & PRIVACY (Keeps 300px Sidebar Visible) -->
+      <div id="view-terms" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Terms &amp; Conditions and Acoustic Privacy Policy</h1>
+            <p>University of Mindanao · Smart Library Collaboration Room Noise Monitor</p>
           </div>
-        </section>
+        </div>
+
+        <div class="stack">
+          <section class="panel" aria-label="Acoustic Privacy">
+            <h2 class="panel-title" style="margin-bottom: 10px;">1. Acoustic Privacy (No Voice or Audio Recording)</h2>
+            <p style="margin: 0; color: var(--ink-secondary); font-size: 14.5px; line-height: 1.65;">
+              The in-room ESP32 monitor uses a <strong>MAX4466 electret microphone sensor</strong> solely to calculate real-time sound amplitude (peak-to-peak voltage converted to estimated decibels, dB) over 50-millisecond windows. <strong>No speech, conversations, or audio clips are ever recorded, stored, streamed, or transmitted</strong> to the server or Cloud Firestore.
+            </p>
+          </section>
+
+          <section class="panel" aria-label="Student Data Privacy">
+            <h2 class="panel-title" style="margin-bottom: 10px;">2. Student Data Privacy &amp; RFID Security</h2>
+            <ul class="role-list" style="margin-top: 4px;">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Masked Card Identifiers:</strong> RFID card UIDs are masked (e.g., <span class="mono">****C98B</span>) in student views and summaries.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Private Occupancy Views:</strong> Public and Student room availability displays show occupancy counts and live dB only—other occupants' names are never exposed.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="panel" aria-label="Collaboration Room Conduct">
+            <h2 class="panel-title" style="margin-bottom: 10px;">3. Collaboration Room Conduct &amp; Strike Policy</h2>
+            <ul class="role-list" style="margin-top: 4px;">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Minimum Quorum:</strong> Groups must meet the configured Minimum Quorum (standard 3–4 students) via RFID check-in to activate a Room Session.</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Fair Strikes &amp; Librarian Review:</strong> Strikes trigger only on sustained noise past the Persistence Window with a Strike Cooldown. Reaching Max Strikes ends the session until reviewed by a librarian.</span>
+              </li>
+            </ul>
+          </section>
+        </div>
       </div>
     </main>
+  </div>
+
+  <!-- Session Details Modal -->
+  <div id="session-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-session-title" onclick="if (event.target === this) closeSessionModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-session-title">Session Details</h2>
+          <div class="metric-note mono" id="modal-session-duration"></div>
+        </div>
+        <button type="button" class="btn btn-xs" onclick="closeSessionModal()" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-stat">
+          <div class="metric-label">Average Noise</div>
+          <div class="mono" style="font-size: 20px; font-weight: 700;" id="modal-avg-db">-- dB</div>
+        </div>
+        <div class="modal-stat">
+          <div class="metric-label">Peak Noise</div>
+          <div class="mono" style="font-size: 20px; font-weight: 700;" id="modal-peak-db">-- dB</div>
+        </div>
+        <div class="modal-stat">
+          <div class="metric-label">Active Noise Profile</div>
+          <strong id="modal-profile">--</strong>
+        </div>
+        <div class="modal-stat">
+          <div class="metric-label">Strikes Issued</div>
+          <strong class="tabular" id="modal-strikes">0 / 3</strong>
+        </div>
+      </div>
+
+      <div class="stack" style="gap: 12px;">
+        <div class="notice" style="flex-direction: column; gap: 4px;">
+          <div class="metric-label">Group Members</div>
+          <div id="modal-members" style="font-weight: 600;">--</div>
+        </div>
+        <div class="notice" style="flex-direction: column; gap: 4px;">
+          <div class="metric-label">Session Outcome</div>
+          <div id="modal-outcome">--</div>
+        </div>
+        <div class="notice" style="flex-direction: column; gap: 4px;">
+          <div class="metric-label">Librarian Notes &amp; Feedback</div>
+          <div id="modal-note" style="color: var(--ink-secondary);">No librarian feedback recorded for this session.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -395,7 +514,42 @@
       }
     }
 
-    const VALID_VIEWS = ['overview', 'card', 'room', 'history'];
+    const VALID_VIEWS = ['overview', 'card', 'room', 'history', 'terms'];
+    let loadedSessions = [];
+
+    function openSessionModal(idx) {
+      const ses = loadedSessions[idx];
+      if (!ses) return;
+      const start = ses.startedAt ? new Date(ses.startedAt) : null;
+      const end = ses.endedAt ? new Date(ses.endedAt) : null;
+      let durText = end ? end.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      if (start && end) {
+        const mins = Math.max(1, Math.round((end - start) / 60000));
+        durText = `${start.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} — ${end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (${mins} min)`;
+      }
+
+      document.getElementById('modal-session-title').textContent = ses.roomName || 'Collaboration Room 1';
+      document.getElementById('modal-session-duration').textContent = durText;
+      document.getElementById('modal-avg-db').textContent = ses.avgDecibels !== undefined ? `${Number(ses.avgDecibels).toFixed(1)} dB` : '--.- dB';
+      document.getElementById('modal-peak-db').textContent = ses.peakDecibels !== undefined ? `${Number(ses.peakDecibels).toFixed(1)} dB` : '--.- dB';
+      document.getElementById('modal-profile').textContent = ses.profileName || 'Group Discussion';
+      document.getElementById('modal-strikes').textContent = `${ses.finalStrikes || 0} / ${ses.maxStrikes || 3}`;
+      document.getElementById('modal-members').textContent = (ses.participants || []).map(p => p.name).join(', ') || `${ses.occupantCount || 1} occupant(s)`;
+      document.getElementById('modal-outcome').textContent = ses.reason || 'Completed';
+      document.getElementById('modal-note').textContent = ses.librarianNote && ses.librarianNote.trim()
+        ? ses.librarianNote
+        : 'No librarian feedback recorded for this session.';
+
+      document.getElementById('session-modal').classList.add('open');
+    }
+
+    function closeSessionModal() {
+      document.getElementById('session-modal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeSessionModal();
+    });
 
     function navigateTo(view) {
       const target = VALID_VIEWS.includes(view) ? view : 'overview';
@@ -540,6 +694,29 @@
         const histRes = await fetch(`/api/students/${encodeURIComponent(student.id)}/history`);
         if (histRes.ok) {
           const hist = await histRes.json();
+          loadedSessions = hist.sessions || [];
+          const sesTbody = document.getElementById('sessions-tbody');
+          if (!loadedSessions.length) {
+            sesTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:18px;">No completed room sessions recorded yet.</td></tr>';
+          } else {
+            sesTbody.innerHTML = loadedSessions.map((ses, idx) => {
+              const dt = new Date(ses.endedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              const members = (ses.participants || []).map(p => p.name).join(', ') || `${ses.occupantCount || 1} student(s)`;
+              const avgDb = ses.avgDecibels !== undefined ? `${Number(ses.avgDecibels).toFixed(1)}` : '--';
+              const peakDb = ses.peakDecibels !== undefined ? `${Number(ses.peakDecibels).toFixed(1)}` : '--';
+              const cls = (ses.finalStrikes || 0) >= (ses.maxStrikes || 3) ? 'pill-danger' : ((ses.finalStrikes || 0) > 0 ? 'pill-warn' : 'pill-ok');
+              return `
+                <tr class="clickable-row" onclick="openSessionModal(${idx})">
+                  <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${dt}</td>
+                  <td><strong>${escapeHtml(members)}</strong></td>
+                  <td class="mono">${avgDb} / ${peakDb} dB</td>
+                  <td><span class="pill ${cls} tabular">${ses.finalStrikes || 0}/${ses.maxStrikes || 3}</span></td>
+                  <td>${escapeHtml(ses.reason || 'Completed')}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+
           const tbody = document.getElementById('history-tbody');
           if (!hist.logs.length) {
             tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No personal room activity recorded yet.</td></tr>';
