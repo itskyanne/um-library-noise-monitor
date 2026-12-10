@@ -1,0 +1,14 @@
+{
+  "name": "um-library-noise-monitor",
+  "version": "2.0.0",
+  "private": true,
+  "description": "University of Mindanao IT 10 - Smart Library Collaboration Room Noise Monitor",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "firebase-admin": "^13.0.0"
+  }
+}

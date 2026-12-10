@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Librarian Web Dashboard · UM Library Noise Monitor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/admin.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Librarian Web Dashboard</div>
+          <div class="brand-sub" id="staff-identity">UM Library Staff Console</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <span id="storage-mode-pill" class="pill"><span class="pill-dot"></span>Storage</span>
+        <span id="esp-status-pill" class="pill"><span class="pill-dot"></span>Connecting...</span>
+        <button type="button" class="btn btn-sm" onclick="resetDemoState()">Reset Demo Data</button>
+        <button type="button" class="btn btn-sm" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Active Binding Tap Banner -->
+    <div id="pairing-banner" class="notice notice-maroon" style="display: none; margin-bottom: 20px;">
+      <div>
+        <strong>Binding Tap Active:</strong> Waiting for physical RFID card tap at the ESP32 reader for
+        <strong id="pairing-target-name">Student</strong>.
+      </div>
+      <button type="button" class="btn btn-sm btn-danger" onclick="cancelPairing()">Cancel Binding</button>
+    </div>
+
+    <!-- PANEL 1: Live Telemetry Strip -->
+    <section class="telemetry-strip" aria-label="Live Room Telemetry">
+      <div class="metric-block">
+        <div class="row-between">
+          <span class="metric-label">Live Sound Level</span>
+          <span id="noise-badge" class="pill pill-ok">Quiet</span>
+        </div>
+        <div class="row" style="align-items: baseline;">
+          <span class="metric-value mono" id="db-readout">--.- dB</span>
+          <span class="metric-note mono">Raw: <span id="raw-readout">0</span> / <span id="raw-limit">950</span></span>
+        </div>
+        <div class="meter-track" style="margin-top: 6px;">
+          <div id="meter-fill" class="meter-fill"></div>
+          <div id="meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+        </div>
+      </div>
+
+      <div class="metric-block">
+        <span class="metric-label">Room Session</span>
+        <div class="metric-value" style="font-size: 22px;" id="session-status-text">Available</div>
+        <span class="metric-note tabular" id="occupants-summary">0 / 8 inside · Min 3</span>
+      </div>
+
+      <div class="metric-block">
+        <span class="metric-label">Session Strikes</span>
+        <div class="metric-value tabular" id="strikes-summary">0 / 3</div>
+        <span class="metric-note" id="cooldown-summary">10s strike cooldown</span>
+      </div>
+
+      <div class="metric-block">
+        <span class="metric-label">Active Noise Profile</span>
+        <div class="metric-value" style="font-size: 20px;" id="active-profile-name">Group Discussion</div>
+        <span class="metric-note mono">Threshold: <span id="threshold-summary">75.0</span> dB</span>
+      </div>
+    </section>
+
+    <div class="grid-main-side">
+      <!-- LEFT COLUMN: Noise Profiles + Room Policy + Activity Log -->
+      <div class="stack">
+        <!-- PANEL 2: Noise Profile Manager -->
+        <section class="panel" aria-label="Noise Profile Manager">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                  <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                  <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                </svg>
+                Noise Profile Manager
+              </h2>
+              <p class="panel-subtitle">Save, rename, adjust, and activate presets. Changes sync to the ESP32 within 2 seconds.</p>
+            </div>
+            <button type="button" id="calibrate-btn" class="btn btn-sm btn-ok" onclick="runAutoCalibrate()">
+              Auto-Calibrate (5s)
+            </button>
+          </div>
+
+          <!-- Saved Presets List -->
+          <div id="profiles-list" class="profile-list" style="margin-bottom: 18px;"></div>
+
+          <!-- Live Threshold Adjuster for Active Profile -->
+          <div class="notice" style="flex-direction: column; align-items: stretch; margin-bottom: 18px;">
+            <div class="row-between">
+              <strong style="font-size: 13.5px;">Fine-Tune Active Profile (<span id="slider-profile-name">Group Discussion</span>)</strong>
+              <span class="mono" style="font-weight: 700; color: var(--maroon);"><span id="slider-val-label">75.0</span> dB</span>
+            </div>
+            <input type="range" id="threshold-slider" min="55" max="92" step="0.5" value="75" oninput="previewSlider(this.value)" onchange="commitSlider(this.value)">
+            <div class="row-between" style="font-size: 12px; color: var(--ink-muted);">
+              <span>55 dB (Very Strict)</span>
+              <span>75 dB (Normal Group)</span>
+              <span>92 dB (Noisy Exhibit)</span>
+            </div>
+          </div>
+
+          <!-- Create / Save New Noise Profile -->
+          <form id="new-profile-form" class="grid-2" style="gap: 10px; align-items: end;" onsubmit="createNoiseProfile(event)">
+            <div class="field">
+              <label for="new-prof-name">New Profile Name</label>
+              <input id="new-prof-name" class="input" type="text" required placeholder="e.g. Finals Week Quiet">
+            </div>
+            <div class="row" style="flex-wrap: nowrap;">
+              <div class="field" style="flex: 1;">
+                <label for="new-prof-db">Limit (dB)</label>
+                <input id="new-prof-db" class="input mono" type="number" min="55" max="92" step="0.5" value="75" required>
+              </div>
+              <div class="field" style="flex: 1;">
+                <label for="new-prof-sec">Hold (s)</label>
+                <input id="new-prof-sec" class="input mono" type="number" min="0.5" max="3" step="0.5" value="1.0" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="height: 40px;">Save Preset</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PANEL 3: Room Policy & Session Controls -->
+        <section class="panel" aria-label="Room Policy and Session Controls">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Room Policy &amp; Session Controls
+              </h2>
+              <p class="panel-subtitle">Configure group quorum, customizable strike limits, and email rules.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 14px; margin-bottom: 16px;">
+            <div class="field">
+              <label for="policy-quorum">Minimum Quorum (Group Size)</label>
+              <select id="policy-quorum" class="select" onchange="savePolicy()">
+                <option value="1">1 Student — Testing / Demo Mode</option>
+                <option value="3">3 Students — Standard UM Group</option>
+                <option value="4">4 Students — Large Group Policy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="policy-max-strikes">Max Strikes Before Ban</label>
+              <select id="policy-max-strikes" class="select" onchange="savePolicy()">
+                <option value="1">1 Strike (Zero Tolerance)</option>
+                <option value="2">2 Strikes (Finals Week)</option>
+                <option value="3">3 Strikes (Standard Policy)</option>
+                <option value="4">4 Strikes (Relaxed)</option>
+                <option value="5">5 Strikes (Classroom Exhibit)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="policy-cooldown">Strike Cooldown (seconds)</label>
+              <select id="policy-cooldown" class="select" onchange="savePolicy()">
+                <option value="5">5 seconds (Fast Demo)</option>
+                <option value="10">10 seconds (Recommended)</option>
+                <option value="15">15 seconds</option>
+                <option value="30">30 seconds</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="policy-strict-email">Student Sign-In Domain Rule</label>
+              <select id="policy-strict-email" class="select" onchange="savePolicy()">
+                <option value="false">Allow Gmail + @umindanao.edu.ph (Testing)</option>
+                <option value="true">Strict @umindanao.edu.ph Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-ok" onclick="resetRoomStrikes()">Forgive Room Strikes</button>
+            <button type="button" class="btn btn-danger" onclick="endSessionNow()">End Active Session</button>
+          </div>
+        </section>
+
+        <!-- PANEL 5: Activity & Violation Log -->
+        <section class="panel" aria-label="Activity and Violation Log">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Activity &amp; Violation Log</h2>
+              <p class="panel-subtitle">Live stream of check-ins, noise strikes, card bindings, and policy changes.</p>
+            </div>
+            <div class="row">
+              <select id="log-filter" class="select" style="width: auto; padding: 6px 10px; font-size: 13px;" onchange="renderLogs()">
+                <option value="ALL">All Events</option>
+                <option value="STRIKE">Strikes &amp; Bans</option>
+                <option value="ROOM">Check-In / Out</option>
+                <option value="CARD">Card Binding</option>
+                <option value="PROFILE">Noise Profiles</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Occupants + Card Binding Queue + Student Directory -->
+      <div class="stack">
+        <!-- PANEL 4A: Active Occupants -->
+        <section class="panel" aria-label="Current Room Occupants">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Active Occupants</h2>
+              <p class="panel-subtitle">Students currently tapped into Collaboration Room 1.</p>
+            </div>
+            <span class="pill pill-maroon tabular" id="occ-count-badge">0 inside</span>
+          </div>
+          <div id="occupants-list"></div>
+        </section>
+
+        <!-- PANEL 4B: Registration Requests & Card Binding Desk -->
+        <section class="panel" aria-label="RFID Registration Requests">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Card Binding Desk</h2>
+              <p class="panel-subtitle">Approve student requests and trigger a Binding Tap on the ESP32.</p>
+            </div>
+            <span class="pill pill-gold tabular" id="req-count-badge">0 pending</span>
+          </div>
+          <div id="requests-list"></div>
+        </section>
+
+        <!-- PANEL 4C: Registered Students & Manual Strike Controls -->
+        <section class="panel" aria-label="Registered Students">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Student Directory &amp; Strikes</h2>
+              <p class="panel-subtitle">Manually adjust strikes (+1 / -1) or clear bans for any student.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Card</th>
+                  <th>Strikes</th>
+                  <th>Adjust</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Role guard
+    const storedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
+    if (!storedUser || storedUser.role !== 'librarian') {
+      window.location.href = '/login.html?role=librarian';
+    } else {
+      document.getElementById('staff-identity').textContent = `${storedUser.name} (${storedUser.email})`;
+    }
+
+    let state = {
+      roomState: null,
+      noiseProfiles: [],
+      students: [],
+      requests: [],
+      logs: []
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function signOut() {
+      localStorage.removeItem('um_lib_user');
+      window.location.href = '/';
+    }
+
+    function renderAll() {
+      renderTelemetryAndPolicy();
+      renderProfiles();
+      renderOccupants();
+      renderRequests();
+      renderStudents();
+      renderLogs();
+    }
+
+    function renderTelemetryAndPolicy() {
+      const r = state.roomState;
+      if (!r) return;
+      const policy = r.policy || { minQuorum: 3, maxCapacity: 8, maxStrikes: 3, strikeCooldownSec: 10, strictUmEmail: false };
+      const online = Boolean(r.esp32Online);
+      const db = Number(r.decibels || 0);
+      const limit = Number(r.threshold || 75);
+
+      document.getElementById('db-readout').textContent = online ? `${db.toFixed(1)} dB` : '--.- dB';
+      document.getElementById('raw-readout').textContent = online ? (r.rawPeakToPeak || 0) : '--';
+      document.getElementById('raw-limit').textContent = r.rawThreshold || 950;
+      document.getElementById('threshold-summary').textContent = limit.toFixed(1);
+      document.getElementById('active-profile-name').textContent = r.activeProfileName || 'Group Discussion';
+      document.getElementById('slider-profile-name').textContent = r.activeProfileName || 'Group Discussion';
+      document.getElementById('slider-val-label').textContent = limit.toFixed(1);
+      document.getElementById('threshold-slider').value = limit;
+
+      const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;
+      const markPct = Math.max(10, Math.min(96, ((limit - 35) / 60) * 100));
+      const fill = document.getElementById('meter-fill');
+      fill.style.width = `${pct}%`;
+      fill.className = 'meter-fill' + (online && db >= limit ? ' loud' : (online && db >= limit - 7 ? ' moderate' : ''));
+      document.getElementById('meter-mark').style.left = `${markPct}%`;
+
+      const badge = document.getElementById('noise-badge');
+      if (!online) {
+        badge.textContent = 'Sensor Offline';
+        badge.className = 'pill';
+      } else if (db >= limit) {
+        badge.textContent = 'Too Loud';
+        badge.className = 'pill pill-danger';
+      } else if (db >= limit - 7) {
+        badge.textContent = 'Moderate';
+        badge.className = 'pill pill-warn';
+      } else {
+        badge.textContent = 'Quiet';
+        badge.className = 'pill pill-ok';
+      }
+
+      const espPill = document.getElementById('esp-status-pill');
+      if (r.esp32Online) {
+        espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
+        espPill.className = 'pill pill-ok';
+      } else {
+        espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Offline';
+        espPill.className = 'pill';
+      }
+
+      const occCount = (r.activeOccupants || []).length;
+      const statusLabel = r.sessionStatus === 'active'
+        ? 'Active'
+        : (r.sessionStatus === 'pending' ? `Waiting (${occCount}/${policy.minQuorum})` : 'Available');
+      document.getElementById('session-status-text').textContent = statusLabel;
+      document.getElementById('occupants-summary').textContent = `${occCount} / ${policy.maxCapacity} inside · Min ${policy.minQuorum}`;
+      document.getElementById('strikes-summary').textContent = `${r.groupStrikes || 0} / ${policy.maxStrikes}`;
+      document.getElementById('cooldown-summary').textContent = `${policy.strikeCooldownSec}s strike cooldown`;
+
+      // Sync policy selects
+      document.getElementById('policy-quorum').value = String(policy.minQuorum);
+      document.getElementById('policy-max-strikes').value = String(policy.maxStrikes);
+      document.getElementById('policy-cooldown').value = String(policy.strikeCooldownSec);
+      document.getElementById('policy-strict-email').value = String(Boolean(policy.strictUmEmail));
+
+      // Pairing banner
+      const banner = document.getElementById('pairing-banner');
+      if (r.pairingMode && r.pairingMode.active) {
+        banner.style.display = 'flex';
+        document.getElementById('pairing-target-name').textContent = r.pairingMode.targetStudentName || 'Student';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function renderProfiles() {
+      const wrap = document.getElementById('profiles-list');
+      const activeId = state.roomState ? state.roomState.activeProfileId : null;
+      if (!state.noiseProfiles.length) {
+        wrap.innerHTML = '<div class="empty-state">No Noise Profiles saved yet.</div>';
+        return;
+      }
+      wrap.innerHTML = state.noiseProfiles.map(p => {
+        const isActive = p.id === activeId;
+        const holdSec = ((p.sustainedCount || 20) * 0.05).toFixed(1);
+        return `
+          <div class="profile-item ${isActive ? 'active' : ''}">
+            <div>
+              <div class="row" style="gap: 8px;">
+                <strong>${escapeHtml(p.name)}</strong>
+                ${isActive ? '<span class="pill pill-maroon">Active</span>' : ''}
+              </div>
+              <div class="metric-note mono" style="margin-top: 2px;">
+                ${Number(p.thresholdDb).toFixed(1)} dB (raw ${p.rawThreshold}) · Hold ${holdSec}s
+              </div>
+            </div>
+            <div class="row" style="gap: 6px;">
+              ${!isActive ? `<button type="button" class="btn btn-sm btn-primary" onclick="activateProfile('${p.id}')">Activate</button>` : ''}
+              <button type="button" class="btn btn-sm" onclick="renameProfile('${p.id}', '${escapeHtml(p.name)}')">Rename</button>
+              ${!isActive ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteProfile('${p.id}')">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOccupants() {
+      const wrap = document.getElementById('occupants-list');
+      const occ = (state.roomState && state.roomState.activeOccupantsDetails) || [];
+      const maxStrikes = (state.roomState && state.roomState.policy && state.roomState.policy.maxStrikes) || 3;
+      document.getElementById('occ-count-badge').textContent = `${occ.length} inside`;
+
+      if (!occ.length) {
+        wrap.innerHTML = '<div class="empty-state">No occupants inside Collaboration Room 1 right now.</div>';
+        return;
+      }
+      wrap.innerHTML = '<div class="profile-list">' + occ.map(o => `
+        <div class="profile-item">
+          <div>
+            <strong>${escapeHtml(o.name)}</strong>
+            <div class="metric-note mono">${escapeHtml(o.maskedUid || o.uid)} · Strikes: ${o.strikes}/${maxStrikes}</div>
+          </div>
+          ${o.id ? `
+            <div class="row" style="gap: 4px;">
+              <button type="button" class="btn btn-sm" onclick="adjustStudentStrikes('${o.id}', -1)">-1</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="adjustStudentStrikes('${o.id}', 1)">+1</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') + '</div>';
+    }
+
+    function renderRequests() {
+      const wrap = document.getElementById('requests-list');
+      const openReqs = state.requests.filter(r => r.status === 'pending' || r.status === 'approved');
+      document.getElementById('req-count-badge').textContent = `${openReqs.length} pending`;
+
+      if (!openReqs.length) {
+        wrap.innerHTML = '<div class="empty-state">No pending RFID Registration Requests.</div>';
+        return;
+      }
+      wrap.innerHTML = '<div class="profile-list">' + openReqs.map(req => `
+        <div class="profile-item">
+          <div>
+            <strong>${escapeHtml(req.name)}</strong>
+            <div class="metric-note mono">${escapeHtml(req.studentId)} · ${escapeHtml(req.email)}</div>
+          </div>
+          <div class="row" style="gap: 6px;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="startPairing('${req.id}')">Start Binding Tap</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="rejectRequest('${req.id}')">Reject</button>
+          </div>
+        </div>
+      `).join('') + '</div>';
+    }
+
+    function renderStudents() {
+      const tbody = document.getElementById('students-tbody');
+      const maxStrikes = (state.roomState && state.roomState.policy && state.roomState.policy.maxStrikes) || 3;
+      if (!state.students.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No registered students yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.students.map(s => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(s.name)}</strong>
+            <div class="metric-note">${escapeHtml(s.id)}</div>
+          </td>
+          <td class="mono">${s.maskedCardUid ? escapeHtml(s.maskedCardUid) : '<span style="color:var(--ink-muted)">Unlinked</span>'}</td>
+          <td>
+            <span class="pill ${s.banned ? 'pill-danger' : (s.strikes > 0 ? 'pill-warn' : 'pill-ok')} tabular">
+              ${s.strikes}/${maxStrikes}${s.banned ? ' Banned' : ''}
+            </span>
+          </td>
+          <td>
+            <div class="row" style="gap: 4px; flex-wrap: nowrap;">
+              <button type="button" class="btn btn-sm" title="Remove 1 strike" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
+              <button type="button" class="btn btn-sm btn-danger" title="Add 1 strike" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
+              ${s.strikes > 0 || s.banned ? `<button type="button" class="btn btn-sm btn-ok" onclick="clearStudentStrikes('${s.id}')">Clear</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById('logs-tbody');
+      const filter = document.getElementById('log-filter').value;
+      const filtered = state.logs.filter(l => {
+        if (filter === 'ALL') return true;
+        if (filter === 'STRIKE') return /STRIKE|BAN|SESSION/.test(l.type);
+        if (filter === 'ROOM') return /CHECKIN|CHECKOUT|ENTRY/.test(l.type);
+        if (filter === 'CARD') return /PAIR|CARD|REGISTRATION|REQUEST/.test(l.type);
+        if (filter === 'PROFILE') return /PROFILE|THRESHOLD|CALIBRAT|POLICY/.test(l.type);
+        return true;
+      }).slice(0, 25);
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No matching events yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const time = new Date(l.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const cls = /BAN|DENIED|FAILED/.test(l.type) ? 'pill-danger'
+          : (/STRIKE/.test(l.type) ? 'pill-warn' : (/BOUND|CHECKIN|CALIBRAT/.test(l.type) ? 'pill-ok' : ''));
+        return `
+          <tr>
+            <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${time}</td>
+            <td><span class="pill ${cls}">${escapeHtml(l.type.replace(/_/g, ' '))}</span></td>
+            <td>${escapeHtml(l.details)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Actions
+    function previewSlider(val) {
+      document.getElementById('slider-val-label').textContent = Number(val).toFixed(1);
+    }
+
+    async function commitSlider(val) {
+      await fetch('/api/room/threshold', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ threshold: parseFloat(val) })
+      });
+      showToast(`Threshold updated to ${Number(val).toFixed(1)} dB (syncing to ESP32)`);
+    }
+
+    async function createNoiseProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-prof-name').value.trim();
+      const thresholdDb = parseFloat(document.getElementById('new-prof-db').value);
+      const holdSec = parseFloat(document.getElementById('new-prof-sec').value);
+      const sustainedCount = Math.round(holdSec / 0.05);
+
+      const res = await fetch('/api/profiles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, thresholdDb, sustainedCount })
+      });
+      if (res.ok) {
+        document.getElementById('new-prof-name').value = '';
+        showToast(`Saved Noise Profile "${name}"`);
+      }
+    }
+
+    async function activateProfile(id) {
+      const res = await fetch(`/api/profiles/${id}/activate`, { method: 'POST' });
+      if (res.ok) showToast('Active Noise Profile switched — syncing to ESP32');
+    }
+
+    async function renameProfile(id, oldName) {
+      const newName = prompt('Rename Noise Profile:', oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const res = await fetch(`/api/profiles/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName.trim() })
+      });
+      if (res.ok) showToast(`Renamed to "${newName.trim()}"`);
+    }
+
+    async function deleteProfile(id) {
+      if (!confirm('Delete this saved Noise Profile?')) return;
+      const res = await fetch(`/api/profiles/${id}`, { method: 'DELETE' });
+      if (res.ok) showToast('Noise Profile deleted');
+    }
+
+    async function runAutoCalibrate() {
+      const btn = document.getElementById('calibrate-btn');
+      btn.disabled = true;
+      const samples = [];
+      for (let i = 5; i >= 1; i--) {
+        btn.textContent = `Sampling room (${i}s)...`;
+        if (state.roomState && typeof state.roomState.decibels === 'number') {
+          samples.push(state.roomState.decibels);
+        }
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      const avg = samples.length ? samples.reduce((a, b) => a + b, 0) / samples.length : 58;
+      const res = await fetch('/api/room/auto-calibrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ambientDb: avg, marginDb: 10 })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Auto-Calibrate (5s)';
+      if (res.ok) showToast(`Calibrated to ${data.calibratedDb} dB (ambient ${avg.toFixed(1)} dB + 10 dB margin)`);
+    }
+
+    async function savePolicy() {
+      const body = {
+        minQuorum: parseInt(document.getElementById('policy-quorum').value, 10),
+        maxStrikes: parseInt(document.getElementById('policy-max-strikes').value, 10),
+        strikeCooldownSec: parseInt(document.getElementById('policy-cooldown').value, 10),
+        strictUmEmail: document.getElementById('policy-strict-email').value === 'true'
+      };
+      const res = await fetch('/api/room/policy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) showToast('Room Policy saved — syncing to ESP32');
+    }
+
+    async function resetRoomStrikes() {
+      const res = await fetch('/api/room/reset-strikes', { method: 'POST' });
+      if (res.ok) showToast('Room & active occupant strikes forgiven');
+    }
+
+    async function endSessionNow() {
+      const res = await fetch('/api/room/end-session', { method: 'POST' });
+      if (res.ok) showToast('Room Session ended and cleared');
+    }
+
+    async function startPairing(reqId) {
+      const res = await fetch(`/api/admin/requests/${reqId}/start-pairing`, { method: 'POST' });
+      if (res.ok) showToast('Binding Tap active — tap the student RFID card on the ESP32');
+    }
+
+    async function cancelPairing() {
+      await fetch('/api/admin/cancel-pairing', { method: 'POST' });
+      showToast('Binding Tap cancelled');
+    }
+
+    async function rejectRequest(reqId) {
+      await fetch(`/api/admin/requests/${reqId}/reject`, { method: 'POST' });
+      showToast('Request rejected');
+    }
+
+    async function adjustStudentStrikes(studentId, delta) {
+      const res = await fetch(`/api/admin/students/${studentId}/strikes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta })
+      });
+      if (res.ok) showToast('Student strike count updated');
+    }
+
+    async function clearStudentStrikes(studentId) {
+      const res = await fetch(`/api/admin/students/${studentId}/reset-strikes`, { method: 'POST' });
+      if (res.ok) showToast('Student strikes cleared & unbanned');
+    }
+
+    async function resetDemoState() {
+      if (!confirm('Reset room occupants, all strikes, and logs for a fresh demo? (Registered students & Noise Profiles stay saved.)')) return;
+      const res = await fetch('/api/admin/reset-demo', { method: 'POST' });
+      if (res.ok) {
+        state.logs = [];
+        showToast('System reset cleanly for next exhibit demo');
+      }
+    }
+
+    // Serverless-compatible 2-second polling (works identically on localhost and Vercel)
+    let lastSliderTouch = 0;
+    const origPreviewSlider = previewSlider;
+    previewSlider = function(val) {
+      lastSliderTouch = Date.now();
+      origPreviewSlider(val);
+    };
+
+    async function syncOverview() {
+      try {
+        const res = await fetch('/api/admin/overview');
+        if (!res.ok) return;
+        const d = await res.json();
+        const prevThreshold = document.getElementById('threshold-slider').value;
+
+        state.roomState = d.roomState;
+        state.noiseProfiles = d.noiseProfiles || [];
+        state.students = d.students || [];
+        state.requests = d.requests || [];
+        state.logs = d.logs || [];
+
+        const storagePill = document.getElementById('storage-mode-pill');
+        if (d.storageMode === 'firestore') {
+          storagePill.innerHTML = '<span class="pill-dot"></span>Cloud Firestore';
+          storagePill.className = 'pill pill-ok';
+        } else {
+          storagePill.innerHTML = '<span class="pill-dot"></span>Local DB';
+          storagePill.className = 'pill';
+        }
+
+        renderAll();
+
+        // Don't snap the slider back while the librarian is actively dragging it
+        if (Date.now() - lastSliderTouch < 2500) {
+          document.getElementById('threshold-slider').value = prevThreshold;
+          document.getElementById('slider-val-label').textContent = Number(prevThreshold).toFixed(1);
+        }
+      } catch (e) {}
+    }
+
+    syncOverview();
+    setInterval(syncOverview, 2000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · UM Library Noise Monitor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">UM Library Collaboration Room</div>
+          <div class="brand-sub">Portal Authentication</div>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="/">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="panel" aria-label="Account Sign In and Registration">
+      <div style="margin-bottom: 18px;">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em;" id="auth-heading">Sign in to UM Library</h1>
+        <p class="panel-subtitle" style="margin-top: 4px;">Choose your role to continue to your Student Profile or the Librarian Web Dashboard.</p>
+      </div>
+
+      <div class="row-between" style="margin-bottom: 16px;">
+        <div class="tabs" role="tablist" aria-label="Account Role">
+          <button type="button" class="tab-btn active" id="role-student-btn" onclick="setRole('student')">Student</button>
+          <button type="button" class="tab-btn" id="role-librarian-btn" onclick="setRole('librarian')">Librarian</button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Auth Mode">
+          <button type="button" class="tab-btn active" id="mode-login-btn" onclick="setAuthMode('login')">Sign In</button>
+          <button type="button" class="tab-btn" id="mode-register-btn" onclick="setAuthMode('register')">Register</button>
+        </div>
+      </div>
+
+      <div id="auth-error" class="notice notice-danger" style="display: none; margin-bottom: 14px;"></div>
+
+      <div id="invite-code-wrap" class="field" style="display: none; margin-bottom: 12px;">
+        <label for="staff-invite-code">Staff Invite Code (required for new Librarian accounts)</label>
+        <input id="staff-invite-code" class="input mono" type="text" placeholder="e.g. UM-LIB-2026" autocomplete="off">
+      </div>
+
+      <button type="button" id="google-btn" class="btn btn-google btn-full" onclick="handleGoogleSignIn()">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l3.99-3.1z"/>
+          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l3.99 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+        </svg>
+        <span id="google-btn-label">Continue with Google (Student)</span>
+      </button>
+
+      <div class="divider">or continue with Local Email Login</div>
+
+      <form id="local-auth-form" class="stack" style="gap: 12px;" onsubmit="handleLocalAuth(event)">
+        <div id="register-fields" class="stack" style="gap: 12px; display: none;">
+          <div class="field">
+            <label for="auth-name">Full Name</label>
+            <input id="auth-name" class="input" type="text" placeholder="e.g. Wacky Yuan Dwayne Paulino">
+          </div>
+          <div id="student-extra-fields" class="grid-2" style="gap: 10px;">
+            <div class="field">
+              <label for="auth-student-id">UM Student ID</label>
+              <input id="auth-student-id" class="input mono" type="text" placeholder="e.g. 553682">
+            </div>
+            <div class="field">
+              <label for="auth-year">Year Level</label>
+              <select id="auth-year" class="select">
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option selected>3rd Year</option>
+                <option>4th Year</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="auth-email">Email Address</label>
+          <input id="auth-email" class="input" type="email" required placeholder="student@umindanao.edu.ph">
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" class="input" type="password" required placeholder="Enter password">
+        </div>
+
+        <button type="submit" id="local-submit-btn" class="btn btn-primary btn-full">Sign In as Student</button>
+      </form>
+
+      <div class="notice" style="margin-top: 16px; font-size: 12.5px; color: var(--ink-secondary);">
+        <div>
+          <strong>Demo Accounts (Offline Ready):</strong><br>
+          Librarian: <span class="mono">librarian@umindanao.edu.ph</span> / <span class="mono">admin123</span><br>
+          Student: <span class="mono">w.paulino.553682@umindanao.edu.ph</span> (any password)
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { signInWithGooglePopup } from '/firebase-config.js';
+
+    const params = new URLSearchParams(window.location.search);
+    let currentRole = params.get('role') === 'librarian' ? 'librarian' : 'student';
+    let currentMode = params.get('mode') === 'register' ? 'register' : 'login';
+    let strictUmEmail = false;
+
+    function showError(msg) {
+      const box = document.getElementById('auth-error');
+      box.textContent = msg;
+      box.style.display = 'flex';
+    }
+
+    function clearError() {
+      document.getElementById('auth-error').style.display = 'none';
+    }
+
+    window.setRole = function(role) {
+      currentRole = role;
+      clearError();
+      updateFormLabels();
+    };
+
+    window.setAuthMode = function(mode) {
+      currentMode = mode;
+      clearError();
+      updateFormLabels();
+    };
+
+    function updateFormLabels() {
+      const isLib = currentRole === 'librarian';
+      const isReg = currentMode === 'register';
+
+      document.getElementById('role-student-btn').classList.toggle('active', !isLib);
+      document.getElementById('role-librarian-btn').classList.toggle('active', isLib);
+      document.getElementById('mode-login-btn').classList.toggle('active', !isReg);
+      document.getElementById('mode-register-btn').classList.toggle('active', isReg);
+
+      document.getElementById('auth-heading').textContent =
+        isReg ? `Create a ${isLib ? 'Librarian' : 'Student'} Account` : `Sign in as ${isLib ? 'Librarian' : 'Student'}`;
+      document.getElementById('google-btn-label').textContent =
+        isLib ? 'Continue with Google (Librarian)' : 'Continue with Google (Student)';
+      document.getElementById('local-submit-btn').textContent =
+        (isReg ? 'Create Account as ' : 'Sign In as ') + (isLib ? 'Librarian' : 'Student');
+
+      document.getElementById('register-fields').style.display = isReg ? 'flex' : 'none';
+      document.getElementById('student-extra-fields').style.display = (isReg && !isLib) ? 'grid' : 'none';
+      document.getElementById('invite-code-wrap').style.display = isLib ? 'flex' : 'none';
+
+      const emailInput = document.getElementById('auth-email');
+      emailInput.placeholder = isLib
+        ? 'librarian@umindanao.edu.ph'
+        : (strictUmEmail ? 'name@umindanao.edu.ph' : 'student@umindanao.edu.ph or Gmail');
+    }
+
+    function completeSignIn(user) {
+      localStorage.setItem('um_lib_user', JSON.stringify(user));
+      window.location.href = user.role === 'librarian' ? '/admin.html' : '/student.html';
+    }
+
+    window.handleGoogleSignIn = async function() {
+      clearError();
+      const btn = document.getElementById('google-btn');
+      btn.disabled = true;
+      try {
+        const googleUser = await signInWithGooglePopup(currentRole === 'student' && strictUmEmail);
+        const staffInviteCode = document.getElementById('staff-invite-code').value.trim();
+
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: googleUser.email,
+            name: googleUser.name,
+            photoUrl: googleUser.photoUrl,
+            role: currentRole,
+            staffInviteCode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Google Sign-In failed');
+        completeSignIn(data.user);
+      } catch (err) {
+        showError(err.message || 'Could not complete Google Sign-In.');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.handleLocalAuth = async function(e) {
+      e.preventDefault();
+      clearError();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const studentId = document.getElementById('auth-student-id').value.trim();
+      const year = document.getElementById('auth-year').value;
+      const staffInviteCode = document.getElementById('staff-invite-code').value.trim();
+
+      const endpoint = currentMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, name, studentId, year, role: currentRole, staffInviteCode })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+        completeSignIn(data.user);
+      } catch (err) {
+        showError(err.message);
+      }
+    };
+
+    fetch('/api/room/public')
+      .then(r => r.ok ? r.json() : null)
+      .then(room => {
+        if (room) {
+          strictUmEmail = Boolean(room.strictUmEmail);
+          updateFormLabels();
+        }
+      })
+      .catch(() => {});
+
+    updateFormLabels();
+  </script>
+</body>
+</html>

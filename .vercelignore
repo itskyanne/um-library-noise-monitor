@@ -1,0 +1,18 @@
+node_modules/
+server/node_modules/
+server/serviceAccountKey.json
+For FInal Project/
+Syllabus/
+week_4to5/
+Project/
+docs/
+*.jpg
+*.png
+*.pdf
+*.docx
+*.pptx
+*.py
+*.html
+!server/public/*.html
+.env
+.env.local

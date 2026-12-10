@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoxSpec 3D: Offline Enclosure &amp; Cutout Designer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Application Toolbar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5"/>
+        <path d="M12 22V12"/>
+      </svg>
+      <div class="brand-text">
+        <h1>BoxSpec 3D</h1>
+      </div>
+    </div>
+
+    <!-- Center Mode & Unit Controls -->
+    <div class="topbar-controls">
+      <div class="segmented-control" role="group" aria-label="Workspace view mode">
+        <button type="button" class="seg-btn active" data-view-mode="3d" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/>
+            <path d="M12 12 4 7.5"/>
+            <path d="M12 12l8-4.5"/>
+            <path d="M12 12v9"/>
+          </svg>
+          3D View
+        </button>
+        <button type="button" class="seg-btn" data-view-mode="2d" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="5" rx="0.5"/>
+            <rect x="3" y="8" width="6" height="8" rx="0.5"/>
+            <rect x="9" y="8" width="6" height="8" rx="0.5"/>
+            <rect x="15" y="8" width="6" height="8" rx="0.5"/>
+            <rect x="9" y="16" width="6" height="5" rx="0.5"/>
+          </svg>
+          2D Blueprint
+        </button>
+      </div>
+
+      <div class="segmented-control" role="group" aria-label="Measurement units">
+        <button type="button" class="seg-btn active" data-unit="mm" aria-pressed="true">mm</button>
+        <button type="button" class="seg-btn" data-unit="cm" aria-pressed="false">cm</button>
+        <button type="button" class="seg-btn" data-unit="in" aria-pressed="false">in</button>
+      </div>
+
+      <div class="history-controls" role="group" aria-label="Undo and Redo">
+        <button type="button" id="btnUndo" class="icon-tool-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+        </button>
+        <button type="button" id="btnRedo" class="icon-tool-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 7v6h-6"/>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="topbar-actions">
+      <button type="button" id="btnLoadPreset" class="btn btn-secondary" title="Load a sample enclosure for the UM IT 10 Noise Monitor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <rect x="9" y="9" width="6" height="6"/>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+        </svg>
+        IT 10 Preset
+      </button>
+      <label class="btn btn-secondary file-btn" title="Import a previously saved BoxSpec JSON file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Import
+        <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+      </label>
+      <button type="button" id="btnOpenExport" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export Measurements
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Inspector Sidebar -->
+    <aside class="inspector" aria-label="Enclosure Controls">
+      <nav class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-box" id="tab-box" data-tab="box">
+          Box
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-holes" id="tab-holes" data-tab="holes">
+          Holes <span class="tab-count" id="holesCountBadge">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-measure" id="tab-measure" data-tab="measure">
+          Measure <span class="tab-count" id="measuresCountBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: BOX DIMENSIONS & WALLS -->
+      <section class="inspector-panel active" id="panel-box" role="tabpanel" aria-labelledby="tab-box">
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>Project Shell</h2>
+            <button type="button" id="btnResetBox" class="btn-link" title="Reset to default empty box">Reset</button>
+          </div>
+          <label class="field">
+            <span class="field-label">Enclosure Name</span>
+            <input type="text" id="inputProjectName" class="text-input" value="UM Library Noise Monitor Shell" maxlength="64">
+          </label>
+
+          <div class="field-row-inline">
+            <span class="field-label">Dimension Reference</span>
+            <div class="segmented-control compact" role="group" aria-label="Outer or inner dimensions">
+              <button type="button" class="seg-btn active" data-dim-mode="outer" aria-pressed="true">Outer</button>
+              <button type="button" class="seg-btn" data-dim-mode="inner" aria-pressed="false">Inner</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>Box Dimensions</h2>
+            <button type="button" id="btnSwapWL" class="btn-link" title="Swap Width (Left-Right) and Length (Front-Back)">Swap W &harr; L</button>
+          </div>
+
+          <div class="dim-control">
+            <div class="dim-header">
+              <label for="inputLength">Width (W, Left &rarr; Right)</label>
+              <div class="num-unit">
+                <input type="number" id="inputLength" class="num-input" step="1" min="20" max="600" value="180">
+                <span class="unit-label">mm</span>
+              </div>
+            </div>
+            <input type="range" id="rangeLength" class="range-slider" min="20" max="400" step="1" value="180" aria-label="Width left to right slider">
+          </div>
+
+          <div class="dim-control">
+            <div class="dim-header">
+              <label for="inputWidth">Length / Depth (L, Front &rarr; Back)</label>
+              <div class="num-unit">
+                <input type="number" id="inputWidth" class="num-input" step="1" min="20" max="600" value="120">
+                <span class="unit-label">mm</span>
+              </div>
+            </div>
+            <input type="range" id="rangeWidth" class="range-slider" min="20" max="400" step="1" value="120" aria-label="Length front to back slider">
+          </div>
+
+          <div class="dim-control">
+            <div class="dim-header">
+              <label for="inputHeight">Height (H, Bottom &rarr; Top)</label>
+              <div class="num-unit">
+                <input type="number" id="inputHeight" class="num-input" step="1" min="15" max="500" value="75">
+                <span class="unit-label">mm</span>
+              </div>
+            </div>
+            <input type="range" id="rangeHeight" class="range-slider" min="15" max="300" step="1" value="75" aria-label="Height slider">
+          </div>
+
+          <div class="dim-control">
+            <div class="dim-header">
+              <label for="inputThickness">Wall Thickness (T)</label>
+              <div class="num-unit">
+                <input type="number" id="inputThickness" class="num-input" step="0.5" min="1" max="20" value="3">
+                <span class="unit-label">mm</span>
+              </div>
+            </div>
+            <input type="range" id="rangeThickness" class="range-slider" min="1" max="15" step="0.5" value="3" aria-label="Wall thickness slider">
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>Display Options</h2>
+          <div class="field-row-inline">
+            <span class="field-label">3D Style</span>
+            <div class="segmented-control compact" role="group" aria-label="3D render style">
+              <button type="button" class="seg-btn active" data-render-style="solid" aria-pressed="true">Solid</button>
+              <button type="button" class="seg-btn" data-render-style="xray" aria-pressed="false">X-Ray</button>
+              <button type="button" class="seg-btn" data-render-style="wire" aria-pressed="false">Wire</button>
+            </div>
+          </div>
+
+          <div class="dim-control compact-slider">
+            <div class="dim-header">
+              <label for="rangeExplode">Exploded Panels</label>
+              <span class="mono-readout" id="explodeVal">0%</span>
+            </div>
+            <input type="range" id="rangeExplode" class="range-slider" min="0" max="100" step="1" value="0">
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkShowLid" checked>
+            <span>Show Top Lid (uncheck to inspect inside)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkShowDims" checked>
+            <span>Show 3D Dimension Lines</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkShowHoleLabels" checked>
+            <span>Show All Hole Labels in 3D</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h2>Calculated Specs</h2>
+          <dl class="spec-grid" id="calculatedSpecs">
+            <div>
+              <dt>Outer (W × L × H)</dt>
+              <dd class="mono" id="specOuter">0</dd>
+            </div>
+            <div>
+              <dt>Inner Cavity</dt>
+              <dd class="mono" id="specInner">0</dd>
+            </div>
+            <div>
+              <dt>Internal Volume</dt>
+              <dd class="mono" id="specVolume">0</dd>
+            </div>
+            <div>
+              <dt>Outer Surface Area</dt>
+              <dd class="mono" id="specArea">0</dd>
+            </div>
+          </dl>
+
+          <h3 class="sub-heading">6-Panel Cut List</h3>
+          <table class="mini-table" aria-label="Panel cut dimensions">
+            <thead>
+              <tr>
+                <th>Panel</th>
+                <th>Size (W × H)</th>
+                <th>Qty</th>
+              </tr>
+            </thead>
+            <tbody id="panelCutTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: HOLES & CUTOUTS -->
+      <section class="inspector-panel" id="panel-holes" role="tabpanel" aria-labelledby="tab-holes">
+        <div class="panel-section">
+          <h2>Target Box Face</h2>
+          <div class="face-selector" role="group" aria-label="Select box face">
+            <button type="button" class="face-btn active" data-face="front">Front</button>
+            <button type="button" class="face-btn" data-face="back">Back</button>
+            <button type="button" class="face-btn" data-face="left">Left</button>
+            <button type="button" class="face-btn" data-face="right">Right</button>
+            <button type="button" class="face-btn" data-face="top">Top</button>
+            <button type="button" class="face-btn" data-face="bottom">Bottom</button>
+          </div>
+          <p class="face-dims-note">
+            Active face: <strong id="activeFaceLabel">Front</strong>
+            (<span class="mono" id="activeFaceSize">180 × 75 mm</span>)
+          </p>
+        </div>
+
+        <div class="panel-section">
+          <h2>Components &amp; Shapes</h2>
+          <p class="helper-text">Drag any shape onto the 3D box or 2D blueprint, or click to place centered on the active face.</p>
+          <div class="component-palette" id="componentPresets">
+            <button type="button" class="comp-card" data-preset="lcd16x2" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="4" y="6" width="32" height="16" rx="1.5"/>
+                <rect x="8" y="9.5" width="24" height="9" stroke-dasharray="2 1.5" stroke-width="1"/>
+              </svg>
+              <span class="comp-name">16×2 LCD</span>
+              <span class="comp-dim mono">72×25 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="max4466" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="20" cy="14" r="9"/>
+                <circle cx="20" cy="14" r="3" stroke-dasharray="1.5 1.5" stroke-width="1.1"/>
+              </svg>
+              <span class="comp-name">MAX4466 Mic</span>
+              <span class="comp-dim mono">&Oslash;10 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="led5mm" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="20" cy="14" r="6"/>
+                <circle cx="20" cy="14" r="2" fill="currentColor"/>
+              </svg>
+              <span class="comp-name">5mm LED</span>
+              <span class="comp-dim mono">&Oslash;5.2 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="buzzer" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="20" cy="14" r="9.5"/>
+                <circle cx="20" cy="14" r="2.2"/>
+                <path d="M20 8v2M20 18v2M14 14h2M24 14h2" stroke-width="1.1"/>
+              </svg>
+              <span class="comp-name">Buzzer</span>
+              <span class="comp-dim mono">&Oslash;12 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="usb" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="7" y="9" width="26" height="10" rx="5"/>
+                <line x1="13" y1="14" x2="27" y2="14" stroke-width="1.2"/>
+              </svg>
+              <span class="comp-name">USB Slot</span>
+              <span class="comp-dim mono">12×7 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="rc522" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="12" y="3" width="16" height="22" rx="1.5"/>
+                <path d="M16 14a4 4 0 0 1 8 0M18 14a2 2 0 0 1 4 0" stroke-width="1.2"/>
+              </svg>
+              <span class="comp-name">RC522 Zone</span>
+              <span class="comp-dim mono">40×60 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="m3" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="20" cy="14" r="5"/>
+                <path d="M20 6v16M12 14h16" stroke-width="1"/>
+              </svg>
+              <span class="comp-name">M3 Screw</span>
+              <span class="comp-dim mono">&Oslash;3.2 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="circle" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="20" cy="14" r="8.5"/>
+              </svg>
+              <span class="comp-name">Circle</span>
+              <span class="comp-dim mono">&Oslash;15 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="rect" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="7" y="6" width="26" height="16"/>
+              </svg>
+              <span class="comp-name">Rectangle</span>
+              <span class="comp-dim mono">25×15 mm</span>
+            </button>
+
+            <button type="button" class="comp-card" data-preset="slot" draggable="true">
+              <svg class="comp-icon" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="6" y="9" width="28" height="10" rx="5"/>
+              </svg>
+              <span class="comp-name">Pill Slot</span>
+              <span class="comp-dim mono">22×8 mm</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2 id="holeFormTitle">Add Custom Hole</h2>
+            <button type="button" id="btnCancelEditHole" class="btn-link" hidden>Cancel Edit</button>
+          </div>
+
+          <form id="holeForm" class="compact-form">
+            <label class="field">
+              <span class="field-label">Label</span>
+              <input type="text" id="holeLabel" class="text-input" placeholder="e.g., Power Switch" required maxlength="40">
+            </label>
+
+            <div class="field-row-inline">
+              <span class="field-label">Shape</span>
+              <div class="segmented-control compact" role="group" aria-label="Hole shape">
+                <button type="button" class="seg-btn active" data-hole-shape="circle" aria-pressed="true">Circle</button>
+                <button type="button" class="seg-btn" data-hole-shape="rect" aria-pressed="false">Rect</button>
+                <button type="button" class="seg-btn" data-hole-shape="slot" aria-pressed="false">Slot</button>
+              </div>
+            </div>
+
+            <!-- Circle Diameter -->
+            <div class="two-col" id="holeCircleFields">
+              <label class="field">
+                <span class="field-label">Diameter (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="holeDiameter" class="num-input full" step="0.5" min="1" value="10">
+              </label>
+              <div class="field"></div>
+            </div>
+
+            <!-- Rect / Slot Width & Height -->
+            <div class="two-col" id="holeRectFields" hidden>
+              <label class="field">
+                <span class="field-label">Width (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="holeW" class="num-input full" step="0.5" min="1" value="20">
+              </label>
+              <label class="field">
+                <span class="field-label">Height (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="holeH" class="num-input full" step="0.5" min="1" value="12">
+              </label>
+            </div>
+
+            <div class="field-row-inline">
+              <span class="field-label">Position By</span>
+              <div class="segmented-control compact" role="group" aria-label="Hole positioning mode">
+                <button type="button" class="seg-btn active" data-pos-mode="ruler" aria-pressed="true">Ruler (Edges)</button>
+                <button type="button" class="seg-btn" data-pos-mode="center" aria-pressed="false">Center X/Y</button>
+              </div>
+            </div>
+
+            <!-- Ruler Range Mode (e.g., 7.5 to 14.5 from Left, 0.5 to 3.0 from Bottom) -->
+            <div id="holeRulerFields">
+              <div class="two-col">
+                <label class="field">
+                  <span class="field-label">Left Start (<span class="unit-label">mm</span>)</span>
+                  <input type="number" id="holeLeftStart" class="num-input full" step="0.5" value="75">
+                </label>
+                <label class="field">
+                  <span class="field-label">Left End (<span class="unit-label">mm</span>)</span>
+                  <input type="number" id="holeLeftEnd" class="num-input full" step="0.5" value="145">
+                </label>
+              </div>
+              <div class="two-col">
+                <label class="field">
+                  <span class="field-label">Bottom Start (<span class="unit-label">mm</span>)</span>
+                  <input type="number" id="holeBottomStart" class="num-input full" step="0.5" value="5">
+                </label>
+                <label class="field">
+                  <span class="field-label">Bottom End (<span class="unit-label">mm</span>)</span>
+                  <input type="number" id="holeBottomEnd" class="num-input full" step="0.5" value="30">
+                </label>
+              </div>
+            </div>
+
+            <!-- Center X/Y Mode -->
+            <div class="two-col" id="holeCenterFields" hidden>
+              <label class="field">
+                <span class="field-label">Center X from Left (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="holeX" class="num-input full" step="0.5" value="90">
+              </label>
+              <label class="field">
+                <span class="field-label">Center Y from Bottom (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="holeY" class="num-input full" step="0.5" value="37.5">
+              </label>
+            </div>
+
+            <div class="form-quick-actions">
+              <button type="button" id="btnCenterX" class="btn-subtle">Center X</button>
+              <button type="button" id="btnCenterY" class="btn-subtle">Center Y</button>
+              <button type="submit" id="btnSaveHole" class="btn btn-primary btn-sm">Add Hole</button>
+            </div>
+            <p class="form-warning" id="holeValidationMsg" role="alert" hidden></p>
+          </form>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>All Cutouts</h2>
+            <button type="button" id="btnClearHoles" class="btn-link danger" hidden>Clear All</button>
+          </div>
+          <ul class="item-list" id="holesList" aria-label="List of holes"></ul>
+          <div class="empty-state" id="holesEmptyState">
+            No holes placed yet. Pick a face above and click an IT 10 preset or add a custom cutout.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUSTOM MEASUREMENTS -->
+      <section class="inspector-panel" id="panel-measure" role="tabpanel" aria-labelledby="tab-measure">
+        <div class="panel-section">
+          <h2>Add Measurement Callout</h2>
+          <p class="helper-text">
+            Measure clearance between two points on a face, or switch to <strong>2D Blueprint</strong> and use Tap-to-Measure.
+          </p>
+
+          <form id="measureForm" class="compact-form">
+            <label class="field">
+              <span class="field-label">Face</span>
+              <select id="measureFace" class="select-input">
+                <option value="front">Front</option>
+                <option value="back">Back</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Label / Note</span>
+              <input type="text" id="measureLabel" class="text-input" placeholder="e.g., LCD to LED gap" required maxlength="48">
+            </label>
+
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">Start X1 (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="measureX1" class="num-input full" step="0.5" value="20">
+              </label>
+              <label class="field">
+                <span class="field-label">Start Y1 (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="measureY1" class="num-input full" step="0.5" value="20">
+              </label>
+            </div>
+
+            <div class="two-col">
+              <label class="field">
+                <span class="field-label">End X2 (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="measureX2" class="num-input full" step="0.5" value="100">
+              </label>
+              <label class="field">
+                <span class="field-label">End Y2 (<span class="unit-label">mm</span>)</span>
+                <input type="number" id="measureY2" class="num-input full" step="0.5" value="20">
+              </label>
+            </div>
+
+            <div class="measure-preview-bar">
+              <span>Calculated Distance:</span>
+              <strong class="mono" id="measurePreviewDist">80.0 mm</strong>
+            </div>
+
+            <div class="form-quick-actions">
+              <button type="button" id="btnTapMeasureMode" class="btn-subtle">Tap-to-Measure in 2D</button>
+              <button type="submit" class="btn btn-primary btn-sm">Add Measure</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>Saved Measurements</h2>
+            <button type="button" id="btnClearMeasures" class="btn-link danger" hidden>Clear All</button>
+          </div>
+          <ul class="item-list" id="measuresList" aria-label="List of custom measurements"></ul>
+          <div class="empty-state" id="measuresEmptyState">
+            No custom measurements yet. Add edge clearances, mounting hole spans, or component spacing notes here.
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Drafting Stage -->
+    <section class="stage" aria-label="Interactive Box Viewport">
+      <!-- Top Camera & Stage Action Bar -->
+      <div class="stage-top-bar">
+        <div class="camera-action-bar" id="cameraBar" role="toolbar" aria-label="Camera face shortcuts">
+          <span class="bar-label">View Face:</span>
+          <button type="button" class="cam-btn active" data-cam="iso">Iso</button>
+          <button type="button" class="cam-btn" data-cam="front">Front</button>
+          <button type="button" class="cam-btn" data-cam="back">Back</button>
+          <button type="button" class="cam-btn" data-cam="left">Left</button>
+          <button type="button" class="cam-btn" data-cam="right">Right</button>
+          <button type="button" class="cam-btn" data-cam="top">Top</button>
+          <button type="button" class="cam-btn" data-cam="bottom">Bottom</button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" class="cam-btn" id="btnZoomIn" title="Zoom in">+</button>
+          <button type="button" class="cam-btn" id="btnZoomOut" title="Zoom out">&minus;</button>
+          <button type="button" class="cam-btn" id="btnResetCam" title="Reset camera">Reset</button>
+        </div>
+
+        <div class="camera-action-bar" id="blueprintBar" hidden>
+          <span class="toolbar-note">Drag any hole to reposition &bull; Double-click a hole to rename</span>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" class="cam-btn" id="btnToggleTapFrom2d">Tap-to-Measure</button>
+          <button type="button" class="cam-btn" id="btnDownloadSvgQuick">1:1 Net SVG</button>
+        </div>
+
+        <div class="stage-hud-inline" id="stageHud">
+          <div class="hud-pill">
+            <span class="hud-key">Outer</span>
+            <span class="mono" id="hudOuter">180 × 120 × 75 mm</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-key">Wall</span>
+            <span class="mono" id="hudWall">3 mm</span>
+          </div>
+          <div class="hud-pill" id="hudFacePill">
+            <span class="hud-key">Face</span>
+            <span id="hudFaceName">Front</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tap-to-Measure floating banner -->
+      <div class="tap-banner-wrap" id="hudTapBanner" hidden>
+        <div class="hud-pill hud-warning">
+          <span id="hudTapText">Tap 2D face: click Start point (Esc to cancel)</span>
+          <button type="button" id="btnCancelTap" class="hud-close" aria-label="Cancel tap to measure">&times;</button>
+        </div>
+      </div>
+
+      <!-- 3D Interactive Canvas -->
+      <div class="canvas-wrap" id="view3dContainer">
+        <canvas id="canvas3d" aria-label="Interactive 3D illustration of the box"></canvas>
+        <div class="canvas-hint" id="canvasHint">Drag background to orbit &bull; Click hole to edit &bull; Right-click for menu</div>
+      </div>
+
+      <!-- 2D Interactive Unfolded Net Blueprint -->
+      <div class="blueprint-wrap" id="view2dContainer" hidden>
+        <div class="blueprint-scroll">
+          <svg id="svgBlueprint" role="img" aria-label="2D unfolded flat blueprint of all 6 box faces"></svg>
+        </div>
+      </div>
+
+      <!-- Floating Live Quick-Edit Bar (appears when a hole is selected) -->
+      <div class="quick-edit-bar" id="quickEditBar" role="region" aria-label="Selected cutout quick editor" hidden>
+        <div class="qe-group qe-label-group">
+          <span class="face-tag" id="qeFaceTag">FRONT</span>
+          <input type="text" id="qeLabel" class="qe-input qe-text" aria-label="Cutout label" placeholder="Label" maxlength="40">
+        </div>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <div class="qe-group">
+          <label class="qe-field">
+            <span>Shape</span>
+            <select id="qeShape" class="qe-select" aria-label="Cutout shape">
+              <option value="circle">Circle</option>
+              <option value="rect">Rect</option>
+              <option value="slot">Slot</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Circle Radius & Diameter (live linked) -->
+        <div class="qe-group" id="qeCircleFields">
+          <label class="qe-field">
+            <span>R</span>
+            <input type="number" id="qeRadius" class="qe-input qe-num" step="0.5" min="0.25" aria-label="Radius">
+          </label>
+          <label class="qe-field">
+            <span>&Oslash;</span>
+            <input type="number" id="qeDiameter" class="qe-input qe-num" step="0.5" min="0.5" aria-label="Diameter">
+          </label>
+        </div>
+
+        <!-- Rect / Slot Width & Height -->
+        <div class="qe-group" id="qeRectFields" hidden>
+          <label class="qe-field">
+            <span>W</span>
+            <input type="number" id="qeW" class="qe-input qe-num" step="0.5" min="0.5" aria-label="Width">
+          </label>
+          <label class="qe-field">
+            <span>H</span>
+            <input type="number" id="qeH" class="qe-input qe-num" step="0.5" min="0.5" aria-label="Height">
+          </label>
+        </div>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <div class="qe-group">
+          <div class="segmented-control compact" role="group" aria-label="Quick edit position mode">
+            <button type="button" class="seg-btn active" data-pos-mode="ruler" aria-pressed="true">Ruler</button>
+            <button type="button" class="seg-btn" data-pos-mode="center" aria-pressed="false">Center</button>
+          </div>
+        </div>
+
+        <!-- Quick-Edit Ruler Range (Left Start -> End, Bottom Start -> End) -->
+        <div class="qe-group" id="qeRulerFields">
+          <label class="qe-field" title="Distance from Left edge to hole left side">
+            <span>Left</span>
+            <input type="number" id="qeLeftStart" class="qe-input qe-num" step="0.5" aria-label="Left start">
+          </label>
+          <span class="qe-to">to</span>
+          <input type="number" id="qeLeftEnd" class="qe-input qe-num" step="0.5" aria-label="Left end" title="Distance from Left edge to hole right side">
+          <label class="qe-field" title="Distance from Bottom edge to hole bottom side">
+            <span>Bot</span>
+            <input type="number" id="qeBotStart" class="qe-input qe-num" step="0.5" aria-label="Bottom start">
+          </label>
+          <span class="qe-to">to</span>
+          <input type="number" id="qeBotEnd" class="qe-input qe-num" step="0.5" aria-label="Bottom end" title="Distance from Bottom edge to hole top side">
+          <span class="unit-label qe-unit">mm</span>
+        </div>
+
+        <!-- Quick-Edit Center X/Y -->
+        <div class="qe-group" id="qeCenterFields" hidden>
+          <label class="qe-field">
+            <span>X</span>
+            <input type="number" id="qeX" class="qe-input qe-num" step="0.5" aria-label="Center X">
+          </label>
+          <label class="qe-field">
+            <span>Y</span>
+            <input type="number" id="qeY" class="qe-input qe-num" step="0.5" aria-label="Center Y">
+          </label>
+          <span class="unit-label qe-unit">mm</span>
+        </div>
+
+        <span class="toolbar-divider" aria-hidden="true"></span>
+
+        <div class="qe-actions">
+          <button type="button" id="qeDuplicate" class="cam-btn" title="Duplicate (Ctrl+D)">Duplicate</button>
+          <button type="button" id="qeDelete" class="cam-btn qe-danger" title="Delete (Backspace)">Delete</button>
+          <button type="button" id="qeClose" class="icon-btn" title="Deselect (Esc)" aria-label="Deselect cutout">&times;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Export Dialog (Native <dialog> so it never gets clipped) -->
+  <dialog id="exportDialog" class="modal-dialog" aria-labelledby="exportDialogTitle">
+    <div class="modal-header">
+      <h2 id="exportDialogTitle">Export Measurements &amp; Blueprints</h2>
+      <button type="button" id="btnCloseExport" class="icon-close" aria-label="Close export dialog">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <p class="modal-lead">Everything exports directly from your browser with no internet required.</p>
+
+      <div class="export-grid">
+        <button type="button" class="export-card" id="expJson">
+          <span class="export-title">Project File (.json)</span>
+          <span class="export-desc">Save your entire box, holes, and measurements so you can re-import and edit later.</span>
+        </button>
+
+        <button type="button" class="export-card" id="expCsv">
+          <span class="export-title">Cut List &amp; Holes (.csv)</span>
+          <span class="export-desc">Spreadsheet table with outer/inner sizes, all 6 panel cut dimensions, and hole X/Y coordinates.</span>
+        </button>
+
+        <button type="button" class="export-card" id="expSvg">
+          <span class="export-title">1:1 Scale Blueprint (.svg)</span>
+          <span class="export-desc">True millimeter unfolded net with cutouts. Print at 100% scale to trace/cut or import into CAD.</span>
+        </button>
+
+        <button type="button" class="export-card" id="expPng">
+          <span class="export-title">3D Illustration (.png)</span>
+          <span class="export-desc">High-resolution snapshot of your current 3D view with dimensions for slides or reports.</span>
+        </button>
+
+        <button type="button" class="export-card export-card-wide" id="expPrint">
+          <span class="export-title">Printable Spec Sheet (Print / Save as PDF)</span>
+          <span class="export-desc">Clean engineering sheet combining the 3D illustration, 2D net, 6-panel cut list, hole schedule, and custom measurements.</span>
+        </button>
+      </div>
+
+      <div class="separate-faces-block">
+        <div class="section-header">
+          <h3>Export 6 Faces Separately (1:1 Scale)</h3>
+          <div class="separate-faces-actions">
+            <button type="button" id="expAllFacesSvg" class="btn-subtle">Download All 6 SVGs</button>
+            <button type="button" id="expPrint6Faces" class="btn btn-primary btn-sm">Print 6 Pages (1 Face / Page)</button>
+          </div>
+        </div>
+        <p class="helper-text">Export any single face as a true millimeter SVG for laser cutting, CAD import, or tracing.</p>
+        <div class="face-export-grid">
+          <button type="button" class="face-export-btn" data-export-face="front">Front (.svg)</button>
+          <button type="button" class="face-export-btn" data-export-face="back">Back (.svg)</button>
+          <button type="button" class="face-export-btn" data-export-face="left">Left (.svg)</button>
+          <button type="button" class="face-export-btn" data-export-face="right">Right (.svg)</button>
+          <button type="button" class="face-export-btn" data-export-face="top">Top (.svg)</button>
+          <button type="button" class="face-export-btn" data-export-face="bottom">Bottom (.svg)</button>
+        </div>
+      </div>
+
+      <div class="copy-summary-block">
+        <div class="section-header">
+          <h3>Quick Text Summary</h3>
+          <button type="button" id="btnCopyText" class="btn-subtle">Copy Text</button>
+        </div>
+        <pre class="summary-pre mono" id="exportTextPreview"></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Printable Spec Sheet (Hidden on screen, shown only when printing) -->
+  <section class="print-sheet" id="printSheet" aria-hidden="true"></section>
+
+  <!-- Quick Resize Dialog (for Right-Click Resize Box or Resize Component) -->
+  <dialog id="resizeDialog" class="modal-dialog modal-compact" aria-labelledby="resizeDialogTitle">
+    <div class="modal-header">
+      <h2 id="resizeDialogTitle">Resize</h2>
+      <button type="button" id="btnCloseResize" class="icon-close" aria-label="Close resize dialog">&times;</button>
+    </div>
+    <form id="resizeForm" class="modal-body">
+      <div id="resizeBoxFields" hidden>
+        <p class="modal-lead">Adjust outer shell dimensions (<span class="unit-label">mm</span>).</p>
+        <div class="two-col">
+          <label class="field">
+            <span class="field-label">Length (L)</span>
+            <input type="number" id="rzBoxL" class="num-input full" step="1" min="20">
+          </label>
+          <label class="field">
+            <span class="field-label">Width (W)</span>
+            <input type="number" id="rzBoxW" class="num-input full" step="1" min="20">
+          </label>
+        </div>
+        <div class="two-col">
+          <label class="field">
+            <span class="field-label">Height (H)</span>
+            <input type="number" id="rzBoxH" class="num-input full" step="1" min="15">
+          </label>
+          <label class="field">
+            <span class="field-label">Wall Thickness (T)</span>
+            <input type="number" id="rzBoxT" class="num-input full" step="0.5" min="0.5">
+          </label>
+        </div>
+      </div>
+
+      <div id="resizeHoleFields" hidden>
+        <p class="modal-lead" id="resizeHoleLead">Adjust cutout size (<span class="unit-label">mm</span>).</p>
+        <div class="two-col" id="rzHoleCircle">
+          <label class="field">
+            <span class="field-label">Radius (R)</span>
+            <input type="number" id="rzHoleR" class="num-input full" step="0.5" min="0.25">
+          </label>
+          <label class="field">
+            <span class="field-label">Diameter (&Oslash;)</span>
+            <input type="number" id="rzHoleD" class="num-input full" step="0.5" min="0.5">
+          </label>
+        </div>
+        <div class="two-col" id="rzHoleRect" hidden>
+          <label class="field">
+            <span class="field-label">Width (W)</span>
+            <input type="number" id="rzHoleW" class="num-input full" step="0.5" min="0.5">
+          </label>
+          <label class="field">
+            <span class="field-label">Height (H)</span>
+            <input type="number" id="rzHoleH" class="num-input full" step="0.5" min="0.5">
+          </label>
+        </div>
+      </div>
+
+      <div class="resize-scale-row">
+        <span class="field-label">Quick Scale:</span>
+        <div class="resize-scale-btns">
+          <button type="button" class="btn-subtle" data-rz-scale="0.9">&minus;10%</button>
+          <button type="button" class="btn-subtle" data-rz-scale="1.1">+10%</button>
+          <button type="button" class="btn-subtle" data-rz-scale="1.25">+25%</button>
+        </div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button type="button" id="btnCancelResize" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Apply Resize</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Right-Click Context Menu (position: fixed so it never clips) -->
+  <div class="context-menu" id="contextMenu" role="menu" aria-label="Editor context menu" hidden></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

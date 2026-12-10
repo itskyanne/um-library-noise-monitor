@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IoT Project Planning: Library Noise Monitor (Phase 2: RFID Check-in & Web Dashboard)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    color: #1e293b;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.34;
+  }
+  .page {
+    width: 100%;
+    page-break-after: always;
+    position: relative;
+    height: 100%;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 18.5px;
+    font-weight: 700;
+    color: #1b365d;
+    margin: 0 0 2px 0;
+  }
+  .header .subtitle {
+    font-size: 11px;
+    color: #4b6584;
+    font-weight: 500;
+    margin-bottom: 5px;
+  }
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #333;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin-bottom: 7px;
+  }
+  h2 {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1b365d;
+    border-bottom: 2px solid #1b365d;
+    padding-bottom: 2.5px;
+    margin: 7px 0 4px 0;
+  }
+  .review-box {
+    background-color: #f8fafc;
+    border-left: 3.5px solid #1b365d;
+    padding: 6px 10px;
+    border-radius: 3px;
+    margin-bottom: 7px;
+    font-size: 10.5px;
+  }
+  .review-item {
+    margin-bottom: 2.5px;
+  }
+  .review-item:last-child {
+    margin-bottom: 0;
+  }
+  .review-item strong {
+    color: #0f2744;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 3px;
+    font-size: 9.8px;
+  }
+  th {
+    background-color: #1b365d;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 4px 6.5px;
+    border: 1px solid #1b365d;
+  }
+  td {
+    padding: 3.8px 6.5px;
+    border: 1px solid #cbd5e1;
+    vertical-align: middle;
+  }
+  tr.category-row td {
+    background-color: #e2eaf4;
+    font-weight: 700;
+    color: #1b365d;
+    text-transform: uppercase;
+    font-size: 8.8px;
+    letter-spacing: 0.5px;
+    padding: 2.5px 6.5px;
+  }
+  tr:nth-child(even):not(.category-row) td {
+    background-color: #fbfcfe;
+  }
+  
+  /* Diagram Page Styles */
+  .diagram-container {
+    width: 100%;
+    margin-top: 2px;
+    text-align: center;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    max-height: 940px;
+  }
+
+  /* Logic & Explanation Page Styles */
+  ol.logic-list {
+    margin: 0;
+    padding-left: 16px;
+  }
+  ol.logic-list li {
+    margin-bottom: 4.5px;
+    line-height: 1.3;
+    font-size: 10.2px;
+  }
+  ol.logic-list strong {
+    color: #1b365d;
+  }
+  .summary-table {
+    font-size: 9.8px;
+  }
+  .summary-table th {
+    background-color: #1b365d;
+  }
+  .summary-table td {
+    padding: 4px 6.5px;
+  }
+  .status-quiet {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32;
+    font-weight: bold;
+  }
+  .status-monitoring {
+    background-color: #fffde7 !important;
+    color: #f57f17;
+    font-weight: bold;
+  }
+  .status-warning {
+    background-color: #ffebee !important;
+    color: #c62828;
+    font-weight: bold;
+  }
+  .status-banned {
+    background-color: #fce4ec !important;
+    color: #880e4f;
+    font-weight: bold;
+  }
+  .dashboard-box {
+    background-color: #f0f7ff;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-top: 5px;
+    font-size: 9.8px;
+  }
+  .dashboard-grid {
+    display: flex;
+    gap: 6px;
+    margin-top: 3px;
+  }
+  .dashboard-card {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .dashboard-card strong {
+    display: block;
+    color: #1b365d;
+    font-size: 9.5px;
+    margin-bottom: 1px;
+  }
+  .callout-note {
+    background-color: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 9.6px;
+    color: #475569;
+    margin-top: 5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page">
+  <div class="header">
+    <h1>IoT Project Planning: Smart Library Noise Monitor</h1>
+    <div class="subtitle">Phase 2: RFID Check-in, Web App Visualization Dashboard &amp; Staff Alerts</div>
+    <div class="meta-bar">
+      <span><strong>Group Members / Section:</strong> ____________________________________________</span>
+      <span><strong>Date:</strong> ________________________</span>
+    </div>
+  </div>
+
+  <h2>1. Project Review</h2>
+  <div class="review-box">
+    <div class="review-item"><strong>Project Title:</strong> Smart Collaboration Room Noise Monitor with RFID Check-in &amp; IoT Web Dashboard</div>
+    <div class="review-item"><strong>Problem Statement:</strong> While standalone noise alarms alert students locally, librarians and instructors cannot track room volume remotely or see historical noise patterns. Furthermore, without check-in records, specific individuals face no accountability for sustained noise disturbances.</div>
+    <div class="review-item"><strong>Phase 2 Goal:</strong> Upgrade the validated Phase 1 acoustic monitor into a complete 3-layer IoT system. Students tap their RFID card to check in before using the room. The ESP32 streams telemetry over Wi-Fi to a responsive <strong>Cloud/Web Application Dashboard</strong> where librarians view live noise levels, time-series charts, and occupant status. If sustained noise breaches the threshold, the device issues local alerts, logs a penalty strike to the student card in flash storage, dispatches web notifications to staff, and automatically bans cards accumulating 3 strikes.</div>
+  </div>
+
+  <h2>2. List of Components and Their Purpose</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 27%;">Device / Module</th>
+        <th style="width: 43%;">Purpose (What it does)</th>
+        <th style="width: 30%;">Why it is Necessary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="category-row"><td colspan="3">Sensors &amp; Inputs (Perception Layer)</td></tr>
+      <tr>
+        <td><strong>MAX4466 Microphone Module</strong></td>
+        <td>Captures acoustic sound waves in the room and outputs an analog voltage signal proportional to loudness.</td>
+        <td>Validated Phase 1 input; enables the system to sample sound amplitude and calculate peak-to-peak voice loudness.</td>
+      </tr>
+      <tr>
+        <td><strong>RC522 RFID / NFC Reader</strong></td>
+        <td>Scans 13.56 MHz RFID student ID cards/tags and reads their Unique Identifier (UID) via SPI protocol.</td>
+        <td>Provides user identification, session check-in/check-out, and links noise penalties directly to room occupants.</td>
+      </tr>
+
+      <tr class="category-row"><td colspan="3">Processing Unit &amp; Connectivity (Network Layer)</td></tr>
+      <tr>
+        <td><strong>ESP32 DevKit V1 Microcontroller</strong></td>
+        <td>Executes sampling, window averaging, RFID verification, strike counting, Wi-Fi telemetry dispatch, and output control.</td>
+        <td>System brain. Operates at native 3.3V logic (safe for RC522), provides built-in flash memory (NVS), and Wi-Fi capability.</td>
+      </tr>
+      <tr>
+        <td><strong>Non-Volatile Storage (NVS Flash)</strong></td>
+        <td>Stores scanned student UIDs, strike tallies, and ban flags directly within the ESP32 internal flash memory.</td>
+        <td>Maintains penalty and ban records permanently across power failures or board resets without requiring external servers.</td>
+      </tr>
+      <tr>
+        <td><strong>Wi-Fi Web Telemetry Service</strong></td>
+        <td>Transmits live noise readings, room occupancy, and penalty events via HTTP REST / MQTT to the web dashboard.</td>
+        <td>Forms the IoT Network Layer; enables wireless communication between the classroom sensor node and the cloud.</td>
+      </tr>
+
+      <tr class="category-row"><td colspan="3">Data Visualization &amp; Cloud (Application Layer)</td></tr>
+      <tr>
+        <td><strong>IoT Web Application Dashboard</strong><br><small>(e.g., Adafruit IO / Blynk Web / Custom Web App)</small></td>
+        <td>Visualizes real-time sound levels via live radial gauge, plots 24-hr historical noise charts, and lists active student strikes and room bans.</td>
+        <td>Central monitoring interface for librarians and teachers. Accessible on any browser (laptop, tablet, phone) with zero software install.</td>
+      </tr>
+
+      <tr class="category-row"><td colspan="3">Actuators &amp; Local Outputs</td></tr>
+      <tr>
+        <td><strong>Green LED &amp; Red LED</strong><br><small>(with 2x 220&Omega; resistors)</small></td>
+        <td>Green LED illuminates when room noise is acceptable; Red LED illuminates when noise threshold is breached.</td>
+        <td>Provides an immediate, silent visual status indicator. Resistors protect LEDs and GPIO pins from overcurrent.</td>
+      </tr>
+      <tr>
+        <td><strong>Active Buzzer (3.3V / 5V)</strong></td>
+        <td>Sounds an audible beep when noise persists too long, and gives a short reject tone for banned student cards.</td>
+        <td>Alerts occupants immediately even if they are not facing the screen. Built-in oscillator needs only HIGH/LOW logic.</td>
+      </tr>
+      <tr>
+        <td><strong>16x2 LCD Display with I2C Backpack</strong></td>
+        <td>Displays text messages ("QUIET", "TOO LOUD!", active student UID, strike count, and "ACCESS DENIED").</td>
+        <td>Offers transparent communication of room status and penalties using only 2 microcontroller data pins (SDA/SCL).</td>
+      </tr>
+
+      <tr class="category-row"><td colspan="3">Prototyping Accessories</td></tr>
+      <tr>
+        <td><strong>Breadboard, Jumper Wires, 5V USB Cable</strong></td>
+        <td>Distributes 3.3V/5V power and grounds, establishes solderless connections, and powers the prototype from USB.</td>
+        <td>Essential physical infrastructure required to assemble, test, and safely present the working circuit.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page">
+  <h2>3. Combined IPO + Flow Diagram</h2>
+  <div class="diagram-container">
+    <svg viewBox="0 0 760 910" width="760" height="910" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b365d" />
+        </marker>
+        <marker id="arr-g" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d32" />
+        </marker>
+        <marker id="arr-r" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#c62828" />
+        </marker>
+      </defs>
+
+      <!-- Column Headers -->
+      <rect x="15" y="8" width="175" height="30" rx="4" fill="#1b365d"/>
+      <text x="102" y="28" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">INPUTS (Data &amp; Sensors)</text>
+
+      <rect x="205" y="8" width="345" height="30" rx="4" fill="#1b365d"/>
+      <text x="377" y="28" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">PROCESSING (ESP32 Logic)</text>
+
+      <rect x="565" y="8" width="180" height="30" rx="4" fill="#1b365d"/>
+      <text x="655" y="28" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">OUTPUTS (Hardware &amp; Web App)</text>
+
+      <!-- Column Backgrounds -->
+      <rect x="15" y="44" width="175" height="850" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+      <rect x="205" y="44" width="345" height="850" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+      <rect x="565" y="44" width="180" height="850" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
+
+      <!-- START NODE -->
+      <rect x="260" y="58" width="210" height="34" rx="17" fill="#1b365d" stroke="#0f2744"/>
+      <text x="365" y="74" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">START: Init Pins, I2C LCD,</text>
+      <text x="365" y="86" fill="#ffffff" font-size="8.8" text-anchor="middle" opacity="0.9">SPI RFID, NVS &amp; Connect Wi-Fi</text>
+
+      <!-- INPUT 1: RFID READER -->
+      <rect x="25" y="115" width="155" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+      <text x="102" y="135" fill="#1a73e8" font-size="10.5" font-weight="700" text-anchor="middle">RC522 RFID Reader</text>
+      <text x="102" y="149" fill="#333" font-size="8.8" text-anchor="middle">Scans 13.56MHz Card</text>
+      <text x="102" y="161" fill="#555" font-size="8" text-anchor="middle">(Extracts Card UID via SPI)</text>
+
+      <!-- Connection RFID -> Diamond 1 -->
+      <path d="M 180 142 L 285 142" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Diamond 1: Card Tapped? -->
+      <path d="M 365 92 L 365 115" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <polygon points="365,115 440,142 365,169 290,142" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5"/>
+      <text x="365" y="139" fill="#333" font-size="9" font-weight="700" text-anchor="middle">Card Tapped?</text>
+
+      <!-- Diamond 1 YES branch -> Right to Box -->
+      <path d="M 440 142 L 458 142" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="444" y="135" fill="#1b365d" font-size="8" font-weight="bold">YES</text>
+      
+      <rect x="458" y="122" width="88" height="40" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="502" y="137" fill="#1b365d" font-size="8.5" font-weight="bold" text-anchor="middle">Evaluate UID</text>
+      <text x="502" y="148" fill="#555" font-size="7.5" text-anchor="middle">&ge; 3 Strikes? Ban</text>
+      <text x="502" y="157" fill="#555" font-size="7.5" text-anchor="middle">Else: Toggle In/Out</text>
+
+      <!-- Line from UID box back to main spine -->
+      <path d="M 502 162 L 502 190 L 375 190" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <!-- Diamond 1 NO branch -> Down -->
+      <path d="M 365 169 L 365 210" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="350" y="188" fill="#1b365d" font-size="8" font-weight="bold">NO</text>
+
+      <!-- INPUT 2: SOUND SENSOR -->
+      <rect x="25" y="210" width="155" height="54" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+      <text x="102" y="230" fill="#1a73e8" font-size="10.5" font-weight="700" text-anchor="middle">MAX4466 Microphone</text>
+      <text x="102" y="244" fill="#333" font-size="8.8" text-anchor="middle">Analog Audio Waveform</text>
+      <text x="102" y="256" fill="#555" font-size="8" text-anchor="middle">(GPIO 34 ADC)</text>
+
+      <path d="M 180 237 L 275 237" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Sample Peak-to-Peak Box -->
+      <rect x="275" y="218" width="180" height="38" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="365" y="234" fill="#1b365d" font-size="9" font-weight="bold" text-anchor="middle">Sample Peak-to-Peak (P2P)</text>
+      <text x="365" y="247" fill="#555" font-size="8" text-anchor="middle">P2P = Max - Min over 50ms</text>
+
+      <!-- Diamond 2: Level > Threshold? -->
+      <path d="M 365 256 L 365 285" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <polygon points="365,285 445,315 365,345 285,315" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5"/>
+      <text x="365" y="311" fill="#333" font-size="9" font-weight="700" text-anchor="middle">P2P Level &gt;</text>
+      <text x="365" y="323" fill="#333" font-size="8.8" font-weight="700" text-anchor="middle">Threshold (1000)?</text>
+
+      <!-- Diamond 2 NO branch -> Right to Quiet Box -->
+      <path d="M 445 315 L 460 315" fill="none" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#arr-g)"/>
+      <text x="446" y="308" fill="#2e7d32" font-size="8" font-weight="bold">NO</text>
+      
+      <rect x="460" y="297" width="86" height="36" rx="4" fill="#e8f5e9" stroke="#4caf50" stroke-width="1.2"/>
+      <text x="503" y="312" fill="#2e7d32" font-size="8.2" font-weight="bold" text-anchor="middle">Counter = 0</text>
+      <text x="503" y="324" fill="#2e7d32" font-size="8.2" font-weight="bold" text-anchor="middle">Status: QUIET</text>
+
+      <!-- Diamond 2 YES branch -> Down to Counter++ -->
+      <path d="M 365 345 L 365 390" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="372" y="368" fill="#c62828" font-size="8" font-weight="bold">YES</text>
+
+      <rect x="285" y="390" width="160" height="30" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="365" y="409" fill="#1b365d" font-size="9" font-weight="bold" text-anchor="middle">Loud Counter = Counter + 1</text>
+
+      <!-- Diamond 3: Counter >= 40 (2.0s)? -->
+      <path d="M 365 420 L 365 450" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      <polygon points="365,450 445,480 365,510 285,480" fill="#fff9c4" stroke="#fbc02d" stroke-width="1.5"/>
+      <text x="365" y="476" fill="#333" font-size="9" font-weight="700" text-anchor="middle">Counter &ge; 40 ?</text>
+      <text x="365" y="488" fill="#333" font-size="8" text-anchor="middle">(Loud for 2.0s)</text>
+
+      <!-- Diamond 3 NO branch -> Right to Monitoring Box -->
+      <path d="M 445 480 L 460 480" fill="none" stroke="#f57f17" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="446" y="473" fill="#f57f17" font-size="8" font-weight="bold">NO</text>
+
+      <rect x="460" y="462" width="86" height="36" rx="4" fill="#fffde7" stroke="#fbc02d" stroke-width="1.2"/>
+      <text x="503" y="478" fill="#f57f17" font-size="8.2" font-weight="bold" text-anchor="middle">Status:</text>
+      <text x="503" y="490" fill="#f57f17" font-size="8.2" font-weight="bold" text-anchor="middle">MONITORING</text>
+
+      <!-- Diamond 3 YES branch -> Down to Warning Box -->
+      <path d="M 365 510 L 365 560" fill="none" stroke="#c62828" stroke-width="1.5" marker-end="url(#arr-r)"/>
+      <text x="372" y="535" fill="#c62828" font-size="8.5" font-weight="bold">YES</text>
+
+      <rect x="250" y="560" width="230" height="54" rx="4" fill="#ffebee" stroke="#e53935" stroke-width="1.5"/>
+      <text x="365" y="576" fill="#c62828" font-size="9.5" font-weight="bold" text-anchor="middle">Status: WARNING / TOO LOUD</text>
+      <text x="365" y="590" fill="#b71c1c" font-size="8" text-anchor="middle">If Occupant Checked In: Add Strike (+1) in NVS</text>
+      <text x="365" y="600" fill="#b71c1c" font-size="8" text-anchor="middle">If Strikes &ge; 3: Set BANNED | Push Web Alert</text>
+
+      <!-- UPDATE OUTPUT HARDWARE & WEB APP BOX -->
+      <path d="M 365 614 L 365 660" fill="none" stroke="#1b365d" stroke-width="1.5" marker-end="url(#arr)"/>
+      
+      <!-- Right bus collecting Quiet and Monitoring lines down to Update Output -->
+      <path d="M 503 333 L 503 645 L 390 645" fill="none" stroke="#2e7d32" stroke-width="1.2"/>
+      <path d="M 503 498 L 503 645" fill="none" stroke="#f57f17" stroke-width="1.2"/>
+
+      <rect x="245" y="660" width="240" height="38" rx="4" fill="#1b365d" stroke="#0f2744"/>
+      <text x="365" y="677" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="middle">UPDATE HARDWARE &amp; WEB DASHBOARD</text>
+      <text x="365" y="690" fill="#cbd5e1" font-size="8" text-anchor="middle">Drive LCD, LEDs, Buzzer, NVS &amp; Stream Web Telemetry</text>
+
+      <!-- OUTPUT BUS TO RIGHT COLUMN -->
+      <path d="M 485 679 L 560 679" fill="none" stroke="#1b365d" stroke-width="1.5"/>
+      <path d="M 560 110 L 560 680" fill="none" stroke="#1b365d" stroke-width="1.2"/>
+      
+      <path d="M 560 110 L 575 110" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+      <path d="M 560 215 L 575 215" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+      <path d="M 560 320 L 575 320" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+      <path d="M 560 425 L 575 425" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+      <path d="M 560 530 L 575 530" fill="none" stroke="#1b365d" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <!-- OUTPUT BLOCKS (INCLUDING WEB APP DATA VISUALIZATION) -->
+      <rect x="575" y="85" width="160" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="655" y="103" fill="#1b365d" font-size="9.5" font-weight="700" text-anchor="middle">16x2 I2C LCD</text>
+      <text x="655" y="117" fill="#2e7d32" font-size="7.8" text-anchor="middle">Quiet: "Status: QUIET"</text>
+      <text x="655" y="127" fill="#c62828" font-size="7.8" text-anchor="middle">Loud: "** TOO LOUD! **"</text>
+
+      <rect x="575" y="190" width="160" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="655" y="208" fill="#1b365d" font-size="9.5" font-weight="700" text-anchor="middle">Status LEDs</text>
+      <text x="655" y="222" fill="#2e7d32" font-size="8" text-anchor="middle">&bull; Green LED: Quiet State</text>
+      <text x="655" y="232" fill="#c62828" font-size="8" text-anchor="middle">&bull; Red LED: Too Loud Alert</text>
+
+      <rect x="575" y="295" width="160" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="655" y="313" fill="#1b365d" font-size="9.5" font-weight="700" text-anchor="middle">Active Buzzer</text>
+      <text x="655" y="327" fill="#333" font-size="7.8" text-anchor="middle">1.5s loud warning beep</text>
+      <text x="655" y="337" fill="#880e4f" font-size="7.5" text-anchor="middle">Reject tone on Banned card</text>
+
+      <rect x="575" y="400" width="160" height="50" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="655" y="418" fill="#1b365d" font-size="9.5" font-weight="700" text-anchor="middle">ESP32 NVS Flash</text>
+      <text x="655" y="432" fill="#333" font-size="7.8" text-anchor="middle">Stores UID penalty strikes</text>
+      <text x="655" y="442" fill="#555" font-size="7.5" text-anchor="middle">Maintains ban registry</text>
+
+      <!-- WEB DASHBOARD HIGHLIGHT BLOCK -->
+      <rect x="575" y="505" width="160" height="115" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="655" y="523" fill="#166534" font-size="10" font-weight="700" text-anchor="middle">&#127760; IoT Web Dashboard</text>
+      <text x="655" y="536" fill="#15803d" font-size="7.8" text-anchor="middle">(Instructor / Staff UI)</text>
+      <line x1="585" y1="542" x2="725" y2="542" stroke="#bbf7d0" stroke-width="1"/>
+      <text x="585" y="555" fill="#333" font-size="7.8">&bull; Live Sound Gauge (P2P)</text>
+      <text x="585" y="567" fill="#333" font-size="7.8">&bull; 24h Time-Series Noise Chart</text>
+      <text x="585" y="579" fill="#333" font-size="7.8">&bull; Active Occupant &amp; Strikes</text>
+      <text x="585" y="591" fill="#333" font-size="7.8">&bull; Banned Student UID Registry</text>
+      <text x="585" y="603" fill="#c62828" font-size="7.8">&bull; Real-time Noise Violation Alert</text>
+
+      <!-- CONTINUOUS LOOP BACK -->
+      <path d="M 365 698 L 365 770 L 35 770 L 35 75 L 260 75" fill="none" stroke="#1b365d" stroke-dasharray="5,4" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="200" y="785" fill="#1b365d" font-size="9" font-weight="bold" text-anchor="middle">LOOP BACK: Continuously sample microphone and monitor RFID card events</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<div class="page">
+  <h2>4. Brief Explanation of the Logic and Decisions</h2>
+  <ol class="logic-list">
+    <li><strong>RFID Session Check-in / Check-out:</strong> Students tap their RFID card against the RC522 reader upon entering. The ESP32 extracts the unique 4-byte Card UID and checks NVS flash memory. If the UID has accumulated 3 or more strikes, the screen flashes <em>"ACCESS DENIED! BANNED"</em> and access is refused. If permitted, the card checks in as the active room occupant. Tapping again checks out.</li>
+    <li><strong>Acoustic Noise Sampling:</strong> The MAX4466 microphone continuously converts sound waves into analog voltage on GPIO 34. The microcontroller samples the waveform across 50-millisecond windows to calculate the <em>peak-to-peak amplitude</em> (highest wave crest minus lowest wave trough), preventing false readings from single points on an AC wave.</li>
+    <li><strong>Decision 1 (Loudness Threshold Comparison):</strong> The peak-to-peak level is compared against the calibrated threshold (value: <code>1000</code> on the ESP32's 12-bit ADC range of 0 to 4095). If noise is below threshold, the loud counter decays to zero, Green LED stays ON, and the LCD displays <em>"Status: QUIET"</em> along with the active occupant's UID.</li>
+    <li><strong>Decision 2 (False Alarm Persistence Filter):</strong> If sound exceeds <code>1000</code>, the loud counter increments by 1. A warning triggers <strong>only</strong> when the counter reaches <code>40</code> consecutive/sustained cycles (40 &times; 50ms = 2.0 seconds of continuous noise). Brief transient sounds (coughs, dropped pens, door clicks) are filtered out without triggering alarms or penalties.</li>
+    <li><strong>Penalty Assessment &amp; Ban Logic:</strong> When the 2.0-second limit is breached, the system transitions to <em>WARNING</em>. If an occupant is checked in, their strike tally in NVS flash memory increments by +1. If they reach 3 total strikes, their card UID is permanently flagged as <strong>BANNED</strong>, their session ends, and the buzzer sounds a reject alarm.</li>
+    <li><strong>Cloud Telemetry &amp; Web Dashboard Visualization:</strong> The ESP32 maintains a lightweight Wi-Fi connection and publishes telemetry to a responsive <strong>Web Application Dashboard</strong>. Instructors and librarians can open the URL in any web browser to view real-time decibel gauges, historical noise charts, and occupant penalty logs without installing specialized apps.</li>
+    <li><strong>Output Execution:</strong> The Green LED turns off, the Red LED lights up, the active buzzer sounds, and the LCD displays <em>"** TOO LOUD! ** Strike Added: X/3"</em>. After the alert, the counter resets and normal monitoring resumes.</li>
+  </ol>
+
+  <h2>5. Threshold and Operational Summary</h2>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Measured Condition</th>
+        <th style="width: 15%;">System Status</th>
+        <th style="width: 30%;">Local Actuators &amp; LCD</th>
+        <th style="width: 33%;">Instructor Web Dashboard Visualization</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Noise Level &le; 1000</td>
+        <td class="status-quiet">QUIET</td>
+        <td>Green LED ON, Red LED OFF, Buzzer OFF, LCD: <em>"Status: QUIET"</em>.</td>
+        <td>Live Gauge in green zone (0-400); chart plots quiet baseline; shows active occupant UID.</td>
+      </tr>
+      <tr>
+        <td>Noise Level &gt; 1000<br><small>(Duration &lt; 2.0s)</small></td>
+        <td class="status-monitoring">MONITORING</td>
+        <td>Green LED ON, Red LED OFF, Buzzer OFF, LCD tracks rising level.</td>
+        <td>Gauge pulses amber (600-1000); transient spike recorded on chart; no penalty issued.</td>
+      </tr>
+      <tr>
+        <td>Noise Level &gt; 1000<br><small>(Duration &ge; 2.0s)</small></td>
+        <td class="status-warning">WARNING</td>
+        <td>Green LED OFF, Red LED ON, Buzzer beeps 1.5s, LCD: <em>"** TOO LOUD! **"</em>.</td>
+        <td>Gauge turns RED (&gt;1000); warning banner flashes; occupant strike count increments (+1).</td>
+      </tr>
+      <tr>
+        <td>Tapped Card has &ge; 3 Strikes</td>
+        <td class="status-banned">ACCESS DENIED</td>
+        <td>Red LED flashes, Buzzer emits error chirps, LCD: <em>"Status: BANNED"</em>.</td>
+        <td>Pop-up toast: <em>"Unauthorized Entry Attempt"</em>; card UID logged to Banned Student List.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Instructor Web Application Layout (Data Visualization UI)</h2>
+  <div class="dashboard-box">
+    <strong>Web Dashboard UI Components (Accessible via Web Browser on Desktop / Tablet / Mobile):</strong>
+    <div class="dashboard-grid">
+      <div class="dashboard-card">
+        <strong>1. Live Noise Radial Gauge</strong>
+        <span>Real-time P2P amplitude (Green: &lt;600, Amber: 600-1000, Red: &gt;1000)</span>
+      </div>
+      <div class="dashboard-card">
+        <strong>2. Time-Series Line Graph</strong>
+        <span>Historical room noise over 24 hrs to identify noisy study periods</span>
+      </div>
+      <div class="dashboard-card">
+        <strong>3. Room Occupant Status</strong>
+        <span>Shows active Student Card UID, session start time, and current strike tally</span>
+      </div>
+      <div class="dashboard-card">
+        <strong>4. Penalty &amp; Ban Table</strong>
+        <span>Audit log of all strikes, timestamps, and librarian "Reset/Pardon" button</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout-note">
+    <strong>Mentor Implementation Recommendation:</strong> Using a <strong>Web App</strong> (such as an Adafruit IO Web Dashboard, Blynk Web Console, or Firebase-hosted Web Page) is vastly preferred over a mobile or desktop app because the instructor can open it immediately on any browser during your project defense without installing APKs or compiling native executables.
+  </div>
+</div>
+
+</body>
+</html>

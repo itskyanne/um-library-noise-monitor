@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile · UM Library Noise Monitor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/student.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Student Profile</div>
+          <div class="brand-sub" id="student-header-email">UM Library Collaboration Room</div>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <span id="room-avail-pill" class="pill pill-ok"><span class="pill-dot"></span>Room 1: Available</span>
+        <button type="button" class="btn btn-sm" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 id="student-greeting">Welcome</h1>
+        <p id="student-meta">View your RFID card status, personal strike standing, and live room availability.</p>
+      </div>
+      <span id="standing-pill" class="pill pill-ok">Good Standing</span>
+    </div>
+
+    <div class="grid-main-side">
+      <!-- Left: Card Status + Personal History -->
+      <div class="stack">
+        <!-- RFID Card Status & Registration Request -->
+        <section class="panel" aria-label="RFID Card Status">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+                RFID Card Status
+              </h2>
+              <p class="panel-subtitle">Your physical RFID card is used to tap into Collaboration Room 1.</p>
+            </div>
+            <span id="card-status-pill" class="pill">Checking...</span>
+          </div>
+
+          <div id="card-active-box" class="notice notice-ok" style="display: none;">
+            <div>
+              <strong>RFID Card Linked &amp; Ready</strong><br>
+              Masked Card UID: <span class="mono" id="masked-uid-text">****0000</span>. Tap at the Room 1 door reader to check in or check out.
+            </div>
+          </div>
+
+          <div id="card-pending-box" class="notice notice-warn" style="display: none;">
+            <div>
+              <strong>Registration Request Pending Binding Tap</strong><br>
+              Visit the library desk and ask the librarian to click <em>Start Binding Tap</em>, then tap your physical RFID card on the reader.
+            </div>
+          </div>
+
+          <form id="card-request-form" class="stack" style="gap: 12px; display: none;" onsubmit="submitCardRequest(event)">
+            <div class="notice">
+              <div>No RFID card is linked to your profile yet. Submit a Registration Request below, then complete a one-time Binding Tap at the desk.</div>
+            </div>
+            <div class="grid-2" style="gap: 10px;">
+              <div class="field">
+                <label for="req-student-id">UM Student ID</label>
+                <input id="req-student-id" class="input mono" type="text" required placeholder="e.g. 553682">
+              </div>
+              <div class="field">
+                <label for="req-program">Program</label>
+                <input id="req-program" class="input" type="text" required value="BS Information Technology">
+              </div>
+            </div>
+            <div id="req-error" class="notice notice-danger" style="display: none;"></div>
+            <button type="submit" class="btn btn-primary">Submit RFID Registration Request</button>
+          </form>
+        </section>
+
+        <!-- Personal Standing & Activity History -->
+        <section class="panel" aria-label="Personal Activity History">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Personal Session &amp; Strike History</h2>
+              <p class="panel-subtitle">Only your own room check-ins, check-outs, and behavioral records appear here.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Event</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Personal Standing Summary + Privacy-Safe Room Availability -->
+      <div class="stack">
+        <section class="panel" aria-label="Personal Strike Standing">
+          <h2 class="panel-title" style="margin-bottom: 14px;">Your Strike Standing</h2>
+          <div class="row-between" style="margin-bottom: 12px;">
+            <div>
+              <div class="metric-label">Current Strikes</div>
+              <div class="metric-value tabular" id="my-strikes">0 / 3</div>
+            </div>
+            <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
+          </div>
+          <div id="ban-warning" class="notice notice-danger" style="display: none;">
+            <div>
+              <strong>Access Denied (Banned):</strong> You reached the maximum allowed noise strikes. Please report to the librarian desk to have your standing reviewed and cleared.
+            </div>
+          </div>
+          <div id="good-standing-note" class="metric-note">
+            Maintain conversation below the active Noise Profile limit to keep your account in good standing.
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Live Room 1 Availability">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Room 1 Availability</h2>
+              <p class="panel-subtitle">Live status (other students' names are hidden for privacy).</p>
+            </div>
+            <span id="pub-noise-pill" class="pill pill-ok">Quiet</span>
+          </div>
+
+          <div class="row-between" style="margin-bottom: 8px;">
+            <span class="metric-value mono" id="pub-db">--.- dB</span>
+            <span class="metric-note mono">Limit: <span id="pub-limit">75.0</span> dB (<span id="pub-profile">Group Discussion</span>)</span>
+          </div>
+          <div class="meter-track" style="margin-bottom: 16px;">
+            <div id="pub-meter-fill" class="meter-fill"></div>
+            <div id="pub-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+          </div>
+
+          <div class="notice">
+            <div>
+              <strong id="pub-session-title">Room Available</strong>
+              <div class="metric-note tabular" id="pub-session-detail">0 / 8 inside · Minimum 3 students required</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const storedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
+    if (!storedUser || storedUser.role !== 'student') {
+      window.location.href = '/login.html?role=student';
+    }
+
+    let currentMaxStrikes = 3;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function signOut() {
+      localStorage.removeItem('um_lib_user');
+      window.location.href = '/';
+    }
+
+    async function loadProfileAndHistory() {
+      try {
+        const lookupRes = await fetch(`/api/students/lookup/email?email=${encodeURIComponent(storedUser.email)}`);
+        if (!lookupRes.ok) return;
+        const student = await lookupRes.json();
+
+        document.getElementById('student-greeting').textContent = student.name;
+        document.getElementById('student-header-email').textContent = student.email;
+        document.getElementById('student-meta').textContent = `${student.program || 'UM Student'} · ${student.year || ''} · ID ${student.id}`;
+        document.getElementById('req-student-id').value = student.id || '';
+        document.getElementById('req-program').value = student.program || 'BS Information Technology';
+
+        // Strikes & standing
+        document.getElementById('my-strikes').textContent = `${student.strikes || 0} / ${currentMaxStrikes}`;
+        const standingPill = document.getElementById('standing-pill');
+        const accessPill = document.getElementById('my-access-pill');
+        if (student.banned) {
+          standingPill.textContent = 'Access Denied (Banned)';
+          standingPill.className = 'pill pill-danger';
+          accessPill.textContent = 'Banned';
+          accessPill.className = 'pill pill-danger';
+          document.getElementById('ban-warning').style.display = 'flex';
+          document.getElementById('good-standing-note').style.display = 'none';
+        } else {
+          standingPill.textContent = student.strikes > 0 ? `${student.strikes} Strike(s) Recorded` : 'Good Standing';
+          standingPill.className = student.strikes > 0 ? 'pill pill-warn' : 'pill pill-ok';
+          accessPill.textContent = 'Access Allowed';
+          accessPill.className = 'pill pill-ok';
+          document.getElementById('ban-warning').style.display = 'none';
+          document.getElementById('good-standing-note').style.display = 'block';
+        }
+
+        // Card status
+        const cardPill = document.getElementById('card-status-pill');
+        document.getElementById('card-active-box').style.display = 'none';
+        document.getElementById('card-pending-box').style.display = 'none';
+        document.getElementById('card-request-form').style.display = 'none';
+
+        if (student.cardUid) {
+          cardPill.textContent = 'Active';
+          cardPill.className = 'pill pill-ok';
+          document.getElementById('masked-uid-text').textContent = student.maskedCardUid || student.cardUid;
+          document.getElementById('card-active-box').style.display = 'flex';
+        } else if (student.activeRequest) {
+          cardPill.textContent = 'Waiting for Binding Tap';
+          cardPill.className = 'pill pill-warn';
+          document.getElementById('card-pending-box').style.display = 'flex';
+        } else {
+          cardPill.textContent = 'Not Linked';
+          cardPill.className = 'pill';
+          document.getElementById('card-request-form').style.display = 'flex';
+        }
+
+        // Personal history
+        const histRes = await fetch(`/api/students/${encodeURIComponent(student.id)}/history`);
+        if (histRes.ok) {
+          const hist = await histRes.json();
+          const tbody = document.getElementById('history-tbody');
+          if (!hist.logs.length) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No personal room activity recorded yet.</td></tr>';
+          } else {
+            tbody.innerHTML = hist.logs.map(l => {
+              const dt = new Date(l.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              const cls = /BAN|DENIED/.test(l.type) ? 'pill-danger' : (/STRIKE/.test(l.type) ? 'pill-warn' : 'pill-ok');
+              return `
+                <tr>
+                  <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${dt}</td>
+                  <td><span class="pill ${cls}">${escapeHtml(l.type.replace(/_/g, ' '))}</span></td>
+                  <td>${escapeHtml(l.details)}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function loadPublicRoom() {
+      try {
+        const res = await fetch('/api/room/public');
+        if (!res.ok) return;
+        const r = await res.json();
+        currentMaxStrikes = r.maxStrikes || 3;
+
+        const online = Boolean(r.esp32Online);
+        const db = Number(r.decibels || 0);
+        const limit = Number(r.threshold || 75);
+        document.getElementById('pub-db').textContent = online ? `${db.toFixed(1)} dB` : '--.- dB';
+        document.getElementById('pub-limit').textContent = limit.toFixed(1);
+        document.getElementById('pub-profile').textContent = r.activeProfileName || 'Group Discussion';
+
+        const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;
+        const markPct = Math.max(10, Math.min(96, ((limit - 35) / 60) * 100));
+        const fill = document.getElementById('pub-meter-fill');
+        fill.style.width = `${pct}%`;
+        fill.className = 'meter-fill' + (online && db >= limit ? ' loud' : (online && db >= limit - 7 ? ' moderate' : ''));
+        document.getElementById('pub-meter-mark').style.left = `${markPct}%`;
+
+        const noisePill = document.getElementById('pub-noise-pill');
+        if (!online) {
+          noisePill.textContent = 'Sensor Offline';
+          noisePill.className = 'pill';
+        } else {
+          noisePill.textContent = db >= limit ? 'Too Loud' : (db >= limit - 7 ? 'Moderate' : 'Quiet');
+          noisePill.className = 'pill ' + (db >= limit ? 'pill-danger' : (db >= limit - 7 ? 'pill-warn' : 'pill-ok'));
+        }
+
+        const navPill = document.getElementById('room-avail-pill');
+        const title = document.getElementById('pub-session-title');
+        const detail = document.getElementById('pub-session-detail');
+
+        if (r.sessionStatus === 'active') {
+          navPill.innerHTML = `<span class="pill-dot"></span>Room 1: Occupied (${r.occupantsCount}/${r.maxCapacity})`;
+          navPill.className = 'pill pill-maroon';
+          title.textContent = 'Session Active';
+          detail.textContent = `${r.occupantsCount} / ${r.maxCapacity} inside · Strikes ${r.groupStrikes}/${r.maxStrikes}`;
+        } else if (r.sessionStatus === 'pending') {
+          navPill.innerHTML = `<span class="pill-dot"></span>Waiting Group (${r.occupantsCount}/${r.minQuorum})`;
+          navPill.className = 'pill pill-warn';
+          title.textContent = 'Waiting for Group Quorum';
+          detail.textContent = `${r.occupantsCount} / ${r.minQuorum} students checked in so far`;
+        } else {
+          navPill.innerHTML = '<span class="pill-dot"></span>Room 1: Available';
+          navPill.className = 'pill pill-ok';
+          title.textContent = 'Room Available';
+          detail.textContent = `0 / ${r.maxCapacity} inside · Minimum ${r.minQuorum} student(s) required`;
+        }
+      } catch (e) {}
+    }
+
+    async function submitCardRequest(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('req-error');
+      errBox.style.display = 'none';
+      const studentId = document.getElementById('req-student-id').value.trim();
+      const program = document.getElementById('req-program').value.trim();
+
+      const res = await fetch('/api/students/request-registration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId,
+          name: storedUser.name,
+          email: storedUser.email,
+          program,
+          year: storedUser.year || '3rd Year'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.error || 'Could not submit request';
+        errBox.style.display = 'flex';
+        return;
+      }
+      showToast('Registration Request submitted! Visit the library desk for your Binding Tap.');
+      loadProfileAndHistory();
+    }
+
+    loadPublicRoom().then(loadProfileAndHistory);
+    setInterval(() => {
+      loadPublicRoom();
+      loadProfileAndHistory();
+    }, 3000);
+  </script>
+</body>
+</html>

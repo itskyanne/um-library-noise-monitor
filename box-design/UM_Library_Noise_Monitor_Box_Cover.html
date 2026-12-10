@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UM Library Noise Monitor — 1:1 Printable Box Cover &amp; Component Stickers</title>
+  <style>
+    @page {
+      size: 297mm 210mm;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    :root {
+      --um-red: #AE2431;
+      --um-gold: #F7D417;
+      --um-white: #F8F8F8;
+      --ink-primary: #1C1917;
+      --ink-secondary: #5C5652;
+      --ink-muted: #8A837E;
+      --line-subtle: #E2DDD7;
+      --line-cut: #B0AAA3;
+      --quiet-green: #15803D;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E5E7EB;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      margin: 0 auto 10mm auto;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+      margin-bottom: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF;
+      }
+      .sheet {
+        margin: 0;
+      }
+    }
+
+    /* ================================================================
+       SHARED PRINT UTILITIES (Crop Marks, Rulers, Sheet Headers)
+       ================================================================ */
+    .crop-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Crisp external hairline crop marks at all 4 corners */
+    .crop-mark {
+      position: absolute;
+      pointer-events: none;
+    }
+    .crop-tl-h { top: 0; left: -5.5mm; width: 4mm; height: 0.25mm; background: var(--line-cut); }
+    .crop-tl-v { top: -5.5mm; left: 0; width: 0.25mm; height: 4mm; background: var(--line-cut); }
+    .crop-tr-h { top: 0; right: -5.5mm; width: 4mm; height: 0.25mm; background: var(--line-cut); }
+    .crop-tr-v { top: -5.5mm; right: 0; width: 0.25mm; height: 4mm; background: var(--line-cut); }
+    .crop-bl-h { bottom: 0; left: -5.5mm; width: 4mm; height: 0.25mm; background: var(--line-cut); }
+    .crop-bl-v { bottom: -5.5mm; left: 0; width: 0.25mm; height: 4mm; background: var(--line-cut); }
+    .crop-br-h { bottom: 0; right: -5.5mm; width: 4mm; height: 0.25mm; background: var(--line-cut); }
+    .crop-br-v { bottom: -5.5mm; right: 0; width: 0.25mm; height: 4mm; background: var(--line-cut); }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4mm 12mm 3mm 12mm;
+      border-bottom: 0.35mm solid var(--line-subtle);
+    }
+
+    .sheet-header-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .sheet-header-sub {
+      font-size: 7.5pt;
+      color: var(--ink-secondary);
+      margin-top: 0.8mm;
+    }
+
+    /* Exact 50mm (5.0 cm) Calibration Ruler */
+    .ruler-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .ruler-label {
+      font-size: 6.5pt;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.2mm;
+    }
+
+    .ruler-bar {
+      width: 50mm;
+      height: 5.5mm;
+      border: 0.3mm solid var(--ink-primary);
+      position: relative;
+      background: #FFFFFF;
+    }
+
+    .ruler-ticks {
+      display: flex;
+      width: 50mm;
+      height: 100%;
+    }
+
+    .ruler-cm {
+      width: 10mm;
+      height: 100%;
+      border-right: 0.3mm solid var(--ink-primary);
+      position: relative;
+    }
+
+    .ruler-cm:last-child {
+      border-right: none;
+    }
+
+    .ruler-cm::after {
+      content: "";
+      position: absolute;
+      left: 5mm;
+      top: 0;
+      width: 0.2mm;
+      height: 2.2mm;
+      background: var(--ink-muted);
+    }
+
+    .ruler-nums {
+      width: 50mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 6pt;
+      color: var(--ink-secondary);
+      margin-top: 0.7mm;
+    }
+
+    /* ================================================================
+       PAGE 1: TOP LID BASE COVER (220mm x 200mm)
+       ================================================================ */
+    .page1-layout {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+    }
+
+    .lid-positioner {
+      position: absolute;
+      left: 12mm;
+      top: 5mm;
+    }
+
+    .lid-cover {
+      width: 220mm;
+      height: 200mm;
+      background: var(--um-white);
+      border: 0.25mm solid #DCD7D0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lid-top-bar {
+      height: 4.5mm;
+      width: 100%;
+      background: var(--um-red);
+      flex-shrink: 0;
+    }
+
+    .lid-gold-bar {
+      height: 1.4mm;
+      width: 100%;
+      background: var(--um-gold);
+      flex-shrink: 0;
+    }
+
+    .lid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7.5mm 10mm 5.5mm 10mm;
+      border-bottom: 0.35mm solid var(--line-subtle);
+      margin: 0 2mm;
+    }
+
+    .lid-logo {
+      height: 16.5mm;
+      width: auto;
+      display: block;
+    }
+
+    .lid-title-group {
+      text-align: right;
+    }
+
+    .lid-title {
+      font-size: 13.5pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .lid-subtitle {
+      font-size: 7.5pt;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-top: 1.6mm;
+      text-transform: uppercase;
+    }
+
+    .lid-deck {
+      flex: 1;
+      position: relative;
+      padding: 6mm 10mm;
+    }
+
+    /* Subtle architectural inner hairline border framing the clean white deck */
+    .lid-inner-frame {
+      position: absolute;
+      inset: 5mm 8mm 5mm 8mm;
+      border: 0.25mm solid #EAE6E0;
+      border-radius: 2mm;
+      pointer-events: none;
+    }
+
+    .lid-footer-mark {
+      position: absolute;
+      right: 11mm;
+      bottom: 7.5mm;
+      font-size: 6.5pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #665E59;
+      text-transform: uppercase;
+    }
+
+    .lid-footer-dot {
+      display: inline-block;
+      width: 1.6mm;
+      height: 1.6mm;
+      border-radius: 50%;
+      background: var(--um-red);
+      vertical-align: middle;
+      margin-right: 1.8mm;
+      margin-bottom: 0.3mm;
+    }
+
+    /* External LCD alignment ticks in the bottom white margin (discarded when cut) */
+    .lcd-ref-tick {
+      position: absolute;
+      bottom: -4.2mm;
+      font-size: 5.5pt;
+      color: var(--um-red);
+      font-weight: 600;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .lcd-ref-tick::before {
+      content: "";
+      position: absolute;
+      top: -1.4mm;
+      left: 50%;
+      width: 0.3mm;
+      height: 1.4mm;
+      background: var(--um-red);
+      transform: translateX(-50%);
+    }
+
+    /* Right-hand print guide sidebar on Page 1 (outside cut area) */
+    .page1-sidebar {
+      position: absolute;
+      left: 240mm;
+      top: 10mm;
+      width: 50mm;
+      display: flex;
+      flex-direction: column;
+      gap: 6mm;
+    }
+
+    .sidebar-badge {
+      display: inline-block;
+      background: var(--um-red);
+      color: #FFFFFF;
+      font-size: 6.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 1.2mm 2.5mm;
+      border-radius: 0.8mm;
+      text-transform: uppercase;
+      align-self: flex-start;
+    }
+
+    .sidebar-heading {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 1.5mm 0 1mm 0;
+    }
+
+    .sidebar-spec {
+      font-size: 7.5pt;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      border-top: 0.3mm solid var(--line-subtle);
+      padding-top: 3mm;
+    }
+
+    .sidebar-spec strong {
+      color: var(--ink-primary);
+    }
+
+    .sidebar-note {
+      background: #FAF9F7;
+      border: 0.3mm solid var(--line-subtle);
+      border-radius: 1.5mm;
+      padding: 3mm;
+      font-size: 7pt;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .sidebar-note-title {
+      font-weight: 700;
+      color: var(--um-red);
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.2mm;
+    }
+
+    /* ================================================================
+       PAGE 2: ADJUSTABLE COMPONENT STICKERS & BEZELS
+       ================================================================ */
+    .stickers-stage {
+      padding: 7mm 12mm 8mm 12mm;
+      display: flex;
+      flex-direction: column;
+      gap: 8mm;
+    }
+
+    .sticker-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9mm;
+    }
+
+    .sticker-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7mm;
+    }
+
+    .sticker-caption {
+      font-size: 6.5pt;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.8mm;
+    }
+
+    /* 1. 16x2 LCD BEZEL STICKER: 97mm x 52mm outer, 69mm x 24mm inner window */
+    .sticker-lcd {
+      width: 97mm;
+      height: 52mm;
+      background: var(--um-white);
+      border: 1.1mm solid var(--um-red);
+      border-radius: 2.5mm;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lcd-gold-accent {
+      position: absolute;
+      top: 3.5mm;
+      left: 5mm;
+      width: 18mm;
+      height: 1.4mm;
+      background: var(--um-gold);
+      border-radius: 0.5mm;
+    }
+
+    .lcd-top-label {
+      position: absolute;
+      top: 3mm;
+      right: 5mm;
+      font-size: 6.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--um-red);
+      text-transform: uppercase;
+    }
+
+    .lcd-cutout {
+      width: 69mm;
+      height: 24mm;
+      border: 0.45mm dashed var(--um-red);
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .lcd-cutout-text {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: var(--um-red);
+      letter-spacing: 0.06em;
+    }
+
+    .lcd-cutout-dim {
+      font-size: 6.5pt;
+      color: var(--ink-muted);
+      margin-top: 0.8mm;
+    }
+
+    .lcd-bottom-left {
+      position: absolute;
+      bottom: 3.2mm;
+      left: 5mm;
+      font-size: 6.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .lcd-bottom-right {
+      position: absolute;
+      bottom: 3.2mm;
+      right: 5mm;
+      font-size: 6pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    /* 2. RFID TAP ZONE STICKER: 60mm x 80mm solid badge */
+    .sticker-rfid {
+      width: 60mm;
+      height: 80mm;
+      background: var(--um-white);
+      border: 1.1mm solid var(--um-red);
+      border-radius: 3mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6mm 5mm;
+      text-align: center;
+    }
+
+    /* Minimal gold corner brackets inside RFID badge */
+    .corner {
+      position: absolute;
+      width: 4.5mm;
+      height: 4.5mm;
+      border-color: var(--um-gold);
+      border-style: solid;
+    }
+    .c-tl { top: 3mm; left: 3mm; border-width: 0.9mm 0 0 0.9mm; }
+    .c-tr { top: 3mm; right: 3mm; border-width: 0.9mm 0.9mm 0 0; }
+    .c-bl { bottom: 3mm; left: 3mm; border-width: 0 0 0.9mm 0.9mm; }
+    .c-br { bottom: 3mm; right: 3mm; border-width: 0 0.9mm 0.9mm 0; }
+
+    .rfid-icon-ring {
+      width: 24mm;
+      height: 24mm;
+      border-radius: 50%;
+      border: 0.6mm solid #E8DFDC;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5mm;
+    }
+
+    .rfid-title {
+      font-size: 10.5pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--um-red);
+      line-height: 1.15;
+    }
+
+    .rfid-sub {
+      font-size: 7pt;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-top: 2mm;
+      letter-spacing: 0.03em;
+    }
+
+    .rfid-divider {
+      width: 14mm;
+      height: 0.9mm;
+      background: var(--um-gold);
+      margin: 4mm 0 3mm 0;
+      border-radius: 0.5mm;
+    }
+
+    .rfid-foot {
+      font-size: 6pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* 3. DUAL STATUS LEDS PLATE: 54mm x 28mm */
+    .sticker-leds-dual {
+      width: 54mm;
+      height: 28mm;
+      background: var(--um-white);
+      border: 0.8mm solid var(--um-red);
+      border-radius: 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 2mm 3mm;
+      position: relative;
+    }
+
+    .led-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2mm;
+    }
+
+    .led-hole {
+      width: 5.5mm;
+      height: 5.5mm;
+      border-radius: 50%;
+      border: 0.45mm dashed var(--ink-primary);
+      background: #FFFFFF;
+      position: relative;
+    }
+
+    .led-hole-ring {
+      width: 9mm;
+      height: 9mm;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .led-ring-quiet {
+      border: 0.7mm solid var(--quiet-green);
+    }
+
+    .led-ring-alert {
+      border: 0.7mm solid var(--um-red);
+    }
+
+    .led-name {
+      font-size: 7pt;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+    }
+
+    .led-sub {
+      font-size: 5.5pt;
+      color: var(--ink-muted);
+      margin-top: -1.5mm;
+      text-transform: uppercase;
+    }
+
+    /* 4. INDIVIDUAL LED STICKERS: 24mm x 24mm */
+    .sticker-led-single {
+      width: 24mm;
+      height: 24mm;
+      background: var(--um-white);
+      border: 0.7mm solid var(--um-red);
+      border-radius: 2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.8mm;
+    }
+
+    /* 5. SOUND SENSOR (MAX4466) & ALARM (BUZZER): 38mm x 38mm */
+    .sticker-sensor {
+      width: 38mm;
+      height: 38mm;
+      background: var(--um-white);
+      border: 0.85mm solid var(--um-red);
+      border-radius: 2.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3.2mm 2.5mm 3mm 2.5mm;
+      text-align: center;
+      position: relative;
+    }
+
+    .sensor-top {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      font-size: 6pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--um-red);
+      text-transform: uppercase;
+    }
+
+    .mic-cutout-ring {
+      width: 14.5mm;
+      height: 14.5mm;
+      border-radius: 50%;
+      border: 0.65mm solid var(--um-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+    }
+
+    .mic-cutout {
+      width: 10.5mm;
+      height: 10.5mm;
+      border-radius: 50%;
+      border: 0.45mm dashed var(--um-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5pt;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .buzzer-cutout-ring {
+      width: 16mm;
+      height: 16mm;
+      border-radius: 50%;
+      border: 0.65mm solid var(--um-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+    }
+
+    .buzzer-cutout {
+      width: 12.5mm;
+      height: 12.5mm;
+      border-radius: 50%;
+      border: 0.45mm dashed var(--um-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5pt;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .sensor-bottom {
+      font-size: 7pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    /* 6. USB POWER COLLAR: 34mm x 22mm */
+    .sticker-usb {
+      width: 34mm;
+      height: 22mm;
+      background: var(--um-white);
+      border: 0.75mm solid var(--um-red);
+      border-radius: 2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2mm;
+    }
+
+    .usb-slot {
+      width: 12mm;
+      height: 7mm;
+      border-radius: 3.5mm;
+      border: 0.45mm dashed var(--um-red);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.8pt;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .usb-label {
+      font-size: 6pt;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    /* 7. ROOM IDENTITY BADGE: 64mm x 22mm */
+    .sticker-room {
+      width: 64mm;
+      height: 22mm;
+      background: var(--um-white);
+      border: 0.85mm solid var(--um-red);
+      border-radius: 2mm;
+      display: flex;
+      align-items: center;
+      padding: 0 4.5mm;
+      gap: 3.5mm;
+      position: relative;
+    }
+
+    .room-pill {
+      width: 2mm;
+      height: 12mm;
+      background: var(--um-gold);
+      border-radius: 1mm;
+      flex-shrink: 0;
+    }
+
+    .room-title {
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--um-red);
+      text-transform: uppercase;
+    }
+
+    .room-sub {
+      font-size: 6.5pt;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-top: 0.8mm;
+    }
+
+    /* ================================================================
+       PAGES 3 & 4: SIDE-WALL WRAP STRIPS (Height = 55mm)
+       ================================================================ */
+    .walls-stage {
+      padding: 3.5mm 12mm 4mm 12mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5mm;
+    }
+
+    .wall-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wall-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2mm;
+      width: 230mm;
+    }
+
+    .wall-label-row.w200 {
+      width: 200mm;
+    }
+
+    .wall-label-row.w220 {
+      width: 220mm;
+    }
+
+    .wall-strip {
+      height: 55mm;
+      background: var(--um-white);
+      border: 0.25mm solid #DCD7D0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .wall-w230 { width: 230mm; }
+    .wall-w220 { width: 220mm; }
+    .wall-w200 { width: 200mm; }
+
+    .wall-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10mm;
+    }
+
+    .wall-body.centered {
+      justify-content: center;
+      gap: 4mm;
+    }
+
+    .wall-wordmark {
+      font-size: 10pt;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+    }
+
+    .wall-sep {
+      width: 1.5mm;
+      height: 1.5mm;
+      border-radius: 50%;
+      background: var(--um-red);
+    }
+
+    .wall-submark {
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+    }
+
+    .wall-bottom-trim {
+      width: 100%;
+    }
+
+    .wall-gold-line {
+      height: 1.2mm;
+      width: 100%;
+      background: var(--um-gold);
+    }
+
+    .wall-red-band {
+      height: 3.8mm;
+      width: 100%;
+      background: var(--um-red);
+    }
+
+    /* Top Rim Strips (200mm x 5mm) */
+    .rim-strip {
+      width: 200mm;
+      height: 5mm;
+      background: var(--um-red);
+      border: 0.2mm solid #8C1B26;
+    }
+
+    /* Assembly Guide Box on Page 4 */
+    .guide-grid {
+      display: flex;
+      gap: 6mm;
+      margin-top: 2mm;
+      border-top: 0.35mm solid var(--line-subtle);
+      padding-top: 4mm;
+    }
+
+    .guide-step {
+      flex: 1;
+      background: #FAF9F7;
+      border: 0.3mm solid var(--line-subtle);
+      border-radius: 1.5mm;
+      padding: 3mm 3.5mm;
+    }
+
+    .guide-step-title {
+      font-size: 7pt;
+      font-weight: 800;
+      color: var(--um-red);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1mm;
+    }
+
+    .guide-step-text {
+      font-size: 6.8pt;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================================================================
+       SHEET 1 OF 4 — TOP LID COVER (22.0 × 20.0 cm)
+       ================================================================== -->
+  <section class="sheet">
+    <div class="page1-layout">
+      <div class="lid-positioner">
+        <div class="crop-wrap">
+          <!-- External hairline crop marks -->
+          <span class="crop-mark crop-tl-h"></span><span class="crop-mark crop-tl-v"></span>
+          <span class="crop-mark crop-tr-h"></span><span class="crop-mark crop-tr-v"></span>
+          <span class="crop-mark crop-bl-h"></span><span class="crop-mark crop-bl-v"></span>
+          <span class="crop-mark crop-br-h"></span><span class="crop-mark crop-br-v"></span>
+
+          <div class="lid-cover">
+            <div class="lid-top-bar"></div>
+            <div class="lid-gold-bar"></div>
+
+            <div class="lid-header">
+              <img src="um-logo-clean.png" alt="The University of Mindanao" class="lid-logo">
+              <div class="lid-title-group">
+                <div class="lid-title">LIBRARY NOISE MONITOR</div>
+                <div class="lid-subtitle">Collaboration Room Terminal &bull; IT 10</div>
+              </div>
+            </div>
+
+            <div class="lid-deck">
+              <div class="lid-inner-frame"></div>
+              <div class="lid-footer-mark">
+                <span class="lid-footer-dot"></span>UM &bull; CCE
+              </div>
+            </div>
+          </div>
+
+          <!-- LCD alignment ticks in outside margin (7.5cm & 14.4cm from left edge) -->
+          <div class="lcd-ref-tick" style="left: 75mm;">LCD Left (7.5 cm)</div>
+          <div class="lcd-ref-tick" style="left: 144mm;">LCD Right (14.4 cm)</div>
+        </div>
+      </div>
+
+      <!-- Right-side print guide & scale ruler (outside cut area) -->
+      <aside class="page1-sidebar">
+        <div>
+          <span class="sidebar-badge">Sheet 1 of 4</span>
+          <div class="sidebar-heading">Top Lid Cover</div>
+        </div>
+
+        <div class="ruler-box">
+          <div class="ruler-label">5.0 cm Scale Check</div>
+          <div class="ruler-bar">
+            <div class="ruler-ticks">
+              <div class="ruler-cm"></div>
+              <div class="ruler-cm"></div>
+              <div class="ruler-cm"></div>
+              <div class="ruler-cm"></div>
+              <div class="ruler-cm"></div>
+            </div>
+          </div>
+          <div class="ruler-nums">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cm</span>
+          </div>
+        </div>
+
+        <div class="sidebar-spec">
+          <strong>Exact Cut Size:</strong> 22.0 &times; 20.0 cm<br>
+          <strong>Color Base:</strong> #F8F8F8 White<br>
+          <strong>Accents:</strong> #AE2431 Red / #F7D417 Gold<br>
+          <strong>Fit:</strong> Moving lid only (box still opens freely)
+        </div>
+
+        <div class="sidebar-note">
+          <div class="sidebar-note-title">Print Settings</div>
+          Print on <strong>A4 Landscape</strong> (or Letter Landscape) at <strong>100% / Actual Size</strong>. Turn OFF "Fit to Page". Measure the 5.0 cm bar above before cutting.
+        </div>
+
+        <div class="sidebar-note">
+          <div class="sidebar-note-title">Orientation</div>
+          <strong>Bottom edge</strong> = Hinged side (LCD sits here; red ticks show 7.5&ndash;14.4 cm).<br>
+          <strong>Top edge</strong> = Opening tuck-in flap.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       SHEET 2 OF 4 — ADJUSTABLE COMPONENT STICKERS & BEZELS
+       ================================================================== -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <div class="sheet-header-title">Sheet 2 of 4: Adjustable Component Stickers &amp; Bezels</div>
+        <div class="sheet-header-sub">Cut out each badge and glue directly over your hardware cutouts to align effortlessly and hide raw cardboard edges.</div>
+      </div>
+      <div class="ruler-box">
+        <div class="ruler-label">5.0 cm Scale Check</div>
+        <div class="ruler-bar">
+          <div class="ruler-ticks">
+            <div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div>
+          </div>
+        </div>
+        <div class="ruler-nums">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cm</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="stickers-stage">
+      <!-- Row 1: LCD Bezel + RFID Tap Zone + Sound Sensor / Alarm -->
+      <div class="sticker-row">
+        <!-- 1. 16x2 LCD Bezel -->
+        <div>
+          <div class="sticker-caption">1. 16&times;2 I2C LCD Bezel (9.7 &times; 5.2 cm &bull; Hides Black Tape)</div>
+          <div class="sticker-lcd">
+            <div class="lcd-gold-accent"></div>
+            <div class="lcd-top-label">UM Noise Monitor</div>
+            <div class="lcd-cutout">
+              <div class="lcd-cutout-text">CUT OUT WINDOW</div>
+              <div class="lcd-cutout-dim">6.9 &times; 2.4 cm</div>
+            </div>
+            <div class="lcd-bottom-left">Live Display</div>
+            <div class="lcd-bottom-right">dB &bull; Status</div>
+          </div>
+        </div>
+
+        <!-- 2. RC522 RFID Tap Zone -->
+        <div>
+          <div class="sticker-caption">2. RFID Tap Zone (6.0 &times; 8.0 cm &bull; Solid, No Cutout)</div>
+          <div class="sticker-rfid">
+            <span class="corner c-tl"></span><span class="corner c-tr"></span>
+            <span class="corner c-bl"></span><span class="corner c-br"></span>
+            <div class="rfid-icon-ring">
+              <!-- Custom SVG Contactless RFID Icon -->
+              <svg width="14mm" height="14mm" viewBox="0 0 24 24" fill="none" stroke="#AE2431" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="12" height="14" rx="2"/>
+                <line x1="5" y1="9.5" x2="11" y2="9.5"/>
+                <line x1="5" y1="13" x2="9" y2="13"/>
+                <path d="M17.2 8.8a4.5 4.5 0 0 1 0 6.4"/>
+                <path d="M20 6a8.5 8.5 0 0 1 0 12"/>
+              </svg>
+            </div>
+            <div class="rfid-title">TAP UM ID<br>HERE</div>
+            <div class="rfid-sub">Check-In / Check-Out</div>
+            <div class="rfid-divider"></div>
+            <div class="rfid-foot">RFID &bull; 13.56 MHz</div>
+          </div>
+        </div>
+
+        <!-- 3 & 4. Sound Sensor (MAX4466) + Alarm (Buzzer) stacked -->
+        <div class="sticker-col">
+          <div>
+            <div class="sticker-caption">3. Sound Sensor (3.8 &times; 3.8 cm)</div>
+            <div class="sticker-sensor">
+              <div class="sensor-top">
+                <svg width="3.2mm" height="3.2mm" viewBox="0 0 24 24" fill="none" stroke="#AE2431" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="12" rx="3"/>
+                  <path d="M5 10a7 7 0 0 0 14 0"/>
+                  <line x1="12" y1="17" x2="12" y2="22"/>
+                </svg>
+                MAX4466
+              </div>
+              <div class="mic-cutout-ring">
+                <div class="mic-cutout">10.5mm</div>
+              </div>
+              <div class="sensor-bottom">Sound Sensor</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sticker-caption">4. Alarm Buzzer (3.8 &times; 3.8 cm)</div>
+            <div class="sticker-sensor">
+              <div class="sensor-top">
+                <svg width="3.2mm" height="3.2mm" viewBox="0 0 24 24" fill="none" stroke="#AE2431" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                  <path d="M19 5a10 10 0 0 1 0 14"/>
+                </svg>
+                Buzzer
+              </div>
+              <div class="buzzer-cutout-ring">
+                <div class="buzzer-cutout">12.5mm</div>
+              </div>
+              <div class="sensor-bottom">Noise Alarm</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Dual LEDs + Individual LEDs + USB Collar + Room Badge -->
+      <div class="sticker-row" style="margin-top: 4mm;">
+        <!-- 5. Dual Status LEDs Plate -->
+        <div>
+          <div class="sticker-caption">5. Dual Status LEDs (5.4 &times; 2.8 cm)</div>
+          <div class="sticker-leds-dual">
+            <div class="led-unit">
+              <div class="led-hole-ring led-ring-quiet">
+                <div class="led-hole"></div>
+              </div>
+              <div class="led-name">QUIET</div>
+              <div class="led-sub">Green</div>
+            </div>
+            <div class="led-unit">
+              <div class="led-hole-ring led-ring-alert">
+                <div class="led-hole"></div>
+              </div>
+              <div class="led-name">ALERT</div>
+              <div class="led-sub">Red</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Individual LED Rings (if spaced apart) -->
+        <div>
+          <div class="sticker-caption">6. Separate LEDs (2.4 &times; 2.4 cm each)</div>
+          <div style="display: flex; gap: 4mm;">
+            <div class="sticker-led-single">
+              <div class="led-hole-ring led-ring-quiet"><div class="led-hole"></div></div>
+              <div class="led-name">QUIET</div>
+            </div>
+            <div class="sticker-led-single">
+              <div class="led-hole-ring led-ring-alert"><div class="led-hole"></div></div>
+              <div class="led-name">ALERT</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. USB Power Port Collar -->
+        <div>
+          <div class="sticker-caption">7. USB Power Port (3.4 &times; 2.2 cm)</div>
+          <div class="sticker-usb">
+            <div class="usb-slot">12&times;7mm</div>
+            <div class="usb-label">5V USB Power</div>
+          </div>
+        </div>
+
+        <!-- 8. Room Identity Badge -->
+        <div>
+          <div class="sticker-caption">8. Room Tag (6.4 &times; 2.2 cm)</div>
+          <div class="sticker-room">
+            <div class="room-pill"></div>
+            <div>
+              <div class="room-title">Collaboration Room 1</div>
+              <div class="room-sub">University of Mindanao Library</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       SHEET 3 OF 4 — SIDE-WALL WRAPS (FRONT, BACK, LEFT — HEIGHT 5.5 cm)
+       ================================================================== -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <div class="sheet-header-title">Sheet 3 of 4: Side-Wall Wrap Strips (Front, Back &amp; Left)</div>
+        <div class="sheet-header-sub">Exact 5.5 cm box height. Covers the Huawei logo, barcodes, and PLDT QR stickers cleanly.</div>
+      </div>
+      <div class="ruler-box">
+        <div class="ruler-label">5.0 cm Scale Check</div>
+        <div class="ruler-bar">
+          <div class="ruler-ticks">
+            <div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div>
+          </div>
+        </div>
+        <div class="ruler-nums">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cm</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="walls-stage">
+      <!-- Front Wall (230 x 55 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row">
+          <span class="sticker-caption" style="margin:0;">Front Wall: 23.0 &times; 5.5 cm (Viewer Side)</span>
+          <span class="sticker-caption" style="margin:0;">Cut along outer border</span>
+        </div>
+        <div class="wall-strip wall-w230">
+          <div class="wall-body centered">
+            <span class="wall-wordmark">University of Mindanao</span>
+            <span class="wall-sep"></span>
+            <span class="wall-submark">Library Noise Monitor</span>
+          </div>
+          <div class="wall-bottom-trim">
+            <div class="wall-gold-line"></div>
+            <div class="wall-red-band"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Wall (230 x 55 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row">
+          <span class="sticker-caption" style="margin:0;">Back Wall: 23.0 &times; 5.5 cm (Clean, Add USB Sticker Anywhere)</span>
+          <span class="sticker-caption" style="margin:0;">Cut along outer border</span>
+        </div>
+        <div class="wall-strip wall-w230">
+          <div class="wall-body">
+            <span class="wall-submark" style="color:#665E59;">UM &bull; CCE</span>
+            <span class="wall-submark" style="color:#665E59;">IT 10: Internet of Things</span>
+          </div>
+          <div class="wall-bottom-trim">
+            <div class="wall-gold-line"></div>
+            <div class="wall-red-band"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Side Wall (200 x 55 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row w200">
+          <span class="sticker-caption" style="margin:0;">Left Side Wall: 20.0 &times; 5.5 cm</span>
+          <span class="sticker-caption" style="margin:0;">Cut along outer border</span>
+        </div>
+        <div class="wall-strip wall-w200">
+          <div class="wall-body">
+            <span class="wall-submark">Collaboration Room 1</span>
+            <span class="wall-submark" style="color:#665E59;">Acoustic &amp; RFID Terminal</span>
+          </div>
+          <div class="wall-bottom-trim">
+            <div class="wall-gold-line"></div>
+            <div class="wall-red-band"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================================
+       SHEET 4 OF 4 — RIGHT WALL, LID FLAP, TOP RIMS & ASSEMBLY GUIDE
+       ================================================================== -->
+  <section class="sheet">
+    <header class="sheet-header">
+      <div>
+        <div class="sheet-header-title">Sheet 4 of 4: Right Wall, Opening Flap, Top Wall Rims &amp; Guide</div>
+        <div class="sheet-header-sub">Completes the full white enclosure while keeping the lid hinge and opening flap 100% functional.</div>
+      </div>
+      <div class="ruler-box">
+        <div class="ruler-label">5.0 cm Scale Check</div>
+        <div class="ruler-bar">
+          <div class="ruler-ticks">
+            <div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div><div class="ruler-cm"></div>
+          </div>
+        </div>
+        <div class="ruler-nums">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 cm</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="walls-stage">
+      <!-- Right Side Wall (200 x 55 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row w200">
+          <span class="sticker-caption" style="margin:0;">Right Side Wall: 20.0 &times; 5.5 cm</span>
+          <span class="sticker-caption" style="margin:0;">Cut along outer border</span>
+        </div>
+        <div class="wall-strip wall-w200">
+          <div class="wall-body">
+            <span class="wall-submark">UM Library Monitor</span>
+            <span class="wall-submark" style="color:#665E59;">ESP32 &bull; RC522 &bull; MAX4466</span>
+          </div>
+          <div class="wall-bottom-trim">
+            <div class="wall-gold-line"></div>
+            <div class="wall-red-band"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening Tuck-in Flap Wrap (220 x 55 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row w220">
+          <span class="sticker-caption" style="margin:0;">Opening Flap Cover: 22.0 &times; 5.5 cm (Optional, Covers Lid Flap)</span>
+          <span class="sticker-caption" style="margin:0;">Trim corners to match flap</span>
+        </div>
+        <div class="wall-strip wall-w220">
+          <div class="wall-body centered">
+            <span class="wall-submark" style="color:#665E59;">University of Mindanao &bull; Library Collaboration Room</span>
+          </div>
+          <div class="wall-bottom-trim">
+            <div class="wall-gold-line"></div>
+            <div class="wall-red-band"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Side-Wall Rim Strips (x2, 200 x 5 mm) -->
+      <div class="wall-item">
+        <div class="wall-label-row w200">
+          <span class="sticker-caption" style="margin:0;">Top Wall Rim Strips (&times;2): 20.0 &times; 0.5 cm (Hides 5mm Cardboard Edges)</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2.5mm;">
+          <div class="rim-strip"></div>
+          <div class="rim-strip"></div>
+        </div>
+      </div>
+
+      <!-- Compact Assembly Guide -->
+      <div class="guide-grid">
+        <div class="guide-step">
+          <div class="guide-step-title">1. Print at 100% Scale</div>
+          <div class="guide-step-text">Use matte sticker paper or 160&ndash;200 gsm cardstock. Set Scale to <strong>Actual Size (100%)</strong> and check the 5.0 cm ruler.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">2. Wrap the Base First</div>
+          <div class="guide-step-text">Glue Sheet 1 onto the 22&times;20 cm moving lid (leave the 0.5 cm side walls separate so it still opens). Cut out the LCD hole cleanly.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">3. Cut Hardware Holes</div>
+          <div class="guide-step-text">Poke/cut holes for your Mic, LEDs, Buzzer, and USB cable directly where your wires sit inside. Keep the RFID area solid.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-title">4. Apply Bezel Stickers</div>
+          <div class="guide-step-text">Glue Sheet 2 stickers over each hole (and over the LCD's black electrical tape) for a factory-clean, adjustable finish.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

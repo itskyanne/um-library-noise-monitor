@@ -1,0 +1,176 @@
+{
+  "students": [
+    {
+      "id": "553682",
+      "name": "Wacky Yuan Dwayne Paulino",
+      "email": "w.paulino.553682@umindanao.edu.ph",
+      "program": "Bachelor of Science in Information Technology",
+      "year": "3rd Year",
+      "cardUid": "1588C98B",
+      "strikes": 0,
+      "banned": false,
+      "status": "active",
+      "registeredAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "id": "512401",
+      "name": "Maria Santos",
+      "email": "m.santos.512401@umindanao.edu.ph",
+      "program": "Bachelor of Science in Information Technology",
+      "year": "3rd Year",
+      "cardUid": "893874E6",
+      "strikes": 0,
+      "banned": false,
+      "status": "active",
+      "registeredAt": "2026-11-22T09:30:00.000Z"
+    },
+    {
+      "id": "598712",
+      "name": "John Dela Cruz",
+      "email": "j.delacruz.598712@umindanao.edu.ph",
+      "program": "Bachelor of Science in Computer Science",
+      "year": "2nd Year",
+      "cardUid": "FBFDB796",
+      "strikes": 0,
+      "banned": false,
+      "status": "active",
+      "registeredAt": "2026-11-23T14:15:00.000Z"
+    },
+    {
+      "id": "589234",
+      "name": "Hannah Grace Tan",
+      "email": "h.tan.589234@umindanao.edu.ph",
+      "program": "Bachelor of Science in Information Systems",
+      "year": "3rd Year",
+      "cardUid": "A1B2C3D4",
+      "strikes": 0,
+      "banned": false,
+      "status": "active",
+      "registeredAt": "2026-11-30T09:25:10.030Z"
+    },
+    {
+      "id": "554999",
+      "name": "Juan Miguel Gomez",
+      "email": "j.gomez.554999@umindanao.edu.ph",
+      "program": "BS Information Technology",
+      "year": "3rd Year",
+      "cardUid": "CC22EE33",
+      "strikes": 0,
+      "banned": false,
+      "status": "active",
+      "registeredAt": "2026-11-30T09:27:19.500Z"
+    }
+  ],
+  "registrationRequests": [
+    {
+      "id": "REQ-1001",
+      "studentId": "589234",
+      "name": "Hannah Grace Tan",
+      "email": "h.tan.589234@umindanao.edu.ph",
+      "program": "Bachelor of Science in Information Systems",
+      "year": "3rd Year",
+      "submittedAt": "2026-11-30T10:15:00.000Z",
+      "status": "bound",
+      "pairedUid": "A1B2C3D4",
+      "approvedAt": "2026-11-30T09:25:09.891Z",
+      "boundAt": "2026-11-30T09:25:10.030Z"
+    },
+    {
+      "id": "REQ-9500",
+      "studentId": "554999",
+      "name": "Juan Miguel Gomez",
+      "email": "j.gomez.554999@umindanao.edu.ph",
+      "program": "BS Information Technology",
+      "year": "3rd Year",
+      "submittedAt": "2026-11-30T09:27:19.500Z",
+      "status": "bound",
+      "pairedUid": "CC22EE33",
+      "approvedAt": "2026-11-30T09:27:19.566Z",
+      "boundAt": "2026-11-30T09:27:19.593Z"
+    }
+  ],
+  "roomState": {
+    "roomId": "ROOM-COLLAB-01",
+    "name": "Collaboration Room 1",
+    "decibels": 78.5,
+    "noiseLevel": "Loud",
+    "threshold": 75,
+    "rawPeakToPeak": 1400,
+    "activeOccupants": [],
+    "groupStrikes": 0,
+    "isBanned": false,
+    "pairingMode": {
+      "active": false,
+      "targetStudentId": null,
+      "targetStudentName": null,
+      "targetRequestId": null
+    },
+    "lastUpdated": "2026-12-08T10:56:25.480Z",
+    "policy": {
+      "minQuorum": 3,
+      "maxCapacity": 8,
+      "maxStrikes": 3,
+      "strikeCooldownSec": 10,
+      "strictUmEmail": false,
+      "staffInviteCode": "UM-LIB-2026"
+    },
+    "activeProfileId": "prof-group",
+    "activeProfileName": "Group Discussion",
+    "rawThreshold": 950,
+    "sustainedCount": 20,
+    "sessionStatus": "available",
+    "lastStrikeAt": null,
+    "esp32LastSeen": "2026-12-08T10:56:25.480Z"
+  },
+  "logs": [
+    {
+      "id": "LOG-1796727385525-472",
+      "timestamp": "2026-12-08T10:56:25.525Z",
+      "type": "DEMO_RESET",
+      "details": "System reset cleanly for exhibit demonstration.",
+      "cardUid": null,
+      "studentName": null,
+      "studentId": null
+    }
+  ],
+  "sessionHistory": [],
+  "noiseProfiles": [
+    {
+      "id": "prof-quiet",
+      "name": "Quiet Study",
+      "thresholdDb": 68,
+      "rawThreshold": 631,
+      "sustainedCount": 20,
+      "description": "Strict quiet zone for focused study and exam prep",
+      "isSystem": true
+    },
+    {
+      "id": "prof-group",
+      "name": "Group Discussion",
+      "thresholdDb": 75,
+      "rawThreshold": 950,
+      "sustainedCount": 20,
+      "description": "Balanced collaboration room conversation level",
+      "isSystem": true
+    },
+    {
+      "id": "prof-exhibit",
+      "name": "Classroom Exhibit",
+      "thresholdDb": 84,
+      "rawThreshold": 3900,
+      "sustainedCount": 16,
+      "description": "High ambient tolerance for noisy classroom demos",
+      "isSystem": true
+    }
+  ],
+  "librarians": [
+    {
+      "id": "LIB-001",
+      "name": "UM Head Librarian",
+      "email": "librarian@umindanao.edu.ph",
+      "role": "librarian",
+      "passwordHash": "866db7eb7afbc24944bdb64f088e5f3747142cd5a59b75a3b4546456d2f9574f",
+      "createdAt": "2026-12-08T10:46:22.974Z"
+    }
+  ]
+}
