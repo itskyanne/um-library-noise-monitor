@@ -133,24 +133,6 @@
             </section>
           </div>
 
-          <!-- Live Room 1 Noise Line Graph -->
-          <section class="panel" aria-label="Live Room 1 Noise Graph">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Live Room 1 Noise Level (dB)</h2>
-                <p class="panel-subtitle">Real-time ambient decibels vs. active Noise Profile limit (dashed line).</p>
-              </div>
-              <span id="stu-chart-pill" class="pill">Sensor Offline</span>
-            </div>
-            <div class="chart-box">
-              <canvas id="student-noise-line"></canvas>
-              <div id="student-noise-empty" class="chart-empty">
-                <strong>Waiting for ESP32 telemetry...</strong>
-                <span>Live sound chart appears automatically once Collaboration Room 1 is online.</span>
-              </div>
-            </div>
-          </section>
-
           <!-- Quick Status + Clickable Latest Session Card -->
           <div class="grid-2">
             <section class="panel" aria-label="Quick Summary">
@@ -261,40 +243,59 @@
         </section>
       </div>
 
-      <!-- VIEW 3: ROOM STATUS (Full Width Aligned) -->
+      <!-- VIEW 3: ROOM STATUS (Full Width Aligned + Live Noise Chart) -->
       <div id="view-room" class="view-section">
         <div class="view-header">
           <div>
             <h1>Room Status</h1>
-            <p>Live availability for Collaboration Room 1 (other students' names are hidden for privacy).</p>
+            <p>Live availability and acoustic chart for Collaboration Room 1 (other students' names are hidden for privacy).</p>
           </div>
           <span id="pub-noise-pill" class="pill">Sensor Offline</span>
         </div>
 
-        <section class="panel" style="width: 100%;" aria-label="Live Room 1 Availability">
-          <div class="row-between" style="margin-bottom: 10px;">
-            <div>
-              <div class="metric-label">Ambient Sound Level</div>
-              <div class="metric-value mono" id="pub-db">--.- dB</div>
+        <div class="stack">
+          <section class="panel" style="width: 100%;" aria-label="Live Room 1 Availability">
+            <div class="row-between" style="margin-bottom: 10px;">
+              <div>
+                <div class="metric-label">Ambient Sound Level</div>
+                <div class="metric-value mono" id="pub-db">--.- dB</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="metric-label">Active Noise Profile</div>
+                <strong id="pub-profile">Group Discussion</strong>
+                <div class="metric-note mono">Limit: <span id="pub-limit">75.0</span> dB</div>
+              </div>
             </div>
-            <div style="text-align: right;">
-              <div class="metric-label">Active Noise Profile</div>
-              <strong id="pub-profile">Group Discussion</strong>
-              <div class="metric-note mono">Limit: <span id="pub-limit">75.0</span> dB</div>
+            <div class="meter-track" style="margin-bottom: 18px;">
+              <div id="pub-meter-fill" class="meter-fill"></div>
+              <div id="pub-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
             </div>
-          </div>
-          <div class="meter-track" style="margin-bottom: 18px;">
-            <div id="pub-meter-fill" class="meter-fill"></div>
-            <div id="pub-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
-          </div>
 
-          <div class="notice">
-            <div>
-              <strong id="pub-session-title">Room Available</strong>
-              <div class="metric-note tabular" id="pub-session-detail">0 / 8 inside · Minimum 3 students required</div>
+            <div class="notice">
+              <div>
+                <strong id="pub-session-title">Room Available</strong>
+                <div class="metric-note tabular" id="pub-session-detail">0 / 8 inside · Minimum 3 students required</div>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section class="panel" style="width: 100%;" aria-label="Live Room 1 Noise Graph">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Live Room 1 Noise Level (dB)</h2>
+                <p class="panel-subtitle">Real-time ambient decibels vs. active Noise Profile limit (dashed line).</p>
+              </div>
+              <span id="stu-chart-pill" class="pill">Sensor Offline</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="student-noise-line"></canvas>
+              <div id="student-noise-empty" class="chart-empty">
+                <strong>Waiting for ESP32 telemetry...</strong>
+                <span>Live sound chart appears automatically once Collaboration Room 1 is online.</span>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
 
       <!-- VIEW 4: MY HISTORY (Clickable Sessions + Personal Logs) -->
@@ -607,6 +608,12 @@
         link.classList.toggle('active', link.getAttribute('data-nav') === target);
       });
       toggleSidebar(false);
+      if (target === 'room') {
+        setTimeout(() => {
+          renderStudentChart();
+          if (studentLineChart) studentLineChart.resize();
+        }, 20);
+      }
     }
 
     window.addEventListener('hashchange', () => {
