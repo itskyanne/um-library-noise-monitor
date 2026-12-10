@@ -219,6 +219,7 @@ function ensureSchema(db) {
 
   r.lastStrikeAt = r.lastStrikeAt || null;
   r.esp32LastSeen = r.esp32LastSeen || null;
+  if (!Array.isArray(r.telemetryHistory)) r.telemetryHistory = [];
 
   return db;
 }

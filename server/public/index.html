@@ -29,7 +29,7 @@
         <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
         <a class="nav-btn-ghost" id="nav-signin-btn" href="/login.html">Sign In</a>
         <a class="nav-btn-solid" id="nav-register-btn" href="/login.html?mode=register">Register Card</a>
-        <a class="nav-btn-solid" id="nav-portal-btn" href="/student.html#overview" style="display: none;">Go to Portal</a>
+        <a class="nav-btn-solid" id="nav-portal-btn" href="/student.html#dashboard" style="display: none;">Go to Portal</a>
       </div>
     </div>
   </header>
@@ -77,14 +77,14 @@
           </div>
 
           <div class="row-between" style="padding-top: 12px; border-top: 1px solid #EBEBEB; font-size: 13.5px;">
-            <span id="live-session-pill" class="pill pill-ok"><span class="pill-dot"></span>Available</span>
+            <span id="live-session-pill" class="pill pill-ok pill-fixed"><span class="pill-dot"></span>Available</span>
             <span class="tabular" style="color: #1C1E21; font-weight: 600;">
               <span id="live-occupants">0</span> / <span id="live-capacity">8</span> inside · Min <span id="live-quorum">3</span>
             </span>
           </div>
 
           <div class="row-between" style="margin-top: 10px; font-size: 12.5px; color: #525860;">
-            <span id="nav-esp-pill" class="pill"><span class="pill-dot"></span>Checking ESP32...</span>
+            <span id="nav-esp-pill" class="pill pill-fixed"><span class="pill-dot"></span>Checking ESP32...</span>
             <span class="tabular">Session Strikes: <strong id="live-strikes" style="color:#000000;">0</strong> / <span id="live-max-strikes">3</span></span>
           </div>
         </aside>
@@ -240,22 +240,22 @@
       const espPill = document.getElementById('nav-esp-pill');
       if (online) {
         espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
-        espPill.className = 'pill pill-ok';
+        espPill.className = 'pill pill-ok pill-fixed';
       } else {
         espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Offline';
-        espPill.className = 'pill';
+        espPill.className = 'pill pill-fixed';
       }
 
       const sessionPill = document.getElementById('live-session-pill');
       if (room.sessionStatus === 'active') {
         sessionPill.innerHTML = '<span class="pill-dot"></span>Session Active';
-        sessionPill.className = 'pill pill-maroon';
+        sessionPill.className = 'pill pill-maroon pill-fixed';
       } else if (room.sessionStatus === 'pending') {
         sessionPill.innerHTML = `<span class="pill-dot"></span>Waiting (${room.occupantsCount}/${room.minQuorum})`;
-        sessionPill.className = 'pill pill-warn';
+        sessionPill.className = 'pill pill-warn pill-fixed';
       } else {
         sessionPill.innerHTML = '<span class="pill-dot"></span>Available';
-        sessionPill.className = 'pill pill-ok';
+        sessionPill.className = 'pill pill-ok pill-fixed';
       }
     }
 
@@ -273,7 +273,7 @@
         document.getElementById('nav-signin-btn').style.display = 'none';
         document.getElementById('nav-register-btn').style.display = 'none';
         const portalBtn = document.getElementById('nav-portal-btn');
-        portalBtn.href = savedUser.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#overview';
+        portalBtn.href = savedUser.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#dashboard';
         portalBtn.style.display = 'inline-flex';
       }
     } catch (e) {}

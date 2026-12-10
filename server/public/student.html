@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="/assets/um-logo.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +18,7 @@
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
-        <a class="brand" href="#overview" onclick="event.preventDefault(); navigateTo('overview')">
+        <a class="brand" href="#dashboard" onclick="event.preventDefault(); navigateTo('dashboard')">
           <img src="/assets/um-logo.png" alt="University of Mindanao Logo" class="brand-logo">
           <span class="brand-wordmark">
             <span class="brand-bold">UM Library</span>
@@ -40,16 +41,17 @@
       <div class="sidebar-sticky">
         <div class="notice" style="flex-direction: column; gap: 6px;">
           <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-strong);" id="sb-student-name">Student</div>
-          <div class="metric-note mono" id="sb-student-id" style="font-size: 12px;">UM Student</div>
+          <div class="metric-note" id="sb-student-program" style="font-size: 12px; line-height: 1.35;">UM Student</div>
+          <div class="metric-note mono" id="sb-student-id" style="font-size: 12px;">ID Pending</div>
           <span id="sb-standing-pill" class="pill" style="align-self: flex-start;">Card Not Linked</span>
         </div>
 
         <div>
           <div class="sidebar-group-title">My Portal</div>
           <nav class="sidebar-nav">
-            <a class="sidebar-link" data-nav="overview" href="#overview" onclick="navigateTo('overview')">
+            <a class="sidebar-link" data-nav="dashboard" href="#dashboard" onclick="navigateTo('dashboard')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-              Overview
+              Dashboard
             </a>
             <a class="sidebar-link" data-nav="card" href="#card" onclick="navigateTo('card')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -81,68 +83,107 @@
 
     <!-- Main Focused View Container -->
     <main class="docs-main">
-      <!-- VIEW 1: OVERVIEW -->
-      <div id="view-overview" class="view-section">
+      <!-- VIEW 1: DASHBOARD -->
+      <div id="view-dashboard" class="view-section">
         <div class="view-header">
           <div>
-            <h1 id="student-greeting">Welcome</h1>
-            <p id="student-meta">Your personal standing, RFID card status, and Collaboration Room 1 summary.</p>
+            <h1 id="student-greeting">Dashboard</h1>
+            <p id="student-meta">Your personal standing, live Room 1 noise chart, and latest session summary.</p>
           </div>
           <span id="standing-pill" class="pill">Card Not Linked</span>
         </div>
 
-        <div class="grid-2">
-          <section class="panel locked-card" aria-label="Personal Strike Standing">
-            <div id="strike-card-content">
-              <h2 class="panel-title" style="margin-bottom: 14px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Your Strike Standing
-              </h2>
-              <div class="row-between" style="margin-bottom: 12px;">
-                <div>
-                  <div class="metric-label">Current Strikes</div>
-                  <div class="metric-value tabular" id="my-strikes">0 / 3</div>
-                </div>
-                <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
-              </div>
-              <div id="ban-warning" class="notice notice-danger" style="display: none;">
-                <div><strong>Access Denied (Banned):</strong> You reached the maximum allowed strikes. Report to the librarian desk to clear your standing.</div>
-              </div>
-              <div id="good-standing-note" class="metric-note">
-                Keep room conversation below the active Noise Profile limit to stay in good standing.
-              </div>
-            </div>
+        <div class="stack">
+          <!-- Compact 3-Stat Summary Row -->
+          <div class="grid-3">
+            <section class="panel" aria-label="Sessions Attended">
+              <div class="metric-label">Sessions Attended</div>
+              <div class="metric-value tabular" id="stat-sessions-count" style="margin: 6px 0 4px;">0</div>
+              <div class="metric-note">Completed Room 1 study sessions</div>
+            </section>
 
-            <!-- Locked Overlay when no RFID card is linked -->
-            <div id="strike-locked-overlay" class="locked-overlay" style="display: none;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <h3>RFID Card Required</h3>
-              <p>Link your RFID card at the librarian desk to activate Collaboration Room access and strike tracking.</p>
-              <a class="btn btn-primary btn-sm" href="#card" onclick="navigateTo('card')">Link RFID Card</a>
+            <section class="panel" aria-label="Personal Average Noise">
+              <div class="metric-label">Personal Avg Noise</div>
+              <div class="metric-value mono" id="stat-avg-db" style="margin: 6px 0 4px;">--.- dB</div>
+              <div class="metric-note">Average dB across your sessions</div>
+            </section>
+
+            <section class="panel locked-card" aria-label="Personal Strike Standing">
+              <div id="strike-card-content">
+                <div class="row-between" style="margin-bottom: 6px;">
+                  <div class="metric-label">Strike Standing</div>
+                  <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
+                </div>
+                <div class="metric-value tabular" id="my-strikes" style="margin-bottom: 6px;">0 / 3</div>
+                <div id="ban-warning" class="notice notice-danger" style="display: none; padding: 8px 10px; font-size: 12.5px;">
+                  <div><strong>Banned:</strong> Report to the librarian desk.</div>
+                </div>
+                <div id="good-standing-note" class="metric-note">Keep room volume below limit.</div>
+              </div>
+
+              <!-- Locked Overlay when no RFID card is linked -->
+              <div id="strike-locked-overlay" class="locked-overlay" style="display: none; padding: 14px; gap: 6px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <h2 style="font-size: 14.5px; margin: 0; font-weight: 700; color: var(--ink-strong);">RFID Card Required</h2>
+                <p style="font-size: 12px;">Link your RFID card at the librarian desk to activate access and strike tracking.</p>
+                <a class="btn btn-primary btn-sm" href="#card" onclick="navigateTo('card')">Link RFID Card</a>
+              </div>
+            </section>
+          </div>
+
+          <!-- Live Room 1 Noise Line Graph -->
+          <section class="panel" aria-label="Live Room 1 Noise Graph">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Live Room 1 Noise Level (dB)</h2>
+                <p class="panel-subtitle">Real-time ambient decibels vs. active Noise Profile limit (dashed line).</p>
+              </div>
+              <span id="stu-chart-pill" class="pill">Sensor Offline</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="student-noise-line"></canvas>
+              <div id="student-noise-empty" class="chart-empty">
+                <strong>Waiting for ESP32 telemetry...</strong>
+                <span>Live sound chart appears automatically once Collaboration Room 1 is online.</span>
+              </div>
             </div>
           </section>
 
-          <section class="panel" aria-label="Quick Summary">
-            <h2 class="panel-title" style="margin-bottom: 14px;">Quick Status</h2>
-            <div class="stack" style="gap: 12px;">
-              <div class="notice">
-                <div>
-                  <div class="metric-label">RFID Card</div>
-                  <strong id="ov-card-summary">Checking...</strong>
+          <!-- Quick Status + Clickable Latest Session Card -->
+          <div class="grid-2">
+            <section class="panel" aria-label="Quick Summary">
+              <h2 class="panel-title" style="margin-bottom: 14px;">Quick Status</h2>
+              <div class="stack" style="gap: 12px;">
+                <div class="notice">
+                  <div>
+                    <div class="metric-label">RFID Card</div>
+                    <strong id="ov-card-summary">Checking...</strong>
+                  </div>
+                  <a class="btn btn-sm" href="#card" onclick="navigateTo('card')">Manage</a>
                 </div>
-                <a class="btn btn-sm" href="#card" onclick="navigateTo('card')">Manage</a>
-              </div>
-              <div class="notice">
-                <div>
-                  <div class="metric-label">Collaboration Room 1</div>
-                  <strong id="ov-room-summary">Available</strong>
+                <div class="notice">
+                  <div>
+                    <div class="metric-label">Collaboration Room 1</div>
+                    <strong id="ov-room-summary">Available</strong>
+                  </div>
+                  <a class="btn btn-sm" href="#room" onclick="navigateTo('room')">View Live</a>
                 </div>
-                <a class="btn btn-sm" href="#room" onclick="navigateTo('room')">View Live</a>
               </div>
-            </div>
-          </section>
+            </section>
+
+            <section class="panel" aria-label="Latest Session Summary">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Latest Session</h2>
+                  <p class="panel-subtitle">Click to view full noise metrics, members, and librarian feedback.</p>
+                </div>
+                <a class="btn btn-sm" href="#history" onclick="navigateTo('history')">All History</a>
+              </div>
+              <div id="latest-session-card" class="empty-state">No completed room sessions yet.</div>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -514,8 +555,10 @@
       }
     }
 
-    const VALID_VIEWS = ['overview', 'card', 'room', 'history', 'terms'];
+    const VALID_VIEWS = ['dashboard', 'card', 'room', 'history', 'terms'];
     let loadedSessions = [];
+    let studentLineChart = null;
+    let lastRoomPayload = null;
 
     function openSessionModal(idx) {
       const ses = loadedSessions[idx];
@@ -552,7 +595,7 @@
     });
 
     function navigateTo(view) {
-      const target = VALID_VIEWS.includes(view) ? view : 'overview';
+      const target = VALID_VIEWS.includes(view) ? view : 'dashboard';
       if (window.location.hash !== '#' + target) {
         window.location.hash = target;
       }
@@ -567,7 +610,7 @@
     }
 
     window.addEventListener('hashchange', () => {
-      navigateTo(window.location.hash.replace('#', '') || 'overview');
+      navigateTo(window.location.hash.replace('#', '') || 'dashboard');
     });
 
     function toggleSidebar(forceState) {
@@ -609,6 +652,9 @@
         const colTag = student.college ? `${student.college} · ` : '';
         document.getElementById('student-meta').textContent = `${colTag}${student.program || 'UM Student'} · ${student.year || ''} · ${student.email}`;
         document.getElementById('sb-student-name').textContent = student.name;
+        document.getElementById('sb-student-program').textContent = student.college
+          ? `${student.college} (${student.program || 'Student'})`
+          : (student.program || 'UM Student');
         document.getElementById('sb-student-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `ID ${student.id}` : 'ID Pending';
 
         if (!formPrefilled) {
@@ -695,6 +741,38 @@
         if (histRes.ok) {
           const hist = await histRes.json();
           loadedSessions = hist.sessions || [];
+
+          // Update 3-stat summary row & Latest Session clickable card
+          document.getElementById('stat-sessions-count').textContent = String(loadedSessions.length);
+          const dbSessions = loadedSessions.filter(s => typeof s.avgDecibels === 'number' && s.avgDecibels > 0);
+          const personalAvg = dbSessions.length
+            ? (dbSessions.reduce((acc, s) => acc + s.avgDecibels, 0) / dbSessions.length).toFixed(1)
+            : null;
+          document.getElementById('stat-avg-db').textContent = personalAvg ? `${personalAvg} dB` : '--.- dB';
+
+          const latestWrap = document.getElementById('latest-session-card');
+          if (!loadedSessions.length) {
+            latestWrap.className = 'empty-state';
+            latestWrap.onclick = null;
+            latestWrap.innerHTML = 'No completed room sessions yet.';
+          } else {
+            const s = loadedSessions[0];
+            const dt = new Date(s.endedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const members = (s.participants || []).map(p => p.name).join(', ') || `${s.occupantCount || 1} member(s)`;
+            latestWrap.className = 'notice clickable-row';
+            latestWrap.onclick = () => openSessionModal(0);
+            latestWrap.innerHTML = `
+              <div style="width:100%;">
+                <div class="row-between" style="margin-bottom:6px;">
+                  <strong>${escapeHtml(s.roomName || 'Collaboration Room 1')}</strong>
+                  <span class="pill ${(s.finalStrikes || 0) > 0 ? 'pill-warn' : 'pill-ok'} tabular">${s.finalStrikes || 0}/${s.maxStrikes || 3} Strikes</span>
+                </div>
+                <div class="metric-note mono" style="margin-bottom:4px;">${dt} · Avg ${s.avgDecibels !== undefined ? Number(s.avgDecibels).toFixed(1) : '--'} dB / Peak ${s.peakDecibels !== undefined ? Number(s.peakDecibels).toFixed(1) : '--'} dB</div>
+                <div class="metric-note">Members: ${escapeHtml(members)}</div>
+              </div>
+            `;
+          }
+
           const sesTbody = document.getElementById('sessions-tbody');
           if (!loadedSessions.length) {
             sesTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:18px;">No completed room sessions recorded yet.</td></tr>';
@@ -734,8 +812,82 @@
             }).join('');
           }
         }
+        lastRoomPayload = r;
+        renderStudentChart();
       } catch (e) {}
     }
+
+    function renderStudentChart() {
+      if (typeof Chart === 'undefined' || !lastRoomPayload) return;
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textCol = dark ? '#E3E3E3' : '#525860';
+      const gridCol = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+      const lineCol = dark ? '#F08084' : '#7A1315';
+      const fillCol = dark ? 'rgba(240,128,132,0.16)' : 'rgba(122,19,21,0.10)';
+      const threshCol = dark ? '#F0C45C' : '#000000';
+
+      const online = Boolean(lastRoomPayload.esp32Online);
+      const hist = lastRoomPayload.telemetryHistory || [];
+      const limit = Number(lastRoomPayload.threshold || 75);
+
+      const emptyEl = document.getElementById('student-noise-empty');
+      const pillEl = document.getElementById('stu-chart-pill');
+      if (!hist.length || !online) {
+        emptyEl.style.display = 'flex';
+        pillEl.textContent = online ? 'Sampling...' : 'Sensor Offline';
+        pillEl.className = 'pill';
+      } else {
+        emptyEl.style.display = 'none';
+        pillEl.textContent = `Live (${hist.length} pts)`;
+        pillEl.className = 'pill pill-ok';
+      }
+
+      const labels = hist.map(pt => new Date(pt.time).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }));
+      const dbData = hist.map(pt => Number(pt.decibels));
+      const threshData = hist.map(pt => Number(pt.threshold || limit));
+
+      const ctx = document.getElementById('student-noise-line');
+      if (!ctx) return;
+      if (!studentLineChart) {
+        studentLineChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Live dB', data: dbData, borderColor: lineCol, backgroundColor: fillCol, fill: true, tension: 0.3, pointRadius: 2.5, borderWidth: 2 },
+              { label: 'Threshold', data: threshData, borderColor: threshCol, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            plugins: { legend: { labels: { color: textCol, boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { color: textCol, maxTicksLimit: 6 }, grid: { color: gridCol } },
+              y: { min: 35, max: 95, ticks: { color: textCol }, grid: { color: gridCol } }
+            }
+          }
+        });
+      } else {
+        studentLineChart.data.labels = labels;
+        studentLineChart.data.datasets[0].data = dbData;
+        studentLineChart.data.datasets[0].borderColor = lineCol;
+        studentLineChart.data.datasets[0].backgroundColor = fillCol;
+        studentLineChart.data.datasets[1].data = threshData;
+        studentLineChart.data.datasets[1].borderColor = threshCol;
+        studentLineChart.options.plugins.legend.labels.color = textCol;
+        studentLineChart.options.scales.x.ticks.color = textCol;
+        studentLineChart.options.scales.x.grid.color = gridCol;
+        studentLineChart.options.scales.y.ticks.color = textCol;
+        studentLineChart.options.scales.y.grid.color = gridCol;
+        studentLineChart.update('none');
+      }
+    }
+
+    const origToggleTheme = window.toggleSiteTheme;
+    window.toggleSiteTheme = function() {
+      if (origToggleTheme) origToggleTheme();
+      setTimeout(renderStudentChart, 30);
+    };
 
     async function loadPublicRoom() {
       try {
@@ -784,8 +936,82 @@
           detail.textContent = `0 / ${r.maxCapacity} inside · Minimum ${r.minQuorum} student(s) required`;
           ovRoom.textContent = `Available (Min ${r.minQuorum} IDs)`;
         }
+        lastRoomPayload = r;
+        renderStudentChart();
       } catch (e) {}
     }
+
+    function renderStudentChart() {
+      if (typeof Chart === 'undefined' || !lastRoomPayload) return;
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textCol = dark ? '#E3E3E3' : '#525860';
+      const gridCol = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+      const lineCol = dark ? '#F08084' : '#7A1315';
+      const fillCol = dark ? 'rgba(240,128,132,0.16)' : 'rgba(122,19,21,0.10)';
+      const threshCol = dark ? '#F0C45C' : '#000000';
+
+      const online = Boolean(lastRoomPayload.esp32Online);
+      const hist = lastRoomPayload.telemetryHistory || [];
+      const limit = Number(lastRoomPayload.threshold || 75);
+
+      const emptyEl = document.getElementById('student-noise-empty');
+      const pillEl = document.getElementById('stu-chart-pill');
+      if (!hist.length || !online) {
+        emptyEl.style.display = 'flex';
+        pillEl.textContent = online ? 'Sampling...' : 'Sensor Offline';
+        pillEl.className = 'pill';
+      } else {
+        emptyEl.style.display = 'none';
+        pillEl.textContent = `Live (${hist.length} pts)`;
+        pillEl.className = 'pill pill-ok';
+      }
+
+      const labels = hist.map(pt => new Date(pt.time).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }));
+      const dbData = hist.map(pt => Number(pt.decibels));
+      const threshData = hist.map(pt => Number(pt.threshold || limit));
+
+      const ctx = document.getElementById('student-noise-line');
+      if (!ctx) return;
+      if (!studentLineChart) {
+        studentLineChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Live dB', data: dbData, borderColor: lineCol, backgroundColor: fillCol, fill: true, tension: 0.3, pointRadius: 2.5, borderWidth: 2 },
+              { label: 'Threshold', data: threshData, borderColor: threshCol, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            plugins: { legend: { labels: { color: textCol, boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { color: textCol, maxTicksLimit: 6 }, grid: { color: gridCol } },
+              y: { min: 35, max: 95, ticks: { color: textCol }, grid: { color: gridCol } }
+            }
+          }
+        });
+      } else {
+        studentLineChart.data.labels = labels;
+        studentLineChart.data.datasets[0].data = dbData;
+        studentLineChart.data.datasets[0].borderColor = lineCol;
+        studentLineChart.data.datasets[0].backgroundColor = fillCol;
+        studentLineChart.data.datasets[1].data = threshData;
+        studentLineChart.data.datasets[1].borderColor = threshCol;
+        studentLineChart.options.plugins.legend.labels.color = textCol;
+        studentLineChart.options.scales.x.ticks.color = textCol;
+        studentLineChart.options.scales.x.grid.color = gridCol;
+        studentLineChart.options.scales.y.ticks.color = textCol;
+        studentLineChart.options.scales.y.grid.color = gridCol;
+        studentLineChart.update('none');
+      }
+    }
+
+    const origToggleTheme = window.toggleSiteTheme;
+    window.toggleSiteTheme = function() {
+      if (origToggleTheme) origToggleTheme();
+      setTimeout(renderStudentChart, 30);
+    };
 
     async function submitCardRequest(e) {
       e.preventDefault();
@@ -832,7 +1058,7 @@
     }
 
     initCollegeDropdowns();
-    navigateTo(window.location.hash.replace('#', '') || 'overview');
+    navigateTo(window.location.hash.replace('#', '') || 'dashboard');
     loadPublicRoom().then(loadProfileAndHistory);
     setInterval(() => {
       loadPublicRoom();

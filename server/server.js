@@ -181,6 +181,7 @@ app.get('/api/room/public', (req, res) => {
     strictUmEmail: r.policy.strictUmEmail,
     esp32Online,
     storageMode: dbHelper.getStorageMode(),
+    telemetryHistory: (r.telemetryHistory || []).slice(-30),
     lastUpdated: r.lastUpdated
   });
 });
@@ -196,6 +197,23 @@ app.post('/api/telemetry', async (req, res) => {
   if (decibels !== undefined) room.decibels = parseFloat(decibels);
   if (rawPeakToPeak !== undefined) room.rawPeakToPeak = parseInt(rawPeakToPeak, 10);
   if (noiseLevel) room.noiseLevel = noiseLevel;
+
+  // Record rolling telemetry history (last 30 points) for real-time line & donut charts
+  if (decibels !== undefined) {
+    if (!Array.isArray(room.telemetryHistory)) room.telemetryHistory = [];
+    const dbNum = parseFloat(decibels);
+    const limitNum = Number(room.threshold || 75);
+    const derivedLevel = noiseLevel || (dbNum >= limitNum ? 'Loud' : (dbNum >= limitNum - 7 ? 'Moderate' : 'Quiet'));
+    room.telemetryHistory.push({
+      time: new Date(now).toISOString(),
+      decibels: Math.round(dbNum * 10) / 10,
+      threshold: limitNum,
+      noiseLevel: derivedLevel
+    });
+    if (room.telemetryHistory.length > 30) {
+      room.telemetryHistory = room.telemetryHistory.slice(-30);
+    }
+  }
 
   // Track active session acoustic metrics (avg & peak dB)
   if (room.sessionStatus === 'active' && decibels !== undefined) {

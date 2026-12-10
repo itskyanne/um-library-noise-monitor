@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="/assets/um-logo.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -147,6 +148,59 @@
           </div>
         </section>
 
+        <div class="stack" style="margin-bottom: 24px;">
+          <!-- Real-Time Noise Level Line Graph -->
+          <section class="panel" aria-label="Real-Time Noise Line Graph">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Real-Time Room 1 Noise Level (dB)</h2>
+                <p class="panel-subtitle">Last 30 telemetry samples vs. active Noise Profile threshold (dashed line).</p>
+              </div>
+              <span id="admin-chart-pill" class="pill">Waiting for ESP32</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="admin-noise-line"></canvas>
+              <div id="admin-noise-empty" class="chart-empty">
+                <strong>Waiting for ESP32 telemetry...</strong>
+                <span>Power on Collaboration Room 1 to stream live decibel readings.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Noise Distribution Donut + Recent Sessions Bar -->
+          <div class="grid-2">
+            <section class="panel" aria-label="Noise Distribution Chart">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Noise Distribution</h2>
+                  <p class="panel-subtitle">Quiet, Moderate, and Loud share of recent readings.</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="admin-noise-donut"></canvas>
+                <div id="admin-donut-empty" class="chart-empty">
+                  <span>No telemetry samples yet.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Recent Sessions Bar Chart">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent Sessions (Avg dB &amp; Strikes)</h2>
+                  <p class="panel-subtitle">Average noise and strike count across the last 6 sessions.</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="admin-sessions-bar"></canvas>
+                <div id="admin-bar-empty" class="chart-empty">
+                  <span>No completed room sessions yet.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
         <div class="grid-main-side">
           <section class="panel" aria-label="Latest Alerts">
             <div class="panel-header">
@@ -207,7 +261,60 @@
         </div>
 
         <div class="stack">
-          <div class="grid-main-side">
+          <div class="stack" style="margin-bottom: 24px;">
+          <!-- Real-Time Noise Level Line Graph -->
+          <section class="panel" aria-label="Real-Time Noise Line Graph">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Real-Time Room 1 Noise Level (dB)</h2>
+                <p class="panel-subtitle">Last 30 telemetry samples vs. active Noise Profile threshold (dashed line).</p>
+              </div>
+              <span id="admin-chart-pill" class="pill">Waiting for ESP32</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="admin-noise-line"></canvas>
+              <div id="admin-noise-empty" class="chart-empty">
+                <strong>Waiting for ESP32 telemetry...</strong>
+                <span>Power on Collaboration Room 1 to stream live decibel readings.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Noise Distribution Donut + Recent Sessions Bar -->
+          <div class="grid-2">
+            <section class="panel" aria-label="Noise Distribution Chart">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Noise Distribution</h2>
+                  <p class="panel-subtitle">Quiet, Moderate, and Loud share of recent readings.</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="admin-noise-donut"></canvas>
+                <div id="admin-donut-empty" class="chart-empty">
+                  <span>No telemetry samples yet.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-label="Recent Sessions Bar Chart">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent Sessions (Avg dB &amp; Strikes)</h2>
+                  <p class="panel-subtitle">Average noise and strike count across the last 6 sessions.</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="admin-sessions-bar"></canvas>
+                <div id="admin-bar-empty" class="chart-empty">
+                  <span>No completed room sessions yet.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="grid-main-side">
             <section class="panel" aria-label="Room 1 Live Monitor">
               <div class="panel-header">
                 <div>
@@ -317,7 +424,7 @@
               <label for="new-prof-name">New Profile Name</label>
               <input id="new-prof-name" class="input" type="text" required placeholder="e.g. Finals Week Quiet">
             </div>
-            <div class="row" style="flex-wrap: nowrap;">
+            <div class="row form-inline-wrap" style="flex-wrap: nowrap;">
               <div class="field" style="flex: 1;">
                 <label for="new-prof-db">Limit (dB)</label>
                 <input id="new-prof-db" class="input mono" type="number" min="55" max="92" step="0.5" value="75" required>
@@ -561,7 +668,169 @@
       renderStudents();
       renderSessions();
       renderLogs();
+      renderCharts();
     }
+
+    let lineChart = null, donutChart = null, barChart = null;
+
+    function getChartPalette() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        text: dark ? '#E3E3E3' : '#525860',
+        grid: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)',
+        line: dark ? '#F08084' : '#7A1315',
+        fill: dark ? 'rgba(240,128,132,0.16)' : 'rgba(122,19,21,0.10)',
+        thresh: dark ? '#F0C45C' : '#000000'
+      };
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined' || !state.roomState) return;
+      const p = getChartPalette();
+      const online = Boolean(state.roomState.esp32Online);
+      const hist = state.roomState.telemetryHistory || [];
+      const limit = Number(state.roomState.threshold || 75);
+
+      // 1. Real-Time Noise Line Graph
+      const lineEmpty = document.getElementById('admin-noise-empty');
+      const chartPill = document.getElementById('admin-chart-pill');
+      if (!hist.length || !online) {
+        lineEmpty.style.display = 'flex';
+        chartPill.textContent = online ? 'Sampling...' : 'Sensor Offline';
+        chartPill.className = 'pill';
+      } else {
+        lineEmpty.style.display = 'none';
+        chartPill.textContent = `Live (${hist.length} pts)`;
+        chartPill.className = 'pill pill-ok';
+      }
+
+      const labels = hist.map(pt => new Date(pt.time).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }));
+      const dbData = hist.map(pt => Number(pt.decibels));
+      const threshData = hist.map(pt => Number(pt.threshold || limit));
+
+      const lineCtx = document.getElementById('admin-noise-line');
+      if (lineCtx) {
+        if (!lineChart) {
+          lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Live dB', data: dbData, borderColor: p.line, backgroundColor: p.fill, fill: true, tension: 0.3, pointRadius: 2.5, borderWidth: 2 },
+                { label: 'Threshold', data: threshData, borderColor: p.thresh, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, animation: false,
+              plugins: { legend: { labels: { color: p.text, boxWidth: 12 } } },
+              scales: {
+                x: { ticks: { color: p.text, maxTicksLimit: 6 }, grid: { color: p.grid } },
+                y: { min: 35, max: 95, ticks: { color: p.text }, grid: { color: p.grid } }
+              }
+            }
+          });
+        } else {
+          lineChart.data.labels = labels;
+          lineChart.data.datasets[0].data = dbData;
+          lineChart.data.datasets[0].borderColor = p.line;
+          lineChart.data.datasets[0].backgroundColor = p.fill;
+          lineChart.data.datasets[1].data = threshData;
+          lineChart.data.datasets[1].borderColor = p.thresh;
+          lineChart.options.plugins.legend.labels.color = p.text;
+          lineChart.options.scales.x.ticks.color = p.text;
+          lineChart.options.scales.x.grid.color = p.grid;
+          lineChart.options.scales.y.ticks.color = p.text;
+          lineChart.options.scales.y.grid.color = p.grid;
+          lineChart.update('none');
+        }
+      }
+
+      // 2. Noise Distribution Donut Chart
+      const donutEmpty = document.getElementById('admin-donut-empty');
+      if (!hist.length) {
+        donutEmpty.style.display = 'flex';
+      } else {
+        donutEmpty.style.display = 'none';
+        let quiet = 0, mod = 0, loud = 0;
+        hist.forEach(pt => {
+          const lvl = (pt.noiseLevel || '').toLowerCase();
+          if (lvl === 'loud') loud++;
+          else if (lvl === 'moderate') mod++;
+          else quiet++;
+        });
+        const donutCtx = document.getElementById('admin-noise-donut');
+        if (donutCtx) {
+          if (!donutChart) {
+            donutChart = new Chart(donutCtx, {
+              type: 'doughnut',
+              data: {
+                labels: ['Quiet', 'Moderate', 'Loud'],
+                datasets: [{ data: [quiet, mod, loud], backgroundColor: ['#0F6E4B', '#C8961E', '#A61B1B'], borderWidth: 0 }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false, animation: false, cutout: '64%',
+                plugins: { legend: { position: 'bottom', labels: { color: p.text, boxWidth: 12 } } }
+              }
+            });
+          } else {
+            donutChart.data.datasets[0].data = [quiet, mod, loud];
+            donutChart.options.plugins.legend.labels.color = p.text;
+            donutChart.update('none');
+          }
+        }
+      }
+
+      // 3. Recent Sessions Bar Chart
+      const sessions = (state.sessionHistory || []).slice(0, 6).reverse();
+      const barEmpty = document.getElementById('admin-bar-empty');
+      if (!sessions.length) {
+        barEmpty.style.display = 'flex';
+      } else {
+        barEmpty.style.display = 'none';
+        const sLabels = sessions.map((s, i) => `S${i + 1}`);
+        const sAvg = sessions.map(s => Number(s.avgDecibels || 0));
+        const sStrikes = sessions.map(s => Number(s.finalStrikes || 0) * 15);
+        const barCtx = document.getElementById('admin-sessions-bar');
+        if (barCtx) {
+          if (!barChart) {
+            barChart = new Chart(barCtx, {
+              type: 'bar',
+              data: {
+                labels: sLabels,
+                datasets: [
+                  { label: 'Avg dB', data: sAvg, backgroundColor: p.line, borderRadius: 4 },
+                  { label: 'Strikes (x15 scale)', data: sStrikes, backgroundColor: '#C8961E', borderRadius: 4 }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false, animation: false,
+                plugins: { legend: { position: 'bottom', labels: { color: p.text, boxWidth: 12 } } },
+                scales: {
+                  x: { ticks: { color: p.text }, grid: { display: false } },
+                  y: { min: 0, max: 100, ticks: { color: p.text }, grid: { color: p.grid } }
+                }
+              }
+            });
+          } else {
+            barChart.data.labels = sLabels;
+            barChart.data.datasets[0].data = sAvg;
+            barChart.data.datasets[0].backgroundColor = p.line;
+            barChart.data.datasets[1].data = sStrikes;
+            barChart.options.plugins.legend.labels.color = p.text;
+            barChart.options.scales.x.ticks.color = p.text;
+            barChart.options.scales.y.ticks.color = p.text;
+            barChart.options.scales.y.grid.color = p.grid;
+            barChart.update('none');
+          }
+        }
+      }
+    }
+
+    const origToggleTheme = window.toggleSiteTheme;
+    window.toggleSiteTheme = function() {
+      if (origToggleTheme) origToggleTheme();
+      setTimeout(renderCharts, 30);
+    };
 
     function applyMeter(fillId, markId, badgeId, online, db, limit) {
       const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;

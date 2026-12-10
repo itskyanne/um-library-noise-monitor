@@ -157,7 +157,7 @@
 
     function completeSignIn(user) {
       localStorage.setItem('um_lib_user', JSON.stringify(user));
-      window.location.href = user.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#overview';
+      window.location.href = user.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#dashboard';
     }
 
     window.handleGoogleSignIn = async function() {

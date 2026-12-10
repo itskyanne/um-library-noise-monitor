@@ -242,10 +242,11 @@ a:hover { color: var(--maroon-hover); }
   display: flex;
   align-items: baseline;
   gap: 6px;
+  white-space: nowrap;
 }
 
-.brand-bold { font-weight: 700; letter-spacing: -0.02em; }
-.brand-regular { font-weight: 400; opacity: 0.88; }
+.brand-bold { font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.brand-regular { font-weight: 400; opacity: 0.88; white-space: nowrap; }
 
 .nav-links {
   display: flex;
@@ -1156,6 +1157,63 @@ tr:last-child td { border-bottom: none; }
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
+}
+
+/* Consistent Pill Widths & Non-Wrapping Navbar Buttons */
+.pill-fixed { min-width: 132px; justify-content: flex-start; }
+.nav-btn-ghost, .nav-btn-solid { white-space: nowrap; }
+.profile-item { flex-wrap: wrap; }
+
+/* Dashboard Charts & 3-Stat Row */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.chart-box {
+  position: relative;
+  width: 100%;
+  height: 230px;
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  padding: 16px;
+}
+
+/* Mobile Responsive Hardening */
+@media (max-width: 996px) {
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .topbar-inner { padding: 0 14px; gap: 8px; }
+  .brand { font-size: 15.5px; gap: 8px; }
+  .brand-logo { width: 30px; height: 30px; }
+  .brand-regular { display: none; }
+  .topbar-actions { gap: 6px; flex-shrink: 0; }
+  .nav-icon-btn { width: 34px; height: 34px; }
+  .nav-btn-ghost, .nav-btn-solid { padding: 7px 10px; font-size: 12.5px; }
+  .hero-band .row .btn { flex: 1 1 160px; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .form-inline-wrap { flex-wrap: wrap !important; }
+}
+
+@media (max-width: 390px) {
+  #nav-register-btn { display: none; }
 }
 
 .toast {
