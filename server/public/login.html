@@ -20,7 +20,7 @@
         </div>
         <span class="brand-wordmark">
           <span class="brand-bold">UM Library</span>
-          <span class="brand-regular">Portal Auth</span>
+          <span class="brand-regular">Noise Monitor</span>
         </span>
       </a>
       <div class="topbar-actions">
@@ -31,29 +31,20 @@
   </header>
 
   <main class="auth-shell">
-    <section class="panel" aria-label="Account Sign In and Registration">
-      <div style="margin-bottom: 18px;">
-        <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-strong);" id="auth-heading">Sign in as Student</h1>
-        <p class="panel-subtitle" style="margin-top: 4px;">Choose your role to continue to your Student Profile or the Librarian Web Dashboard.</p>
-      </div>
-
-      <div class="row-between" style="margin-bottom: 16px;">
+    <section class="panel" aria-label="Account Authentication">
+      <div class="row-between" style="margin-bottom: 18px; align-items: center;">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-strong);" id="auth-heading">Sign in to UM Library</h1>
         <div class="tabs" role="tablist" aria-label="Account Role">
           <button type="button" class="tab-btn active" id="role-student-btn" onclick="setRole('student')">Student</button>
           <button type="button" class="tab-btn" id="role-librarian-btn" onclick="setRole('librarian')">Librarian</button>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Auth Mode">
-          <button type="button" class="tab-btn active" id="mode-login-btn" onclick="setAuthMode('login')">Sign In</button>
-          <button type="button" class="tab-btn" id="mode-register-btn" onclick="setAuthMode('register')">Register</button>
         </div>
       </div>
 
       <div id="auth-error" class="notice notice-danger" style="display: none; margin-bottom: 14px;"></div>
 
       <div id="invite-code-wrap" class="field" style="display: none; margin-bottom: 12px;">
-        <label for="staff-invite-code">Staff Invite Code (required for new Librarian accounts)</label>
-        <input id="staff-invite-code" class="input mono" type="text" placeholder="e.g. UM-LIB-2026" autocomplete="off">
+        <label for="staff-invite-code">Staff Invite Code</label>
+        <input id="staff-invite-code" class="input mono" type="text" placeholder="Enter librarian invite code" autocomplete="off">
       </div>
 
       <button type="button" id="google-btn" class="btn btn-google btn-full" onclick="handleGoogleSignIn()">
@@ -63,21 +54,21 @@
           <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l3.99-3.1z"/>
           <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l3.99 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
         </svg>
-        <span id="google-btn-label">Continue with Google (Student)</span>
+        <span>Continue with Google</span>
       </button>
 
-      <div class="divider">or continue with Local Email Login</div>
+      <div class="divider">or</div>
 
       <form id="local-auth-form" class="stack" style="gap: 12px;" onsubmit="handleLocalAuth(event)">
         <div id="register-fields" class="stack" style="gap: 12px; display: none;">
           <div class="field">
             <label for="auth-name">Full Name</label>
-            <input id="auth-name" class="input" type="text" placeholder="e.g. Wacky Yuan Dwayne Paulino">
+            <input id="auth-name" class="input" type="text" placeholder="Juan Dela Cruz">
           </div>
           <div id="student-extra-fields" class="grid-2" style="gap: 10px;">
             <div class="field">
               <label for="auth-student-id">UM Student ID</label>
-              <input id="auth-student-id" class="input mono" type="text" placeholder="e.g. 553682">
+              <input id="auth-student-id" class="input mono" type="text" placeholder="553682">
             </div>
             <div class="field">
               <label for="auth-year">Year Level</label>
@@ -92,24 +83,21 @@
         </div>
 
         <div class="field">
-          <label for="auth-email">Email Address</label>
-          <input id="auth-email" class="input" type="email" required placeholder="student@umindanao.edu.ph">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" class="input" type="email" required placeholder="name@umindanao.edu.ph">
         </div>
 
         <div class="field">
           <label for="auth-password">Password</label>
-          <input id="auth-password" class="input" type="password" required placeholder="Enter password">
+          <input id="auth-password" class="input" type="password" required placeholder="Enter your password">
         </div>
 
-        <button type="submit" id="local-submit-btn" class="btn btn-primary btn-full">Sign In as Student</button>
+        <button type="submit" id="local-submit-btn" class="btn btn-primary btn-full" style="padding: 12px 16px;">Sign In</button>
       </form>
 
-      <div class="notice" style="margin-top: 16px; font-size: 12.5px; color: var(--ink-secondary);">
-        <div>
-          <strong>Demo Accounts (Offline Ready):</strong><br>
-          Librarian: <span class="mono">librarian@umindanao.edu.ph</span> / <span class="mono">admin123</span><br>
-          Student: <span class="mono">w.paulino.553682@umindanao.edu.ph</span> (any password)
-        </div>
+      <div class="auth-footer">
+        <span id="auth-switch-prompt">Don't have an account?</span>
+        <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()">Create account</button>
       </div>
     </section>
   </main>
@@ -135,44 +123,43 @@
     window.setRole = function(role) {
       currentRole = role;
       clearError();
-      updateFormLabels();
+      updateUI();
     };
 
-    window.setAuthMode = function(mode) {
-      currentMode = mode;
+    window.toggleAuthMode = function() {
+      currentMode = currentMode === 'login' ? 'register' : 'login';
       clearError();
-      updateFormLabels();
+      updateUI();
     };
 
-    function updateFormLabels() {
+    function updateUI() {
       const isLib = currentRole === 'librarian';
       const isReg = currentMode === 'register';
 
       document.getElementById('role-student-btn').classList.toggle('active', !isLib);
       document.getElementById('role-librarian-btn').classList.toggle('active', isLib);
-      document.getElementById('mode-login-btn').classList.toggle('active', !isReg);
-      document.getElementById('mode-register-btn').classList.toggle('active', isReg);
 
-      document.getElementById('auth-heading').textContent =
-        isReg ? `Create a ${isLib ? 'Librarian' : 'Student'} Account` : `Sign in as ${isLib ? 'Librarian' : 'Student'}`;
-      document.getElementById('google-btn-label').textContent =
-        isLib ? 'Continue with Google (Librarian)' : 'Continue with Google (Student)';
-      document.getElementById('local-submit-btn').textContent =
-        (isReg ? 'Create Account as ' : 'Sign In as ') + (isLib ? 'Librarian' : 'Student');
+      document.getElementById('auth-heading').textContent = isReg ? 'Create account' : 'Sign in to UM Library';
+      document.getElementById('local-submit-btn').textContent = isReg ? 'Create Account' : 'Sign In';
+
+      document.getElementById('auth-switch-prompt').textContent =
+        isReg ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('auth-switch-btn').textContent =
+        isReg ? 'Sign in' : 'Create account';
 
       document.getElementById('register-fields').style.display = isReg ? 'flex' : 'none';
       document.getElementById('student-extra-fields').style.display = (isReg && !isLib) ? 'grid' : 'none';
-      document.getElementById('invite-code-wrap').style.display = isLib ? 'flex' : 'none';
+      // Only show Staff Invite Code when registering as a Librarian
+      document.getElementById('invite-code-wrap').style.display = (isReg && isLib) ? 'flex' : 'none';
 
-      const emailInput = document.getElementById('auth-email');
-      emailInput.placeholder = isLib
+      document.getElementById('auth-email').placeholder = isLib
         ? 'librarian@umindanao.edu.ph'
-        : (strictUmEmail ? 'name@umindanao.edu.ph' : 'student@umindanao.edu.ph or Gmail');
+        : (strictUmEmail ? 'name@umindanao.edu.ph' : 'name@umindanao.edu.ph or Gmail');
     }
 
     function completeSignIn(user) {
       localStorage.setItem('um_lib_user', JSON.stringify(user));
-      window.location.href = user.role === 'librarian' ? '/admin.html' : '/student.html';
+      window.location.href = user.role === 'librarian' ? '/admin.html#dashboard' : '/student.html#overview';
     }
 
     window.handleGoogleSignIn = async function() {
@@ -234,12 +221,12 @@
       .then(room => {
         if (room) {
           strictUmEmail = Boolean(room.strictUmEmail);
-          updateFormLabels();
+          updateUI();
         }
       })
       .catch(() => {});
 
-    updateFormLabels();
+    updateUI();
   </script>
 </body>
 </html>

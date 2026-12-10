@@ -3,59 +3,148 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Profile · UM Library Noise Monitor</title>
+  <title>Student Portal · UM Library Noise Monitor</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/student.html">
-        <div class="brand-mark" aria-hidden="true">
+      <div class="row" style="gap: 10px;">
+        <button type="button" class="nav-icon-btn mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
-        </div>
-        <span class="brand-wordmark">
-          <span class="brand-bold">UM Library</span>
-          <span class="brand-regular">Student Profile</span>
-        </span>
-      </a>
+        </button>
+        <a class="brand" href="#overview" onclick="navigateTo('overview')">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <span class="brand-wordmark">
+            <span class="brand-bold">UM Library</span>
+            <span class="brand-regular">Student Portal</span>
+          </span>
+        </a>
+      </div>
       <div class="topbar-actions">
         <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
-        <a class="nav-btn-ghost" href="/">Home</a>
         <button type="button" class="nav-btn-solid" onclick="signOut()">Sign Out</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="page-header">
-      <div>
-        <h1 id="student-greeting">Welcome</h1>
-        <p id="student-meta">View your RFID card status, personal strike standing, and live room availability.</p>
-      </div>
-      <div class="row">
-        <span id="room-avail-pill" class="pill pill-ok"><span class="pill-dot"></span>Room 1: Available</span>
-        <span id="standing-pill" class="pill pill-ok">Good Standing</span>
-      </div>
-    </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <div class="grid-main-side">
-      <div class="stack">
-        <section class="panel" aria-label="RFID Card Status">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                RFID Card Status
-              </h2>
-              <p class="panel-subtitle">Your physical RFID card is used to tap into Collaboration Room 1.</p>
-            </div>
-            <span id="card-status-pill" class="pill">Checking...</span>
+  <div class="docs-shell">
+    <!-- 300px Sticky Left Sidebar -->
+    <aside id="student-sidebar" class="sidebar" aria-label="Student Navigation">
+      <div class="sidebar-sticky">
+        <div class="notice" style="flex-direction: column; gap: 6px;">
+          <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-strong);" id="sb-student-name">Student</div>
+          <div class="metric-note mono" id="sb-student-id" style="font-size: 12px;">UM Student</div>
+          <span id="sb-standing-pill" class="pill pill-ok" style="align-self: flex-start;">Good Standing</span>
+        </div>
+
+        <div>
+          <div class="sidebar-group-title">My Portal</div>
+          <nav class="sidebar-nav">
+            <a class="sidebar-link" data-nav="overview" href="#overview" onclick="navigateTo('overview')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              Overview
+            </a>
+            <a class="sidebar-link" data-nav="card" href="#card" onclick="navigateTo('card')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              RFID Card
+            </a>
+            <a class="sidebar-link" data-nav="room" href="#room" onclick="navigateTo('room')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              Room Status
+            </a>
+            <a class="sidebar-link" data-nav="history" href="#history" onclick="navigateTo('history')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              My History
+            </a>
+          </nav>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+          <a class="sidebar-link" href="/">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Public Landing Page
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Focused View Container -->
+    <main class="docs-main">
+      <!-- VIEW 1: OVERVIEW -->
+      <div id="view-overview" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1 id="student-greeting">Welcome</h1>
+            <p id="student-meta">Your personal standing, RFID card status, and Collaboration Room 1 summary.</p>
           </div>
+          <span id="standing-pill" class="pill pill-ok">Good Standing</span>
+        </div>
 
+        <div class="grid-2">
+          <section class="panel" aria-label="Personal Strike Standing">
+            <h2 class="panel-title" style="margin-bottom: 14px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Your Strike Standing
+            </h2>
+            <div class="row-between" style="margin-bottom: 12px;">
+              <div>
+                <div class="metric-label">Current Strikes</div>
+                <div class="metric-value tabular" id="my-strikes">0 / 3</div>
+              </div>
+              <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
+            </div>
+            <div id="ban-warning" class="notice notice-danger" style="display: none;">
+              <div><strong>Access Denied (Banned):</strong> You reached the maximum allowed strikes. Report to the librarian desk to clear your standing.</div>
+            </div>
+            <div id="good-standing-note" class="metric-note">
+              Keep room conversation below the active Noise Profile limit to stay in good standing.
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Quick Summary">
+            <h2 class="panel-title" style="margin-bottom: 14px;">Quick Status</h2>
+            <div class="stack" style="gap: 12px;">
+              <div class="notice">
+                <div>
+                  <div class="metric-label">RFID Card</div>
+                  <strong id="ov-card-summary">Checking...</strong>
+                </div>
+                <a class="btn btn-sm" href="#card" onclick="navigateTo('card')">Manage</a>
+              </div>
+              <div class="notice">
+                <div>
+                  <div class="metric-label">Collaboration Room 1</div>
+                  <strong id="ov-room-summary">Available</strong>
+                </div>
+                <a class="btn btn-sm" href="#room" onclick="navigateTo('room')">View Live</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 2: RFID CARD -->
+      <div id="view-card" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>RFID Card</h1>
+            <p>Link your student RFID card to check into Collaboration Room 1.</p>
+          </div>
+          <span id="card-status-pill" class="pill">Checking...</span>
+        </div>
+
+        <section class="panel" style="max-width: 680px;" aria-label="RFID Card Management">
           <div id="card-active-box" class="notice notice-ok" style="display: none;">
             <div>
               <strong>RFID Card Linked &amp; Ready</strong><br>
@@ -77,7 +166,7 @@
             <div class="grid-2" style="gap: 10px;">
               <div class="field">
                 <label for="req-student-id">UM Student ID</label>
-                <input id="req-student-id" class="input mono" type="text" required placeholder="e.g. 553682">
+                <input id="req-student-id" class="input mono" type="text" required placeholder="553682">
               </div>
               <div class="field">
                 <label for="req-program">Program</label>
@@ -88,72 +177,31 @@
             <button type="submit" class="btn btn-primary">Submit RFID Registration Request</button>
           </form>
         </section>
-
-        <section class="panel" aria-label="Personal Activity History">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                Personal Session &amp; Strike History
-              </h2>
-              <p class="panel-subtitle">Only your own room check-ins, check-outs, and behavioral records appear here.</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date &amp; Time</th>
-                  <th>Event</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="history-tbody"></tbody>
-            </table>
-          </div>
-        </section>
       </div>
 
-      <div class="stack">
-        <section class="panel" aria-label="Personal Strike Standing">
-          <h2 class="panel-title" style="margin-bottom: 14px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Your Strike Standing
-          </h2>
-          <div class="row-between" style="margin-bottom: 12px;">
-            <div>
-              <div class="metric-label">Current Strikes</div>
-              <div class="metric-value tabular" id="my-strikes">0 / 3</div>
-            </div>
-            <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
+      <!-- VIEW 3: ROOM STATUS -->
+      <div id="view-room" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Room Status</h1>
+            <p>Live availability for Collaboration Room 1 (other students' names are hidden for privacy).</p>
           </div>
-          <div id="ban-warning" class="notice notice-danger" style="display: none;">
-            <div>
-              <strong>Access Denied (Banned):</strong> You reached the maximum allowed noise strikes. Report to the librarian desk to have your standing reviewed and cleared.
-            </div>
-          </div>
-          <div id="good-standing-note" class="metric-note">
-            Maintain conversation below the active Noise Profile limit to keep your account in good standing.
-          </div>
-        </section>
+          <span id="pub-noise-pill" class="pill">Sensor Offline</span>
+        </div>
 
-        <section class="panel" aria-label="Live Room 1 Availability">
-          <div class="panel-header">
+        <section class="panel" style="max-width: 680px;" aria-label="Live Room 1 Availability">
+          <div class="row-between" style="margin-bottom: 10px;">
             <div>
-              <h2 class="panel-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                Room 1 Availability
-              </h2>
-              <p class="panel-subtitle">Live status (other students' names are hidden for privacy).</p>
+              <div class="metric-label">Ambient Sound Level</div>
+              <div class="metric-value mono" id="pub-db">--.- dB</div>
             </div>
-            <span id="pub-noise-pill" class="pill">Sensor Offline</span>
+            <div style="text-align: right;">
+              <div class="metric-label">Active Noise Profile</div>
+              <strong id="pub-profile">Group Discussion</strong>
+              <div class="metric-note mono">Limit: <span id="pub-limit">75.0</span> dB</div>
+            </div>
           </div>
-
-          <div class="row-between" style="margin-bottom: 8px;">
-            <span class="metric-value mono" id="pub-db">--.- dB</span>
-            <span class="metric-note mono">Limit: <span id="pub-limit">75.0</span> dB (<span id="pub-profile">Group Discussion</span>)</span>
-          </div>
-          <div class="meter-track" style="margin-bottom: 16px;">
+          <div class="meter-track" style="margin-bottom: 18px;">
             <div id="pub-meter-fill" class="meter-fill"></div>
             <div id="pub-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
           </div>
@@ -166,8 +214,29 @@
           </div>
         </section>
       </div>
-    </div>
-  </main>
+
+      <!-- VIEW 4: MY HISTORY -->
+      <div id="view-history" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>My History</h1>
+            <p>Your personal room check-ins, check-outs, and behavioral records.</p>
+          </div>
+        </div>
+
+        <section class="panel" aria-label="Personal Activity History">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date &amp; Time</th><th>Event</th><th>Details</th></tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -175,6 +244,35 @@
     const storedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
     if (!storedUser || storedUser.role !== 'student') {
       window.location.href = '/login.html?role=student';
+    }
+
+    const VALID_VIEWS = ['overview', 'card', 'room', 'history'];
+
+    function navigateTo(view) {
+      const target = VALID_VIEWS.includes(view) ? view : 'overview';
+      if (window.location.hash !== '#' + target) {
+        window.location.hash = target;
+      }
+      VALID_VIEWS.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('active', v === target);
+      });
+      document.querySelectorAll('[data-nav]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-nav') === target);
+      });
+      toggleSidebar(false);
+    }
+
+    window.addEventListener('hashchange', () => {
+      navigateTo(window.location.hash.replace('#', '') || 'overview');
+    });
+
+    function toggleSidebar(forceState) {
+      const sb = document.getElementById('student-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const open = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
     }
 
     let currentMaxStrikes = 3;
@@ -204,29 +302,36 @@
 
         document.getElementById('student-greeting').textContent = student.name;
         document.getElementById('student-meta').textContent = `${student.program || 'UM Student'} · ${student.year || ''} · ID ${student.id} · ${student.email}`;
+        document.getElementById('sb-student-name').textContent = student.name;
+        document.getElementById('sb-student-id').textContent = `ID ${student.id}`;
         document.getElementById('req-student-id').value = student.id || '';
         document.getElementById('req-program').value = student.program || 'BS Information Technology';
 
         document.getElementById('my-strikes').textContent = `${student.strikes || 0} / ${currentMaxStrikes}`;
         const standingPill = document.getElementById('standing-pill');
+        const sbStanding = document.getElementById('sb-standing-pill');
         const accessPill = document.getElementById('my-access-pill');
         if (student.banned) {
           standingPill.textContent = 'Access Denied (Banned)';
           standingPill.className = 'pill pill-danger';
+          sbStanding.textContent = 'Banned';
+          sbStanding.className = 'pill pill-danger';
           accessPill.textContent = 'Banned';
           accessPill.className = 'pill pill-danger';
           document.getElementById('ban-warning').style.display = 'flex';
           document.getElementById('good-standing-note').style.display = 'none';
         } else {
-          standingPill.textContent = student.strikes > 0 ? `${student.strikes} Strike(s) Recorded` : 'Good Standing';
-          standingPill.className = student.strikes > 0 ? 'pill pill-warn' : 'pill pill-ok';
-          accessPill.textContent = 'Access Allowed';
-          accessPill.className = 'pill pill-ok';
+          const text = student.strikes > 0 ? `${student.strikes} Strike(s)` : 'Good Standing';
+          const cls = student.strikes > 0 ? 'pill pill-warn' : 'pill pill-ok';
+          standingPill.textContent = text; standingPill.className = cls;
+          sbStanding.textContent = text; sbStanding.className = cls;
+          accessPill.textContent = 'Access Allowed'; accessPill.className = 'pill pill-ok';
           document.getElementById('ban-warning').style.display = 'none';
           document.getElementById('good-standing-note').style.display = 'block';
         }
 
         const cardPill = document.getElementById('card-status-pill');
+        const ovCard = document.getElementById('ov-card-summary');
         document.getElementById('card-active-box').style.display = 'none';
         document.getElementById('card-pending-box').style.display = 'none';
         document.getElementById('card-request-form').style.display = 'none';
@@ -234,15 +339,19 @@
         if (student.cardUid) {
           cardPill.textContent = 'Active';
           cardPill.className = 'pill pill-ok';
-          document.getElementById('masked-uid-text').textContent = student.maskedCardUid || student.cardUid;
+          const masked = student.maskedCardUid || student.cardUid;
+          document.getElementById('masked-uid-text').textContent = masked;
+          ovCard.textContent = `Linked (${masked})`;
           document.getElementById('card-active-box').style.display = 'flex';
         } else if (student.activeRequest) {
           cardPill.textContent = 'Waiting for Binding Tap';
           cardPill.className = 'pill pill-warn';
+          ovCard.textContent = 'Pending Binding Tap';
           document.getElementById('card-pending-box').style.display = 'flex';
         } else {
           cardPill.textContent = 'Not Linked';
           cardPill.className = 'pill';
+          ovCard.textContent = 'Not linked yet';
           document.getElementById('card-request-form').style.display = 'flex';
         }
 
@@ -299,25 +408,22 @@
           noisePill.className = 'pill ' + (db >= limit ? 'pill-danger' : (db >= limit - 7 ? 'pill-warn' : 'pill-ok'));
         }
 
-        const navPill = document.getElementById('room-avail-pill');
         const title = document.getElementById('pub-session-title');
         const detail = document.getElementById('pub-session-detail');
+        const ovRoom = document.getElementById('ov-room-summary');
 
         if (r.sessionStatus === 'active') {
-          navPill.innerHTML = `<span class="pill-dot"></span>Room 1: Occupied (${r.occupantsCount}/${r.maxCapacity})`;
-          navPill.className = 'pill pill-maroon';
           title.textContent = 'Session Active';
           detail.textContent = `${r.occupantsCount} / ${r.maxCapacity} inside · Strikes ${r.groupStrikes}/${r.maxStrikes}`;
+          ovRoom.textContent = `Occupied (${r.occupantsCount}/${r.maxCapacity})`;
         } else if (r.sessionStatus === 'pending') {
-          navPill.innerHTML = `<span class="pill-dot"></span>Waiting Group (${r.occupantsCount}/${r.minQuorum})`;
-          navPill.className = 'pill pill-warn';
           title.textContent = 'Waiting for Group Quorum';
           detail.textContent = `${r.occupantsCount} / ${r.minQuorum} students checked in so far`;
+          ovRoom.textContent = `Waiting Quorum (${r.occupantsCount}/${r.minQuorum})`;
         } else {
-          navPill.innerHTML = '<span class="pill-dot"></span>Room 1: Available';
-          navPill.className = 'pill pill-ok';
           title.textContent = 'Room Available';
           detail.textContent = `0 / ${r.maxCapacity} inside · Minimum ${r.minQuorum} student(s) required`;
+          ovRoom.textContent = `Available (Min ${r.minQuorum} IDs)`;
         }
       } catch (e) {}
     }
@@ -350,6 +456,7 @@
       loadProfileAndHistory();
     }
 
+    navigateTo(window.location.hash.replace('#', '') || 'overview');
     loadPublicRoom().then(loadProfileAndHistory);
     setInterval(() => {
       loadPublicRoom();

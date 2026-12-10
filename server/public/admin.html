@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Librarian Web Dashboard · UM Library Noise Monitor</title>
+  <title>Librarian Console · UM Library Noise Monitor</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
 </head>
@@ -16,7 +16,7 @@
             <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
-        <a class="brand" href="/admin.html">
+        <a class="brand" href="#dashboard" onclick="navigateTo('dashboard')">
           <div class="brand-mark" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
@@ -33,7 +33,6 @@
 
       <div class="topbar-actions">
         <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
-        <button type="button" class="nav-btn-ghost" onclick="resetDemoState()">Reset Demo</button>
         <button type="button" class="nav-btn-solid" onclick="signOut()">Sign Out</button>
       </div>
     </div>
@@ -42,8 +41,8 @@
   <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
   <div class="docs-shell">
-    <!-- 300px Sticky Left Sidebar (design-system.md) -->
-    <aside id="admin-sidebar" class="sidebar" aria-label="Dashboard Navigation">
+    <!-- 300px Sticky Left Sidebar -->
+    <aside id="admin-sidebar" class="sidebar" aria-label="Librarian Navigation">
       <div class="sidebar-sticky">
         <div class="notice" style="flex-direction: column; gap: 8px;">
           <div style="font-size: 13px; font-weight: 700; color: var(--ink-strong);" id="staff-identity">UM Library Staff</div>
@@ -54,41 +53,32 @@
         </div>
 
         <div>
-          <div class="sidebar-group-title">Room 1 Controls</div>
+          <div class="sidebar-group-title">Workspace</div>
           <nav class="sidebar-nav">
-            <a class="sidebar-link active" href="#sec-telemetry" onclick="toggleSidebar(false)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-              Live Telemetry
+            <a class="sidebar-link" data-nav="dashboard" href="#dashboard" onclick="navigateTo('dashboard')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              Dashboard
             </a>
-            <a class="sidebar-link" href="#sec-profiles" onclick="toggleSidebar(false)">
+            <a class="sidebar-link" data-nav="rooms" href="#rooms" onclick="navigateTo('rooms')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              Rooms
+            </a>
+            <a class="sidebar-link" data-nav="profiles" href="#profiles" onclick="navigateTo('profiles')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               Noise Profiles
             </a>
-            <a class="sidebar-link" href="#sec-policy" onclick="toggleSidebar(false)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Room Policy &amp; Quorum
-            </a>
-          </nav>
-        </div>
-
-        <div>
-          <div class="sidebar-group-title">Students &amp; Desk</div>
-          <nav class="sidebar-nav">
-            <a class="sidebar-link" href="#sec-occupants" onclick="toggleSidebar(false)">
+            <a class="sidebar-link" data-nav="students" href="#students" onclick="navigateTo('students')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Active Occupants
+              Students &amp; Binding
+              <span id="sidebar-req-count" class="pill pill-gold" style="margin-left: auto; display: none;">0</span>
             </a>
-            <a class="sidebar-link" href="#sec-binding" onclick="toggleSidebar(false)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              Card Binding Desk
-            </a>
-            <a class="sidebar-link" href="#sec-directory" onclick="toggleSidebar(false)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-              Student Directory
-            </a>
-            <a class="sidebar-link" href="#sec-logs" onclick="toggleSidebar(false)">
+            <a class="sidebar-link" data-nav="logs" href="#logs" onclick="navigateTo('logs')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-              Activity Log
+              Activity Logs
+            </a>
+            <a class="sidebar-link" data-nav="settings" href="#settings" onclick="navigateTo('settings')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
             </a>
           </nav>
         </div>
@@ -102,9 +92,9 @@
       </div>
     </aside>
 
-    <!-- Main Scrollable Operational Workspace -->
+    <!-- Main Focused View Container -->
     <main class="docs-main">
-      <!-- Active Binding Tap Banner -->
+      <!-- Global Binding Tap Banner -->
       <div id="pairing-banner" class="notice notice-maroon" style="display: none; margin-bottom: 20px;">
         <div>
           <strong>Binding Tap Active:</strong> Waiting for physical RFID card tap at the ESP32 reader for
@@ -113,58 +103,208 @@
         <button type="button" class="btn btn-sm btn-danger" onclick="cancelPairing()">Cancel Binding</button>
       </div>
 
-      <!-- PANEL 1: Live Telemetry Strip -->
-      <section id="sec-telemetry" class="telemetry-strip" aria-label="Live Room Telemetry" style="scroll-margin-top: 95px;">
-        <div class="metric-block">
-          <div class="row-between">
-            <span class="metric-label">Live Sound Level</span>
-            <span id="noise-badge" class="pill">Sensor Offline</span>
+      <!-- VIEW 1: DASHBOARD -->
+      <div id="view-dashboard" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Live acoustic telemetry, Room 1 summary, quick controls, and recent alerts.</p>
           </div>
-          <div class="row" style="align-items: baseline;">
-            <span class="metric-value mono" id="db-readout">--.- dB</span>
-            <span class="metric-note mono">Raw: <span id="raw-readout">--</span> / <span id="raw-limit">950</span></span>
-          </div>
-          <div class="meter-track" style="margin-top: 6px;">
-            <div id="meter-fill" class="meter-fill"></div>
-            <div id="meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-ok" onclick="runAutoCalibrate(this)">Auto-Calibrate (5s)</button>
+            <button type="button" class="btn btn-sm" onclick="resetRoomStrikes()">Forgive Strikes</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="endSessionNow()">End Session</button>
           </div>
         </div>
 
-        <div class="metric-block">
-          <span class="metric-label">Room Session</span>
-          <div class="metric-value" style="font-size: 22px;" id="session-status-text">Available</div>
-          <span class="metric-note tabular" id="occupants-summary">0 / 8 inside · Min 3</span>
-        </div>
-
-        <div class="metric-block">
-          <span class="metric-label">Session Strikes</span>
-          <div class="metric-value tabular" id="strikes-summary">0 / 3</div>
-          <span class="metric-note" id="cooldown-summary">10s strike cooldown</span>
-        </div>
-
-        <div class="metric-block">
-          <span class="metric-label">Active Noise Profile</span>
-          <div class="metric-value" style="font-size: 20px;" id="active-profile-name">Group Discussion</div>
-          <span class="metric-note mono">Threshold: <span id="threshold-summary">75.0</span> dB</span>
-        </div>
-      </section>
-
-      <div class="stack">
-        <!-- PANEL 2: Noise Profile Manager -->
-        <section id="sec-profiles" class="panel" aria-label="Noise Profile Manager" style="scroll-margin-top: 95px;">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Noise Profile Manager</h2>
-              <p class="panel-subtitle">Save, rename, adjust, and activate presets. Changes sync to the ESP32 within 2 seconds.</p>
+        <section class="telemetry-strip" aria-label="Live Room 1 Telemetry">
+          <div class="metric-block">
+            <div class="row-between">
+              <span class="metric-label">Live Sound Level</span>
+              <span id="dash-noise-badge" class="pill">Sensor Offline</span>
             </div>
-            <button type="button" id="calibrate-btn" class="btn btn-sm btn-ok" onclick="runAutoCalibrate()">
-              Auto-Calibrate (5s)
-            </button>
+            <div class="row" style="align-items: baseline;">
+              <span class="metric-value mono" id="dash-db">--.- dB</span>
+              <span class="metric-note mono">Raw: <span id="dash-raw">--</span> / <span id="dash-raw-limit">950</span></span>
+            </div>
+            <div class="meter-track" style="margin-top: 6px;">
+              <div id="dash-meter-fill" class="meter-fill"></div>
+              <div id="dash-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+            </div>
           </div>
 
-          <div id="profiles-list" class="profile-list" style="margin-bottom: 18px;"></div>
+          <div class="metric-block">
+            <span class="metric-label">Room 1 Session</span>
+            <div class="metric-value" style="font-size: 22px;" id="dash-session-text">Available</div>
+            <span class="metric-note tabular" id="dash-occ-summary">0 / 8 inside · Min 3</span>
+          </div>
 
-          <div class="notice" style="flex-direction: column; align-items: stretch; margin-bottom: 18px;">
+          <div class="metric-block">
+            <span class="metric-label">Session Strikes</span>
+            <div class="metric-value tabular" id="dash-strikes">0 / 3</div>
+            <span class="metric-note" id="dash-cooldown">10s strike cooldown</span>
+          </div>
+
+          <div class="metric-block">
+            <span class="metric-label">Active Noise Profile</span>
+            <div class="metric-value" style="font-size: 20px;" id="dash-profile-name">Group Discussion</div>
+            <span class="metric-note mono">Limit: <span id="dash-threshold">75.0</span> dB</span>
+          </div>
+        </section>
+
+        <div class="grid-main-side">
+          <section class="panel" aria-label="Latest Alerts">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Latest 5 Alerts &amp; Events</h2>
+                <p class="panel-subtitle">Most recent room activity across Collaboration Room 1.</p>
+              </div>
+              <a class="btn btn-sm" href="#logs" onclick="navigateTo('logs')">View All Logs</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>Event</th><th>Details</th></tr></thead>
+                <tbody id="dash-recent-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Quick Actions">
+            <h2 class="panel-title" style="margin-bottom: 12px;">Quick Status</h2>
+            <div class="stack" style="gap: 12px;">
+              <div class="notice">
+                <div>
+                  <div class="metric-label">Active Occupants</div>
+                  <strong class="tabular" id="dash-quick-occ">0 students inside Room 1</strong>
+                </div>
+                <a class="btn btn-sm" href="#rooms" onclick="navigateTo('rooms')">Manage</a>
+              </div>
+              <div class="notice">
+                <div>
+                  <div class="metric-label">Pending Card Requests</div>
+                  <strong class="tabular" id="dash-quick-reqs">0 waiting for Binding Tap</strong>
+                </div>
+                <a class="btn btn-sm" href="#students" onclick="navigateTo('students')">Open Desk</a>
+              </div>
+              <div class="notice">
+                <div>
+                  <div class="metric-label">Active Noise Preset</div>
+                  <strong id="dash-quick-prof">Group Discussion (75.0 dB)</strong>
+                </div>
+                <a class="btn btn-sm" href="#profiles" onclick="navigateTo('profiles')">Switch</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 2: ROOMS -->
+      <div id="view-rooms" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Rooms</h1>
+            <p>Manage Collaboration Room 1 live hardware and review multi-room capacity.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-ok" onclick="resetRoomStrikes()">Forgive Room Strikes</button>
+            <button type="button" class="btn btn-danger" onclick="endSessionNow()">End Active Session</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="grid-main-side">
+            <section class="panel" aria-label="Room 1 Live Monitor">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Collaboration Room 1 (Live Hardware)</h2>
+                  <p class="panel-subtitle">ESP32 DevKit V1 · MAX4466 + RC522 RFID + 16x2 LCD</p>
+                </div>
+                <span id="room-noise-badge" class="pill">Sensor Offline</span>
+              </div>
+              <div class="row-between" style="margin-bottom: 10px;">
+                <div>
+                  <div class="metric-label">Sound Level</div>
+                  <div class="metric-value mono" id="room-db">--.- dB</div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="metric-label">Session Strikes</div>
+                  <div class="metric-value tabular" id="room-strikes">0 / 3</div>
+                </div>
+              </div>
+              <div class="meter-track" style="margin-bottom: 16px;">
+                <div id="room-meter-fill" class="meter-fill"></div>
+                <div id="room-meter-mark" class="meter-threshold-mark" style="left: 65%;"></div>
+              </div>
+              <div class="metric-note tabular" id="room-meta-line">Status: Available · 0 / 8 inside · Min Quorum 3</div>
+            </section>
+
+            <section class="panel" aria-label="Active Occupants">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Active Occupants</h2>
+                  <p class="panel-subtitle">Students currently tapped into Room 1.</p>
+                </div>
+                <span class="pill pill-maroon tabular" id="occ-count-badge">0 inside</span>
+              </div>
+              <div id="occupants-list"></div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Multi-Room Directory">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Library Collaboration Rooms Overview</h2>
+                <p class="panel-subtitle">Architecture supports adding additional ESP32 room nodes as library coverage expands.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Room</th><th>Hardware Node</th><th>Status</th><th>Occupancy</th><th>Noise Profile</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Collaboration Room 1</strong></td>
+                    <td class="mono">ESP32-NODE-01</td>
+                    <td><span id="multi-r1-status" class="pill pill-ok">Available</span></td>
+                    <td class="tabular" id="multi-r1-occ">0 / 8</td>
+                    <td id="multi-r1-prof">Group Discussion (75.0 dB)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Collaboration Room 2</strong></td>
+                    <td class="mono" style="color: var(--ink-muted);">Unassigned</td>
+                    <td><span class="pill">Planned</span></td>
+                    <td class="tabular" style="color: var(--ink-muted);">— / 8</td>
+                    <td style="color: var(--ink-muted);">Ready for future node</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Collaboration Room 3</strong></td>
+                    <td class="mono" style="color: var(--ink-muted);">Unassigned</td>
+                    <td><span class="pill">Planned</span></td>
+                    <td class="tabular" style="color: var(--ink-muted);">— / 8</td>
+                    <td style="color: var(--ink-muted);">Ready for future node</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 3: NOISE PROFILES -->
+      <div id="view-profiles" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Noise Profiles</h1>
+            <p>Create, rename, adjust, and activate saved acoustic presets synced to your ESP32 every 2 seconds.</p>
+          </div>
+          <button type="button" class="btn btn-ok" onclick="runAutoCalibrate(this)">Auto-Calibrate (5s)</button>
+        </div>
+
+        <section class="panel" aria-label="Noise Profile Manager">
+          <div id="profiles-list" class="profile-list" style="margin-bottom: 20px;"></div>
+
+          <div class="notice" style="flex-direction: column; align-items: stretch; margin-bottom: 20px;">
             <div class="row-between">
               <strong style="font-size: 13.5px;">Fine-Tune Active Profile (<span id="slider-profile-name">Group Discussion</span>)</strong>
               <span class="mono" style="font-weight: 700; color: var(--maroon);"><span id="slider-val-label">75.0</span> dB</span>
@@ -195,135 +335,147 @@
             </div>
           </form>
         </section>
+      </div>
 
-        <!-- PANEL 3: Room Policy & Session Controls -->
-        <section id="sec-policy" class="panel" aria-label="Room Policy and Session Controls" style="scroll-margin-top: 95px;">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Room Policy &amp; Session Controls</h2>
-              <p class="panel-subtitle">Configure group quorum, customizable strike limits, and email rules.</p>
-            </div>
+      <!-- VIEW 4: STUDENTS & BINDING -->
+      <div id="view-students" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Students &amp; Card Binding</h1>
+            <p>Approve pending RFID Registration Requests via Binding Tap and manage student strike standing.</p>
           </div>
+        </div>
 
-          <div class="grid-2" style="gap: 14px; margin-bottom: 16px;">
-            <div class="field">
-              <label for="policy-quorum">Minimum Quorum (Group Size)</label>
-              <select id="policy-quorum" class="select" onchange="savePolicy()">
-                <option value="1">1 Student — Testing / Demo Mode</option>
-                <option value="3">3 Students — Standard UM Group</option>
-                <option value="4">4 Students — Large Group Policy</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="policy-max-strikes">Max Strikes Before Ban</label>
-              <select id="policy-max-strikes" class="select" onchange="savePolicy()">
-                <option value="1">1 Strike (Zero Tolerance)</option>
-                <option value="2">2 Strikes (Finals Week)</option>
-                <option value="3">3 Strikes (Standard Policy)</option>
-                <option value="4">4 Strikes (Relaxed)</option>
-                <option value="5">5 Strikes (Classroom Exhibit)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="policy-cooldown">Strike Cooldown (seconds)</label>
-              <select id="policy-cooldown" class="select" onchange="savePolicy()">
-                <option value="5">5 seconds (Fast Demo)</option>
-                <option value="10">10 seconds (Recommended)</option>
-                <option value="15">15 seconds</option>
-                <option value="30">30 seconds</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="policy-strict-email">Student Sign-In Domain Rule</label>
-              <select id="policy-strict-email" class="select" onchange="savePolicy()">
-                <option value="false">Allow Gmail + @umindanao.edu.ph (Testing)</option>
-                <option value="true">Strict @umindanao.edu.ph Only</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row">
-            <button type="button" class="btn btn-ok" onclick="resetRoomStrikes()">Forgive Room Strikes</button>
-            <button type="button" class="btn btn-danger" onclick="endSessionNow()">End Active Session</button>
-          </div>
-        </section>
-
-        <!-- PANEL 4A & 4B: Occupants + Card Binding Desk -->
-        <div class="grid-2">
-          <section id="sec-occupants" class="panel" aria-label="Current Room Occupants" style="scroll-margin-top: 95px;">
+        <div class="stack">
+          <section class="panel" aria-label="Card Binding Desk">
             <div class="panel-header">
               <div>
-                <h2 class="panel-title">Active Occupants</h2>
-                <p class="panel-subtitle">Students currently tapped into Room 1.</p>
-              </div>
-              <span class="pill pill-maroon tabular" id="occ-count-badge">0 inside</span>
-            </div>
-            <div id="occupants-list"></div>
-          </section>
-
-          <section id="sec-binding" class="panel" aria-label="RFID Registration Requests" style="scroll-margin-top: 95px;">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Card Binding Desk</h2>
-                <p class="panel-subtitle">Approve requests and trigger a Binding Tap on the ESP32.</p>
+                <h2 class="panel-title">Pending Registration Requests</h2>
+                <p class="panel-subtitle">Click Start Binding Tap, then have the student tap their physical RFID card on the ESP32.</p>
               </div>
               <span class="pill pill-gold tabular" id="req-count-badge">0 pending</span>
             </div>
             <div id="requests-list"></div>
           </section>
+
+          <section class="panel" aria-label="Student Directory">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Student Directory &amp; Strikes</h2>
+                <p class="panel-subtitle">Manually adjust strikes (+1 / -1) or clear bans for any registered student.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Student</th><th>Card</th><th>Strikes</th><th>Adjust</th></tr>
+                </thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 5: ACTIVITY LOGS -->
+      <div id="view-logs" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Activity Logs</h1>
+            <p>Full searchable and filterable audit trail of room check-ins, strikes, card bindings, and profile changes.</p>
+          </div>
         </div>
 
-        <!-- PANEL 4C: Student Directory -->
-        <section id="sec-directory" class="panel" aria-label="Registered Students" style="scroll-margin-top: 95px;">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Student Directory &amp; Strikes</h2>
-              <p class="panel-subtitle">Manually adjust strikes (+1 / -1) or clear bans for any student.</p>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Card</th>
-                  <th>Strikes</th>
-                  <th>Adjust</th>
-                </tr>
-              </thead>
-              <tbody id="students-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- PANEL 5: Activity & Violation Log -->
-        <section id="sec-logs" class="panel" aria-label="Activity and Violation Log" style="scroll-margin-top: 95px;">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">Activity &amp; Violation Log</h2>
-              <p class="panel-subtitle">Live history of check-ins, noise strikes, card bindings, and policy changes.</p>
-            </div>
-            <select id="log-filter" class="select" style="width: auto; padding: 6px 10px; font-size: 13px;" onchange="renderLogs()">
+        <section class="panel" aria-label="Audit Trail">
+          <div class="row" style="margin-bottom: 16px;">
+            <input id="log-search" class="input" type="search" placeholder="Search by student name, event, or details..." style="flex: 1; min-width: 220px;" oninput="renderLogs()">
+            <select id="log-filter" class="select" style="width: auto; min-width: 170px;" onchange="renderLogs()">
               <option value="ALL">All Events</option>
               <option value="STRIKE">Strikes &amp; Bans</option>
               <option value="ROOM">Check-In / Out</option>
               <option value="CARD">Card Binding</option>
-              <option value="PROFILE">Noise Profiles</option>
+              <option value="PROFILE">Noise Profiles &amp; Policy</option>
             </select>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Event</th>
-                  <th>Details</th>
-                </tr>
+                <tr><th>Time</th><th>Event</th><th>Details</th></tr>
               </thead>
               <tbody id="logs-tbody"></tbody>
             </table>
           </div>
         </section>
+      </div>
+
+      <!-- VIEW 6: SETTINGS -->
+      <div id="view-settings" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>Settings</h1>
+            <p>Configure room quorum rules, customizable strike limits, email restrictions, and demo reset.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <section class="panel" aria-label="Room Policy Settings">
+            <h2 class="panel-title" style="margin-bottom: 16px;">Room Policy</h2>
+            <div class="grid-2" style="gap: 14px;">
+              <div class="field">
+                <label for="policy-quorum">Minimum Quorum (Group Size)</label>
+                <select id="policy-quorum" class="select" onchange="savePolicy()">
+                  <option value="1">1 Student — Testing / Demo Mode</option>
+                  <option value="3">3 Students — Standard UM Group</option>
+                  <option value="4">4 Students — Large Group Policy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="policy-max-strikes">Max Strikes Before Ban</label>
+                <select id="policy-max-strikes" class="select" onchange="savePolicy()">
+                  <option value="1">1 Strike (Zero Tolerance)</option>
+                  <option value="2">2 Strikes (Finals Week)</option>
+                  <option value="3">3 Strikes (Standard Policy)</option>
+                  <option value="4">4 Strikes (Relaxed)</option>
+                  <option value="5">5 Strikes (Classroom Exhibit)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="policy-cooldown">Strike Cooldown (seconds)</label>
+                <select id="policy-cooldown" class="select" onchange="savePolicy()">
+                  <option value="5">5 seconds (Fast Demo)</option>
+                  <option value="10">10 seconds (Recommended)</option>
+                  <option value="15">15 seconds</option>
+                  <option value="30">30 seconds</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="policy-strict-email">Student Sign-In Domain Rule</label>
+                <select id="policy-strict-email" class="select" onchange="savePolicy()">
+                  <option value="false">Allow Gmail + @umindanao.edu.ph (Testing)</option>
+                  <option value="true">Strict @umindanao.edu.ph Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="notice" style="margin-top: 18px;">
+              <div>
+                <strong>Librarian Staff Invite Code:</strong>
+                <span class="mono" id="invite-code-display">UM-LIB-2026</span>
+                <div class="metric-note">Share only with authorized library staff when registering a new Librarian account.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Exhibit Reset">
+            <div class="row-between">
+              <div>
+                <h2 class="panel-title">Reset Demo Data</h2>
+                <p class="panel-subtitle">Clears active room occupants, resets all student strikes to 0, and clears logs (keeps students and Noise Profiles).</p>
+              </div>
+              <button type="button" class="btn btn-danger" onclick="resetDemoState()">Reset Demo Data</button>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
   </div>
@@ -337,6 +489,27 @@
     } else {
       document.getElementById('staff-identity').textContent = `${storedUser.name} (${storedUser.email})`;
     }
+
+    const VALID_VIEWS = ['dashboard', 'rooms', 'profiles', 'students', 'logs', 'settings'];
+
+    function navigateTo(view) {
+      const target = VALID_VIEWS.includes(view) ? view : 'dashboard';
+      if (window.location.hash !== '#' + target) {
+        window.location.hash = target;
+      }
+      VALID_VIEWS.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('active', v === target);
+      });
+      document.querySelectorAll('[data-nav]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-nav') === target);
+      });
+      toggleSidebar(false);
+    }
+
+    window.addEventListener('hashchange', () => {
+      navigateTo(window.location.hash.replace('#', '') || 'dashboard');
+    });
 
     function toggleSidebar(forceState) {
       const sb = document.getElementById('admin-sidebar');
@@ -375,45 +548,65 @@
       renderLogs();
     }
 
+    function applyMeter(fillId, markId, badgeId, online, db, limit) {
+      const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;
+      const markPct = Math.max(10, Math.min(96, ((limit - 35) / 60) * 100));
+      const fill = document.getElementById(fillId);
+      fill.style.width = `${pct}%`;
+      fill.className = 'meter-fill' + (online && db >= limit ? ' loud' : (online && db >= limit - 7 ? ' moderate' : ''));
+      document.getElementById(markId).style.left = `${markPct}%`;
+
+      const badge = document.getElementById(badgeId);
+      if (!online) { badge.textContent = 'Sensor Offline'; badge.className = 'pill'; }
+      else if (db >= limit) { badge.textContent = 'Too Loud'; badge.className = 'pill pill-danger'; }
+      else if (db >= limit - 7) { badge.textContent = 'Moderate'; badge.className = 'pill pill-warn'; }
+      else { badge.textContent = 'Quiet'; badge.className = 'pill pill-ok'; }
+    }
+
     function renderTelemetryAndPolicy() {
       const r = state.roomState;
       if (!r) return;
-      const policy = r.policy || { minQuorum: 3, maxCapacity: 8, maxStrikes: 3, strikeCooldownSec: 10, strictUmEmail: false };
+      const policy = r.policy || { minQuorum: 3, maxCapacity: 8, maxStrikes: 3, strikeCooldownSec: 10, strictUmEmail: false, staffInviteCode: 'UM-LIB-2026' };
       const online = Boolean(r.esp32Online);
       const db = Number(r.decibels || 0);
       const limit = Number(r.threshold || 75);
+      const occCount = (r.activeOccupants || []).length;
+      const statusLabel = r.sessionStatus === 'active'
+        ? 'Active'
+        : (r.sessionStatus === 'pending' ? `Waiting (${occCount}/${policy.minQuorum})` : 'Available');
 
-      document.getElementById('db-readout').textContent = online ? `${db.toFixed(1)} dB` : '--.- dB';
-      document.getElementById('raw-readout').textContent = online ? (r.rawPeakToPeak || 0) : '--';
-      document.getElementById('raw-limit').textContent = r.rawThreshold || 950;
-      document.getElementById('threshold-summary').textContent = limit.toFixed(1);
-      document.getElementById('active-profile-name').textContent = r.activeProfileName || 'Group Discussion';
+      // Dashboard telemetry
+      document.getElementById('dash-db').textContent = online ? `${db.toFixed(1)} dB` : '--.- dB';
+      document.getElementById('dash-raw').textContent = online ? (r.rawPeakToPeak || 0) : '--';
+      document.getElementById('dash-raw-limit').textContent = r.rawThreshold || 950;
+      document.getElementById('dash-session-text').textContent = statusLabel;
+      document.getElementById('dash-occ-summary').textContent = `${occCount} / ${policy.maxCapacity} inside · Min ${policy.minQuorum}`;
+      document.getElementById('dash-strikes').textContent = `${r.groupStrikes || 0} / ${policy.maxStrikes}`;
+      document.getElementById('dash-cooldown').textContent = `${policy.strikeCooldownSec}s strike cooldown`;
+      document.getElementById('dash-profile-name').textContent = r.activeProfileName || 'Group Discussion';
+      document.getElementById('dash-threshold').textContent = limit.toFixed(1);
+      document.getElementById('dash-quick-occ').textContent = `${occCount} student(s) inside Room 1`;
+      document.getElementById('dash-quick-prof').textContent = `${r.activeProfileName || 'Group Discussion'} (${limit.toFixed(1)} dB)`;
+      applyMeter('dash-meter-fill', 'dash-meter-mark', 'dash-noise-badge', online, db, limit);
+
+      // Rooms view telemetry
+      document.getElementById('room-db').textContent = online ? `${db.toFixed(1)} dB` : '--.- dB';
+      document.getElementById('room-strikes').textContent = `${r.groupStrikes || 0} / ${policy.maxStrikes}`;
+      document.getElementById('room-meta-line').textContent = `Status: ${statusLabel} · ${occCount} / ${policy.maxCapacity} inside · Min Quorum ${policy.minQuorum}`;
+      applyMeter('room-meter-fill', 'room-meter-mark', 'room-noise-badge', online, db, limit);
+
+      const mStatus = document.getElementById('multi-r1-status');
+      mStatus.textContent = statusLabel;
+      mStatus.className = 'pill ' + (r.sessionStatus === 'active' ? 'pill-maroon' : (r.sessionStatus === 'pending' ? 'pill-warn' : 'pill-ok'));
+      document.getElementById('multi-r1-occ').textContent = `${occCount} / ${policy.maxCapacity}`;
+      document.getElementById('multi-r1-prof').textContent = `${r.activeProfileName || 'Group Discussion'} (${limit.toFixed(1)} dB)`;
+
+      // Noise profile slider
       document.getElementById('slider-profile-name').textContent = r.activeProfileName || 'Group Discussion';
       document.getElementById('slider-val-label').textContent = limit.toFixed(1);
       document.getElementById('threshold-slider').value = limit;
 
-      const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;
-      const markPct = Math.max(10, Math.min(96, ((limit - 35) / 60) * 100));
-      const fill = document.getElementById('meter-fill');
-      fill.style.width = `${pct}%`;
-      fill.className = 'meter-fill' + (online && db >= limit ? ' loud' : (online && db >= limit - 7 ? ' moderate' : ''));
-      document.getElementById('meter-mark').style.left = `${markPct}%`;
-
-      const badge = document.getElementById('noise-badge');
-      if (!online) {
-        badge.textContent = 'Sensor Offline';
-        badge.className = 'pill';
-      } else if (db >= limit) {
-        badge.textContent = 'Too Loud';
-        badge.className = 'pill pill-danger';
-      } else if (db >= limit - 7) {
-        badge.textContent = 'Moderate';
-        badge.className = 'pill pill-warn';
-      } else {
-        badge.textContent = 'Quiet';
-        badge.className = 'pill pill-ok';
-      }
-
+      // Sidebar ESP32 status
       const espPill = document.getElementById('esp-status-pill');
       if (online) {
         espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
@@ -423,20 +616,14 @@
         espPill.className = 'pill';
       }
 
-      const occCount = (r.activeOccupants || []).length;
-      const statusLabel = r.sessionStatus === 'active'
-        ? 'Active'
-        : (r.sessionStatus === 'pending' ? `Waiting (${occCount}/${policy.minQuorum})` : 'Available');
-      document.getElementById('session-status-text').textContent = statusLabel;
-      document.getElementById('occupants-summary').textContent = `${occCount} / ${policy.maxCapacity} inside · Min ${policy.minQuorum}`;
-      document.getElementById('strikes-summary').textContent = `${r.groupStrikes || 0} / ${policy.maxStrikes}`;
-      document.getElementById('cooldown-summary').textContent = `${policy.strikeCooldownSec}s strike cooldown`;
-
+      // Settings policy
       document.getElementById('policy-quorum').value = String(policy.minQuorum);
       document.getElementById('policy-max-strikes').value = String(policy.maxStrikes);
       document.getElementById('policy-cooldown').value = String(policy.strikeCooldownSec);
       document.getElementById('policy-strict-email').value = String(Boolean(policy.strictUmEmail));
+      document.getElementById('invite-code-display').textContent = policy.staffInviteCode || 'UM-LIB-2026';
 
+      // Pairing banner
       const banner = document.getElementById('pairing-banner');
       if (r.pairingMode && r.pairingMode.active) {
         banner.style.display = 'flex';
@@ -507,6 +694,11 @@
       const wrap = document.getElementById('requests-list');
       const openReqs = state.requests.filter(r => r.status === 'pending' || r.status === 'approved');
       document.getElementById('req-count-badge').textContent = `${openReqs.length} pending`;
+      document.getElementById('dash-quick-reqs').textContent = `${openReqs.length} waiting for Binding Tap`;
+
+      const sbBadge = document.getElementById('sidebar-req-count');
+      sbBadge.textContent = String(openReqs.length);
+      sbBadge.style.display = openReqs.length > 0 ? 'inline-flex' : 'none';
 
       if (!openReqs.length) {
         wrap.innerHTML = '<div class="empty-state">No pending RFID Registration Requests.</div>';
@@ -556,35 +748,43 @@
       `).join('');
     }
 
+    function formatLogRow(l) {
+      const time = new Date(l.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const cls = /BAN|DENIED|FAILED/.test(l.type) ? 'pill-danger'
+        : (/STRIKE/.test(l.type) ? 'pill-warn' : (/BOUND|CHECKIN|CALIBRAT/.test(l.type) ? 'pill-ok' : ''));
+      return `
+        <tr>
+          <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${time}</td>
+          <td><span class="pill ${cls}">${escapeHtml(l.type.replace(/_/g, ' '))}</span></td>
+          <td>${escapeHtml(l.details)}</td>
+        </tr>
+      `;
+    }
+
     function renderLogs() {
+      // Latest 5 on Dashboard
+      const recentTbody = document.getElementById('dash-recent-tbody');
+      const top5 = state.logs.slice(0, 5);
+      recentTbody.innerHTML = top5.length
+        ? top5.map(formatLogRow).join('')
+        : '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No recent activity yet.</td></tr>';
+
+      // Full searchable + filterable table on Logs view
       const tbody = document.getElementById('logs-tbody');
       const filter = document.getElementById('log-filter').value;
+      const q = (document.getElementById('log-search').value || '').toLowerCase().trim();
       const filtered = state.logs.filter(l => {
-        if (filter === 'ALL') return true;
-        if (filter === 'STRIKE') return /STRIKE|BAN|SESSION/.test(l.type);
-        if (filter === 'ROOM') return /CHECKIN|CHECKOUT|ENTRY/.test(l.type);
-        if (filter === 'CARD') return /PAIR|CARD|REGISTRATION|REQUEST/.test(l.type);
-        if (filter === 'PROFILE') return /PROFILE|THRESHOLD|CALIBRAT|POLICY/.test(l.type);
+        if (filter === 'STRIKE' && !/STRIKE|BAN|SESSION/.test(l.type)) return false;
+        if (filter === 'ROOM' && !/CHECKIN|CHECKOUT|ENTRY/.test(l.type)) return false;
+        if (filter === 'CARD' && !/PAIR|CARD|REGISTRATION|REQUEST/.test(l.type)) return false;
+        if (filter === 'PROFILE' && !/PROFILE|THRESHOLD|CALIBRAT|POLICY/.test(l.type)) return false;
+        if (q && !(l.details || '').toLowerCase().includes(q) && !(l.type || '').toLowerCase().includes(q)) return false;
         return true;
-      }).slice(0, 25);
+      }).slice(0, 60);
 
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No matching events yet.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(l => {
-        const time = new Date(l.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const cls = /BAN|DENIED|FAILED/.test(l.type) ? 'pill-danger'
-          : (/STRIKE/.test(l.type) ? 'pill-warn' : (/BOUND|CHECKIN|CALIBRAT/.test(l.type) ? 'pill-ok' : ''));
-        return `
-          <tr>
-            <td class="mono" style="white-space:nowrap;color:var(--ink-muted);">${time}</td>
-            <td><span class="pill ${cls}">${escapeHtml(l.type.replace(/_/g, ' '))}</span></td>
-            <td>${escapeHtml(l.details)}</td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = filtered.length
+        ? filtered.map(formatLogRow).join('')
+        : '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:18px;">No matching events found.</td></tr>';
     }
 
     function previewSlider(val) {
@@ -643,12 +843,12 @@
       if (res.ok) { showToast('Noise Profile deleted'); syncOverview(); }
     }
 
-    async function runAutoCalibrate() {
-      const btn = document.getElementById('calibrate-btn');
+    async function runAutoCalibrate(btn) {
       btn.disabled = true;
+      const origText = btn.textContent;
       const samples = [];
       for (let i = 5; i >= 1; i--) {
-        btn.textContent = `Sampling room (${i}s)...`;
+        btn.textContent = `Sampling (${i}s)...`;
         if (state.roomState && typeof state.roomState.decibels === 'number') {
           samples.push(state.roomState.decibels);
         }
@@ -662,7 +862,7 @@
       });
       const data = await res.json();
       btn.disabled = false;
-      btn.textContent = 'Auto-Calibrate (5s)';
+      btn.textContent = origText;
       if (res.ok) { showToast(`Calibrated to ${data.calibratedDb} dB`); syncOverview(); }
     }
 
@@ -759,6 +959,7 @@
       } catch (e) {}
     }
 
+    navigateTo(window.location.hash.replace('#', '') || 'dashboard');
     syncOverview();
     setInterval(syncOverview, 2000);
   </script>

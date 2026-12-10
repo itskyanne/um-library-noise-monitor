@@ -915,9 +915,63 @@ tr:last-child td { border-bottom: none; }
 }
 
 .auth-shell {
-  max-width: 480px;
-  margin: 48px auto 72px;
+  max-width: 430px;
+  margin: 44px auto 48px;
   padding: 0 16px;
+}
+
+.auth-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.auth-footer button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--maroon);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+.view-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.view-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+
+.view-header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 .toast {
