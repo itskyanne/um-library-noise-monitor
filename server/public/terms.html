@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms &amp; Acoustic Privacy Policy · UM Library Noise Monitor</title>
+  <link rel="icon" type="image/png" href="/assets/um-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/assets/um-logo.png" alt="University of Mindanao Logo" class="brand-logo">
+        <span class="brand-wordmark">
+          <span class="brand-bold">UM Library</span>
+          <span class="brand-regular">Policies</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
+        <a class="nav-btn-ghost" href="/">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 820px;">
+    <div class="page-header">
+      <div>
+        <h1>Terms &amp; Conditions and Acoustic Privacy Policy</h1>
+        <p>University of Mindanao · Smart Library Collaboration Room Noise Monitor &amp; RFID Access System</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <section class="panel" aria-label="Acoustic Privacy">
+        <h2 class="panel-title" style="margin-bottom: 10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          1. Acoustic Privacy (No Voice or Audio Recording)
+        </h2>
+        <p style="margin: 0; color: var(--ink-secondary); font-size: 15px; line-height: 1.65;">
+          The in-room ESP32 monitor uses a <strong>MAX4466 electret microphone sensor</strong> solely to calculate real-time sound amplitude (peak-to-peak voltage converted to estimated decibels, dB) over 50-millisecond windows. <strong>No speech, conversations, or audio clips are ever recorded, stored, streamed, or transmitted</strong> to the server or Cloud Firestore. Only numeric dB readings and threshold violation flags are logged.
+        </p>
+      </section>
+
+      <section class="panel" aria-label="Student Data Privacy">
+        <h2 class="panel-title" style="margin-bottom: 10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          2. Student Data Privacy &amp; RFID Security
+        </h2>
+        <ul class="role-list" style="margin-top: 4px;">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Minimal Data Collection:</strong> Only your name, institutional email, UM Student ID, college, program, and linked RFID card UID are stored to manage Collaboration Room access.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Masked Card Identifiers:</strong> RFID card UIDs are masked (e.g., <span class="mono">****C98B</span>) in student views and activity summaries to reduce unauthorized cloning or tracking risks.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Private Occupancy Views:</strong> Public and Student room availability displays show occupancy counts and live dB only—other occupants' names and identities are never exposed to non-staff users.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-label="Collaboration Room Conduct">
+        <h2 class="panel-title" style="margin-bottom: 10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          3. Collaboration Room Conduct &amp; Strike Policy
+        </h2>
+        <ul class="role-list" style="margin-top: 4px;">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Minimum Quorum:</strong> Groups must meet the library's configured Minimum Quorum (standard 3–4 students) via individual RFID check-ins to activate a Room Session.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Fair Strike Enforcement:</strong> Strikes are issued only when sound exceeds the active Noise Profile continuously for the configured Persistence Window, with a mandatory Strike Cooldown between alerts.</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Access Denial &amp; Librarian Review:</strong> Reaching the configured Max Strikes ends the active session and temporarily suspends room access until a librarian reviews and clears your standing at the desk.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>University of Mindanao · IT 10: Internet of Things Project</span>
+      <a href="/">Return to UM Library Portal</a>
+    </div>
+  </footer>
+</body>
+</html>

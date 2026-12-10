@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Portal · UM Library Noise Monitor</title>
+  <link rel="icon" type="image/png" href="/assets/um-logo.png">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script>
 </head>
@@ -17,12 +18,7 @@
           </svg>
         </button>
         <a class="brand" href="#overview" onclick="navigateTo('overview')">
-          <div class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          </div>
+          <img src="/assets/um-logo.png" alt="University of Mindanao Logo" class="brand-logo">
           <span class="brand-wordmark">
             <span class="brand-bold">UM Library</span>
             <span class="brand-regular">Student Portal</span>
@@ -45,7 +41,7 @@
         <div class="notice" style="flex-direction: column; gap: 6px;">
           <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-strong);" id="sb-student-name">Student</div>
           <div class="metric-note mono" id="sb-student-id" style="font-size: 12px;">UM Student</div>
-          <span id="sb-standing-pill" class="pill pill-ok" style="align-self: flex-start;">Good Standing</span>
+          <span id="sb-standing-pill" class="pill" style="align-self: flex-start;">Card Not Linked</span>
         </div>
 
         <div>
@@ -70,7 +66,11 @@
           </nav>
         </div>
 
-        <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+        <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px;">
+          <a class="sidebar-link" href="/terms.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Terms &amp; Privacy
+          </a>
           <a class="sidebar-link" href="/">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Public Landing Page
@@ -88,27 +88,39 @@
             <h1 id="student-greeting">Welcome</h1>
             <p id="student-meta">Your personal standing, RFID card status, and Collaboration Room 1 summary.</p>
           </div>
-          <span id="standing-pill" class="pill pill-ok">Good Standing</span>
+          <span id="standing-pill" class="pill">Card Not Linked</span>
         </div>
 
         <div class="grid-2">
-          <section class="panel" aria-label="Personal Strike Standing">
-            <h2 class="panel-title" style="margin-bottom: 14px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Your Strike Standing
-            </h2>
-            <div class="row-between" style="margin-bottom: 12px;">
-              <div>
-                <div class="metric-label">Current Strikes</div>
-                <div class="metric-value tabular" id="my-strikes">0 / 3</div>
+          <section class="panel locked-card" aria-label="Personal Strike Standing">
+            <div id="strike-card-content">
+              <h2 class="panel-title" style="margin-bottom: 14px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Your Strike Standing
+              </h2>
+              <div class="row-between" style="margin-bottom: 12px;">
+                <div>
+                  <div class="metric-label">Current Strikes</div>
+                  <div class="metric-value tabular" id="my-strikes">0 / 3</div>
+                </div>
+                <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
               </div>
-              <span id="my-access-pill" class="pill pill-ok">Access Allowed</span>
+              <div id="ban-warning" class="notice notice-danger" style="display: none;">
+                <div><strong>Access Denied (Banned):</strong> You reached the maximum allowed strikes. Report to the librarian desk to clear your standing.</div>
+              </div>
+              <div id="good-standing-note" class="metric-note">
+                Keep room conversation below the active Noise Profile limit to stay in good standing.
+              </div>
             </div>
-            <div id="ban-warning" class="notice notice-danger" style="display: none;">
-              <div><strong>Access Denied (Banned):</strong> You reached the maximum allowed strikes. Report to the librarian desk to clear your standing.</div>
-            </div>
-            <div id="good-standing-note" class="metric-note">
-              Keep room conversation below the active Noise Profile limit to stay in good standing.
+
+            <!-- Locked Overlay when no RFID card is linked -->
+            <div id="strike-locked-overlay" class="locked-overlay" style="display: none;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--maroon)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <h3>RFID Card Required</h3>
+              <p>Link your RFID card at the librarian desk to activate Collaboration Room access and strike tracking.</p>
+              <a class="btn btn-primary btn-sm" href="#card" onclick="navigateTo('card')">Link RFID Card</a>
             </div>
           </section>
 
@@ -134,7 +146,7 @@
         </div>
       </div>
 
-      <!-- VIEW 2: RFID CARD -->
+      <!-- VIEW 2: RFID CARD (Full Width Aligned) -->
       <div id="view-card" class="view-section">
         <div class="view-header">
           <div>
@@ -144,7 +156,7 @@
           <span id="card-status-pill" class="pill">Checking...</span>
         </div>
 
-        <section class="panel" style="max-width: 680px;" aria-label="RFID Card Management">
+        <section class="panel" style="width: 100%;" aria-label="RFID Card Management">
           <div id="card-active-box" class="notice notice-ok" style="display: none;">
             <div>
               <strong>RFID Card Linked &amp; Ready</strong><br>
@@ -159,27 +171,56 @@
             </div>
           </div>
 
-          <form id="card-request-form" class="stack" style="gap: 12px; display: none;" onsubmit="submitCardRequest(event)">
-            <div class="notice">
-              <div>No RFID card is linked to your profile yet. Submit a Registration Request below, then complete a one-time Binding Tap at the desk.</div>
+          <form id="card-request-form" class="stack" style="gap: 16px; display: none;" onsubmit="submitCardRequest(event)">
+            <div class="callout-gold">
+              <div class="callout-gold-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Activate Your RFID Access in 2 Steps
+              </div>
+              <ol>
+                <li><strong>Submit Registration Request</strong> using your official 6-digit UM Student ID, College, and Program below.</li>
+                <li><strong>Complete a one-time Binding Tap</strong> by visiting the librarian desk and tapping your physical RFID card on the ESP32 reader.</li>
+              </ol>
             </div>
-            <div class="grid-2" style="gap: 10px;">
+
+            <div class="grid-2" style="gap: 14px;">
               <div class="field">
-                <label for="req-student-id">UM Student ID</label>
-                <input id="req-student-id" class="input mono" type="text" required placeholder="553682">
+                <label for="req-student-id">UM Student ID (6 digits)</label>
+                <input id="req-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)">
+              </div>
+              <div class="field">
+                <label for="req-year">Year Level</label>
+                <select id="req-year" class="select">
+                  <option>1st Year</option>
+                  <option>2nd Year</option>
+                  <option selected>3rd Year</option>
+                  <option>4th Year</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="req-college">College</label>
+                <select id="req-college" class="select" required onchange="populatePrograms()"></select>
               </div>
               <div class="field">
                 <label for="req-program">Program</label>
-                <input id="req-program" class="input" type="text" required value="BS Information Technology">
+                <select id="req-program" class="select" required></select>
               </div>
             </div>
+
+            <label class="checkbox-row">
+              <input id="req-terms" type="checkbox" required>
+              <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
+            </label>
+
             <div id="req-error" class="notice notice-danger" style="display: none;"></div>
-            <button type="submit" class="btn btn-primary">Submit RFID Registration Request</button>
+            <div>
+              <button type="submit" class="btn btn-primary">Submit RFID Registration Request</button>
+            </div>
           </form>
         </section>
       </div>
 
-      <!-- VIEW 3: ROOM STATUS -->
+      <!-- VIEW 3: ROOM STATUS (Full Width Aligned) -->
       <div id="view-room" class="view-section">
         <div class="view-header">
           <div>
@@ -189,7 +230,7 @@
           <span id="pub-noise-pill" class="pill">Sensor Offline</span>
         </div>
 
-        <section class="panel" style="max-width: 680px;" aria-label="Live Room 1 Availability">
+        <section class="panel" style="width: 100%;" aria-label="Live Room 1 Availability">
           <div class="row-between" style="margin-bottom: 10px;">
             <div>
               <div class="metric-label">Ambient Sound Level</div>
@@ -243,7 +284,115 @@
   <script>
     const storedUser = JSON.parse(localStorage.getItem('um_lib_user') || 'null');
     if (!storedUser || storedUser.role !== 'student') {
-      window.location.href = '/login.html?role=student';
+      window.location.href = '/login.html';
+    }
+
+    // Official University of Mindanao Colleges & Programs
+    const UM_COLLEGES = {
+      CCE: {
+        label: 'CCE — College of Computing Education',
+        programs: [
+          'BS in Information Technology',
+          'BS in Computer Science',
+          'BS in Information Systems',
+          'BS in Entertainment and Multimedia Computing',
+          'Bachelor of Multimedia Arts',
+          'Bachelor of Library and Information Science'
+        ]
+      },
+      CEE: {
+        label: 'CEE — College of Engineering Education',
+        programs: [
+          'BS in Civil Engineering',
+          'BS in Computer Engineering',
+          'BS in Electrical Engineering',
+          'BS in Electronics Engineering',
+          'BS in Mechanical Engineering',
+          'BS in Chemical Engineering',
+          'BS in Materials Engineering'
+        ]
+      },
+      CBAE: {
+        label: 'CBAE — College of Business Administration Education',
+        programs: [
+          'BS in Business Administration',
+          'BS in Accountancy',
+          'BS in Management Accounting',
+          'BS in Entrepreneurship',
+          'BS in Real Estate Management'
+        ]
+      },
+      CASE: {
+        label: 'CASE — College of Arts and Sciences Education',
+        programs: [
+          'BS in Psychology',
+          'BS in Biology',
+          'BA in Communication',
+          'BA in English Language',
+          'BA in Political Science',
+          'BS in Environmental Science',
+          'BS in Social Work'
+        ]
+      },
+      CAFAE: {
+        label: 'CAFAE — College of Architecture and Fine Arts Education',
+        programs: [
+          'BS in Architecture',
+          'Bachelor of Fine Arts and Design',
+          'BS in Interior Design'
+        ]
+      },
+      CTE: {
+        label: 'CTE — College of Teacher Education',
+        programs: [
+          'Bachelor of Elementary Education',
+          'Bachelor of Secondary Education',
+          'Bachelor of Physical Education',
+          'Bachelor of Early Childhood Education',
+          'Bachelor of Special Needs Education'
+        ]
+      },
+      CHSE: {
+        label: 'CHSE — College of Health Sciences Education',
+        programs: [
+          'BS in Nursing',
+          'BS in Medical Technology',
+          'BS in Pharmacy',
+          'BS in Nutrition and Dietetics'
+        ]
+      },
+      CHE: {
+        label: 'CHE — College of Hospitality Education',
+        programs: [
+          'BS in Hospitality Management',
+          'BS in Tourism Management'
+        ]
+      },
+      CCJE: {
+        label: 'CCJE — College of Criminal Justice Education',
+        programs: [
+          'BS in Criminology',
+          'BS in Forensic Science'
+        ]
+      }
+    };
+
+    function initCollegeDropdowns() {
+      const colSel = document.getElementById('req-college');
+      colSel.innerHTML = Object.entries(UM_COLLEGES)
+        .map(([code, info]) => `<option value="${code}">${info.label}</option>`)
+        .join('');
+      populatePrograms();
+    }
+
+    function populatePrograms(selectedProgram) {
+      const code = document.getElementById('req-college').value;
+      const progSel = document.getElementById('req-program');
+      const list = (UM_COLLEGES[code] && UM_COLLEGES[code].programs) || [];
+      progSel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
+      if (selectedProgram && list.includes(selectedProgram)) {
+        progSel.value = selectedProgram;
+      }
     }
 
     const VALID_VIEWS = ['overview', 'card', 'room', 'history'];
@@ -276,6 +425,7 @@
     }
 
     let currentMaxStrikes = 3;
+    let formPrefilled = false;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -299,44 +449,76 @@
         const lookupRes = await fetch(`/api/students/lookup/email?email=${encodeURIComponent(storedUser.email)}`);
         if (!lookupRes.ok) return;
         const student = await lookupRes.json();
+        const hasCard = Boolean(student.cardUid);
 
         document.getElementById('student-greeting').textContent = student.name;
-        document.getElementById('student-meta').textContent = `${student.program || 'UM Student'} · ${student.year || ''} · ID ${student.id} · ${student.email}`;
+        const colTag = student.college ? `${student.college} · ` : '';
+        document.getElementById('student-meta').textContent = `${colTag}${student.program || 'UM Student'} · ${student.year || ''} · ${student.email}`;
         document.getElementById('sb-student-name').textContent = student.name;
-        document.getElementById('sb-student-id').textContent = `ID ${student.id}`;
-        document.getElementById('req-student-id').value = student.id || '';
-        document.getElementById('req-program').value = student.program || 'BS Information Technology';
+        document.getElementById('sb-student-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `ID ${student.id}` : 'ID Pending';
 
+        if (!formPrefilled) {
+          // Never pre-fill auto-generated UM-XXXXXX IDs
+          const idInput = document.getElementById('req-student-id');
+          if (/^[0-9]{6}$/.test(student.id || '')) {
+            idInput.value = student.id;
+          }
+          if (student.college && UM_COLLEGES[student.college]) {
+            document.getElementById('req-college').value = student.college;
+            populatePrograms(student.program);
+          }
+          if (student.year) {
+            document.getElementById('req-year').value = student.year;
+          }
+          formPrefilled = true;
+        }
+
+        // Strike Standing + Locked Blur Overlay when no card is linked
         document.getElementById('my-strikes').textContent = `${student.strikes || 0} / ${currentMaxStrikes}`;
         const standingPill = document.getElementById('standing-pill');
         const sbStanding = document.getElementById('sb-standing-pill');
         const accessPill = document.getElementById('my-access-pill');
-        if (student.banned) {
-          standingPill.textContent = 'Access Denied (Banned)';
-          standingPill.className = 'pill pill-danger';
-          sbStanding.textContent = 'Banned';
-          sbStanding.className = 'pill pill-danger';
-          accessPill.textContent = 'Banned';
-          accessPill.className = 'pill pill-danger';
-          document.getElementById('ban-warning').style.display = 'flex';
-          document.getElementById('good-standing-note').style.display = 'none';
+        const strikeContent = document.getElementById('strike-card-content');
+        const strikeOverlay = document.getElementById('strike-locked-overlay');
+
+        if (!hasCard) {
+          standingPill.textContent = 'Card Not Linked';
+          standingPill.className = 'pill';
+          sbStanding.textContent = 'Card Not Linked';
+          sbStanding.className = 'pill';
+          strikeContent.classList.add('locked-blur');
+          strikeOverlay.style.display = 'flex';
         } else {
-          const text = student.strikes > 0 ? `${student.strikes} Strike(s)` : 'Good Standing';
-          const cls = student.strikes > 0 ? 'pill pill-warn' : 'pill pill-ok';
-          standingPill.textContent = text; standingPill.className = cls;
-          sbStanding.textContent = text; sbStanding.className = cls;
-          accessPill.textContent = 'Access Allowed'; accessPill.className = 'pill pill-ok';
-          document.getElementById('ban-warning').style.display = 'none';
-          document.getElementById('good-standing-note').style.display = 'block';
+          strikeContent.classList.remove('locked-blur');
+          strikeOverlay.style.display = 'none';
+          if (student.banned) {
+            standingPill.textContent = 'Access Denied (Banned)';
+            standingPill.className = 'pill pill-danger';
+            sbStanding.textContent = 'Banned';
+            sbStanding.className = 'pill pill-danger';
+            accessPill.textContent = 'Banned';
+            accessPill.className = 'pill pill-danger';
+            document.getElementById('ban-warning').style.display = 'flex';
+            document.getElementById('good-standing-note').style.display = 'none';
+          } else {
+            const text = student.strikes > 0 ? `${student.strikes} Strike(s)` : 'Good Standing';
+            const cls = student.strikes > 0 ? 'pill pill-warn' : 'pill pill-ok';
+            standingPill.textContent = text; standingPill.className = cls;
+            sbStanding.textContent = text; sbStanding.className = cls;
+            accessPill.textContent = 'Access Allowed'; accessPill.className = 'pill pill-ok';
+            document.getElementById('ban-warning').style.display = 'none';
+            document.getElementById('good-standing-note').style.display = 'block';
+          }
         }
 
+        // Card status
         const cardPill = document.getElementById('card-status-pill');
         const ovCard = document.getElementById('ov-card-summary');
         document.getElementById('card-active-box').style.display = 'none';
         document.getElementById('card-pending-box').style.display = 'none';
         document.getElementById('card-request-form').style.display = 'none';
 
-        if (student.cardUid) {
+        if (hasCard) {
           cardPill.textContent = 'Active';
           cardPill.className = 'pill pill-ok';
           const masked = student.maskedCardUid || student.cardUid;
@@ -432,8 +614,23 @@
       e.preventDefault();
       const errBox = document.getElementById('req-error');
       errBox.style.display = 'none';
+
       const studentId = document.getElementById('req-student-id').value.trim();
-      const program = document.getElementById('req-program').value.trim();
+      const college = document.getElementById('req-college').value;
+      const program = document.getElementById('req-program').value;
+      const year = document.getElementById('req-year').value;
+      const agreed = document.getElementById('req-terms').checked;
+
+      if (!/^[0-9]{6}$/.test(studentId)) {
+        errBox.textContent = 'Please enter a valid 6-digit numeric UM Student ID (e.g. 553682).';
+        errBox.style.display = 'flex';
+        return;
+      }
+      if (!agreed) {
+        errBox.textContent = 'Please agree to the Terms & Conditions and Acoustic Privacy Policy to continue.';
+        errBox.style.display = 'flex';
+        return;
+      }
 
       const res = await fetch('/api/students/request-registration', {
         method: 'POST',
@@ -442,8 +639,9 @@
           studentId,
           name: storedUser.name,
           email: storedUser.email,
+          college,
           program,
-          year: storedUser.year || '3rd Year'
+          year
         })
       });
       const data = await res.json();
@@ -456,6 +654,7 @@
       loadProfileAndHistory();
     }
 
+    initCollegeDropdowns();
     navigateTo(window.location.hash.replace('#', '') || 'overview');
     loadPublicRoom().then(loadProfileAndHistory);
     setInterval(() => {

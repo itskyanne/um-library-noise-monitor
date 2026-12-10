@@ -8,6 +8,7 @@ Project/
 docs/
 *.jpg
 *.png
+!server/public/assets/*.png
 *.pdf
 *.docx
 *.pptx

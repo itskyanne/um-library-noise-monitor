@@ -898,7 +898,7 @@ app.get('/api/students/:id', (req, res) => {
 });
 
 app.post('/api/students/request-registration', async (req, res) => {
-  const { studentId, name, email, program, year } = req.body;
+  const { studentId, name, email, college, program, year } = req.body;
   if (!studentId || !name || !email) {
     return res.status(400).json({ error: 'Missing required student registration fields' });
   }
@@ -928,7 +928,8 @@ app.post('/api/students/request-registration', async (req, res) => {
     studentId: studentId.trim(),
     name: name.trim(),
     email: normalizedEmail,
-    program: program || 'BS Information Technology',
+    college: (college || 'CCE').trim(),
+    program: (program || 'BS Information Technology').trim(),
     year: year || '3rd Year',
     submittedAt: new Date().toISOString(),
     status: 'pending',
@@ -942,6 +943,7 @@ app.post('/api/students/request-registration', async (req, res) => {
       id: newRequest.studentId,
       name: newRequest.name,
       email: newRequest.email,
+      college: newRequest.college,
       program: newRequest.program,
       year: newRequest.year,
       cardUid: null,
@@ -953,6 +955,7 @@ app.post('/api/students/request-registration', async (req, res) => {
   } else {
     existingStudent.id = newRequest.studentId;
     existingStudent.name = newRequest.name;
+    existingStudent.college = newRequest.college;
     existingStudent.program = newRequest.program;
     existingStudent.year = newRequest.year;
     existingStudent.status = 'pending_binding';
