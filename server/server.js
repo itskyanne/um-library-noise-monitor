@@ -691,39 +691,44 @@ app.post('/api/rfid/tap', async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// 6. Hybrid Auth (Firebase Google Sign-In + Local Offline Fallback)
+// 6. Hybrid Auth (Automatic Role Detection: Librarian -> Student)
 // -------------------------------------------------------------
 app.post('/api/auth/google', async (req, res) => {
-  const { email, name, role, staffInviteCode, studentId, program, year } = req.body;
+  const { email, name, staffInviteCode, studentId, program, year } = req.body;
   if (!email) return res.status(400).json({ error: 'Email is required' });
 
   const db = dbHelper.getDB();
   const normalizedEmail = email.toLowerCase().trim();
+  const invite = (staffInviteCode || '').trim();
 
-  if (role === 'librarian') {
-    let librarian = dbHelper.findLibrarianByEmail(normalizedEmail);
-    if (!librarian) {
-      const expectedCode = db.roomState.policy.staffInviteCode || 'UM-LIB-2026';
-      if (!staffInviteCode || staffInviteCode.trim() !== expectedCode) {
-        return res.status(403).json({ error: 'Valid Staff Invite Code required for new Librarian accounts' });
-      }
-      librarian = {
-        id: `LIB-${Date.now().toString().slice(-4)}`,
-        name: name || normalizedEmail.split('@')[0],
-        email: normalizedEmail,
-        role: 'librarian',
-        authProvider: 'google',
-        createdAt: new Date().toISOString()
-      };
-      db.librarians.push(librarian);
-      dbHelper.logActivity('LIBRARIAN_REGISTERED', `New librarian ${librarian.name} signed in via Google.`);
-      await dbHelper.saveDB();
-    }
-    const { passwordHash, ...safeLib } = librarian;
-    return res.json({ success: true, user: safeLib });
+  // 1. Existing Librarian account -> route automatically to /admin.html
+  const existingLib = dbHelper.findLibrarianByEmail(normalizedEmail);
+  if (existingLib) {
+    const { passwordHash, ...safeLib } = existingLib;
+    return res.json({ success: true, user: { ...safeLib, role: 'librarian' } });
   }
 
-  // Student Google Sign-In
+  // 2. Staff Invite Code provided -> register & sign in as Librarian
+  if (invite) {
+    const expectedCode = db.roomState.policy.staffInviteCode || 'UM-LIB-2026';
+    if (invite !== expectedCode) {
+      return res.status(403).json({ error: 'Invalid Staff Invite Code.' });
+    }
+    const librarian = {
+      id: `LIB-${Date.now().toString().slice(-4)}`,
+      name: name || normalizedEmail.split('@')[0],
+      email: normalizedEmail,
+      role: 'librarian',
+      authProvider: 'google',
+      createdAt: new Date().toISOString()
+    };
+    db.librarians.push(librarian);
+    dbHelper.logActivity('LIBRARIAN_REGISTERED', `New librarian ${librarian.name} signed in via Google.`);
+    await dbHelper.saveDB();
+    return res.json({ success: true, user: librarian });
+  }
+
+  // 3. Otherwise -> Student Google Sign-In
   if (db.roomState.policy.strictUmEmail && !normalizedEmail.endsWith('@umindanao.edu.ph')) {
     return res.status(403).json({ error: 'Strict UM Mode is enabled: please sign in with an @umindanao.edu.ph Google account.' });
   }
@@ -752,23 +757,24 @@ app.post('/api/auth/google', async (req, res) => {
   res.json({ success: true, user: { ...sanitizeStudent(student), role: 'student' } });
 });
 
-// Local Offline Registration
+// Local Registration (Staff Invite Code -> Librarian; otherwise -> Student)
 app.post('/api/auth/register', async (req, res) => {
-  const { email, password, name, role, staffInviteCode, studentId, program, year } = req.body;
+  const { email, password, name, staffInviteCode, studentId, program, year } = req.body;
   if (!email || !password || !name) {
     return res.status(400).json({ error: 'Name, email, and password are required' });
   }
 
   const db = dbHelper.getDB();
   const normalizedEmail = email.toLowerCase().trim();
+  const invite = (staffInviteCode || '').trim();
 
-  if (role === 'librarian') {
+  if (invite) {
     const expectedCode = db.roomState.policy.staffInviteCode || 'UM-LIB-2026';
-    if (!staffInviteCode || staffInviteCode.trim() !== expectedCode) {
-      return res.status(403).json({ error: 'Invalid Staff Invite Code' });
+    if (invite !== expectedCode) {
+      return res.status(403).json({ error: 'Invalid Staff Invite Code.' });
     }
     if (dbHelper.findLibrarianByEmail(normalizedEmail)) {
-      return res.status(400).json({ error: 'A Librarian account with this email already exists' });
+      return res.status(400).json({ error: 'A Librarian account with this email already exists. Please sign in.' });
     }
     const librarian = {
       id: `LIB-${Date.now().toString().slice(-4)}`,
@@ -780,17 +786,17 @@ app.post('/api/auth/register', async (req, res) => {
       createdAt: new Date().toISOString()
     };
     db.librarians.push(librarian);
-    dbHelper.logActivity('LIBRARIAN_REGISTERED', `Librarian ${librarian.name} registered locally.`);
+    dbHelper.logActivity('LIBRARIAN_REGISTERED', `Librarian ${librarian.name} registered.`);
     await dbHelper.saveDB();
     const { passwordHash, ...safeLib } = librarian;
-    return res.json({ success: true, user: safeLib });
+    return res.json({ success: true, user: { ...safeLib, role: 'librarian' } });
   }
 
-  // Student local registration
+  // Student registration
   if (db.roomState.policy.strictUmEmail && !normalizedEmail.endsWith('@umindanao.edu.ph')) {
     return res.status(400).json({ error: 'Strict UM Mode is enabled: must use an @umindanao.edu.ph email' });
   }
-  if (dbHelper.findStudentByEmail(normalizedEmail)) {
+  if (dbHelper.findStudentByEmail(normalizedEmail) || dbHelper.findLibrarianByEmail(normalizedEmail)) {
     return res.status(400).json({ error: 'An account with this email already exists. Please sign in.' });
   }
 
@@ -810,37 +816,40 @@ app.post('/api/auth/register', async (req, res) => {
   };
 
   db.students.push(student);
-  dbHelper.logActivity('STUDENT_SIGNED_UP', `${student.name} registered a local Student Profile.`, null, student.name, student.id);
+  dbHelper.logActivity('STUDENT_SIGNED_UP', `${student.name} registered a Student Profile.`, null, student.name, student.id);
   await dbHelper.saveDB();
   dbHelper.broadcastEvent('students_update', db.students.map(sanitizeStudent));
 
   res.json({ success: true, user: { ...sanitizeStudent(student), role: 'student' } });
 });
 
-// Local Offline Login
+// Local Login (Automatic role detection: checks librarians first, then students)
 app.post('/api/auth/login', (req, res) => {
-  const { email, password, role } = req.body;
+  const { email, password } = req.body;
   if (!email) return res.status(400).json({ error: 'Email is required' });
 
   const normalizedEmail = email.toLowerCase().trim();
 
-  if (role === 'librarian') {
-    const lib = dbHelper.findLibrarianByEmail(normalizedEmail);
-    if (!lib) return res.status(401).json({ error: 'Librarian account not found' });
+  // 1. Check Librarians first
+  const lib = dbHelper.findLibrarianByEmail(normalizedEmail);
+  if (lib) {
     if (lib.passwordHash && lib.passwordHash !== dbHelper.hashPassword(password || '')) {
       return res.status(401).json({ error: 'Incorrect password' });
     }
     const { passwordHash, ...safeLib } = lib;
-    return res.json({ success: true, user: safeLib });
+    return res.json({ success: true, user: { ...safeLib, role: 'librarian' } });
   }
 
+  // 2. Check Students
   const student = dbHelper.findStudentByEmail(normalizedEmail);
-  if (!student) return res.status(401).json({ error: 'Student account not found' });
-  if (student.passwordHash && student.passwordHash !== dbHelper.hashPassword(password || '')) {
-    return res.status(401).json({ error: 'Incorrect password' });
+  if (student) {
+    if (student.passwordHash && student.passwordHash !== dbHelper.hashPassword(password || '')) {
+      return res.status(401).json({ error: 'Incorrect password' });
+    }
+    return res.json({ success: true, user: { ...sanitizeStudent(student), role: 'student' } });
   }
 
-  res.json({ success: true, user: { ...sanitizeStudent(student), role: 'student' } });
+  return res.status(401).json({ error: 'Account not found. Check your email or create an account.' });
 });
 
 // -------------------------------------------------------------
