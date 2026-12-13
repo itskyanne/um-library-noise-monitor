@@ -609,6 +609,33 @@ a:hover { color: var(--maroon-hover); }
 .hero-card .metric-value,
 .hero-card .panel-title { color: #000000; }
 
+/* Pin .hero-card pills to Light Mode high-contrast colors even in Dark Mode */
+.hero-card .pill {
+  background: #F5F6F7;
+  color: #525860;
+  border-color: #DADDE1;
+}
+.hero-card .pill-ok {
+  background: #E9F6F0;
+  color: #0F6E4B;
+  border-color: #BCE2D1;
+}
+.hero-card .pill-warn {
+  background: #FEF4E4;
+  color: #8A5105;
+  border-color: #F2D39F;
+}
+.hero-card .pill-danger {
+  background: #FDECEC;
+  color: #A61B1B;
+  border-color: #F3C2C2;
+}
+.hero-card .pill-maroon {
+  background: #F9ECEC;
+  color: #7A1315;
+  border-color: #E8C5C6;
+}
+
 .panel-header {
   display: flex;
   align-items: flex-start;
@@ -1313,7 +1340,15 @@ tr:last-child td { border-bottom: none; }
 @media (max-width: 520px) {
   #nav-register-btn { display: none; }
   .hero-band .row { flex-direction: column; align-items: stretch; }
-  .btn-hero, .btn-hero-secondary { width: 100%; padding: 14px 18px; }
+  .hero-band .row .btn,
+  .btn-hero,
+  .btn-hero-secondary {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 46px;
+    padding: 13px 18px;
+    width: 100%;
+  }
   .modal-dialog { padding: 18px; }
   .modal-grid { grid-template-columns: 1fr; }
   .toast { left: 16px; right: 16px; text-align: center; }

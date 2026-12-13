@@ -87,11 +87,6 @@
               <span id="live-occupants">0</span> / <span id="live-capacity">8</span> inside · Min <span id="live-quorum">3</span>
             </span>
           </div>
-
-          <div class="row-between" style="margin-top: 10px; font-size: 12.5px; color: #525860;">
-            <span id="nav-esp-pill" class="pill pill-fixed"><span class="pill-dot"></span>Checking ESP32...</span>
-            <span class="tabular">Session Strikes: <strong id="live-strikes" style="color:#000000;">0</strong> / <span id="live-max-strikes">3</span></span>
-          </div>
         </aside>
       </div>
     </section>
@@ -239,8 +234,6 @@
       document.getElementById('live-occupants').textContent = room.occupantsCount;
       document.getElementById('live-capacity').textContent = room.maxCapacity || 8;
       document.getElementById('live-quorum').textContent = room.minQuorum || 3;
-      document.getElementById('live-strikes').textContent = room.groupStrikes || 0;
-      document.getElementById('live-max-strikes').textContent = room.maxStrikes || 3;
 
       const pct = online ? Math.max(4, Math.min(100, ((db - 35) / 60) * 100)) : 0;
       const markPct = Math.max(10, Math.min(96, ((limit - 35) / 60) * 100));
@@ -251,26 +244,17 @@
 
       const noisePill = document.getElementById('live-noise-pill');
       if (!online) {
-        noisePill.textContent = 'Sensor Offline';
+        noisePill.innerHTML = '<span class="pill-dot"></span>Sensor Offline';
         noisePill.className = 'pill';
       } else if (db >= limit) {
-        noisePill.textContent = 'Too Loud';
+        noisePill.innerHTML = '<span class="pill-dot"></span>Too Loud';
         noisePill.className = 'pill pill-danger';
       } else if (db >= limit - 7) {
-        noisePill.textContent = 'Moderate';
+        noisePill.innerHTML = '<span class="pill-dot"></span>Moderate';
         noisePill.className = 'pill pill-warn';
       } else {
-        noisePill.textContent = 'Quiet';
+        noisePill.innerHTML = '<span class="pill-dot"></span>Quiet';
         noisePill.className = 'pill pill-ok';
-      }
-
-      const espPill = document.getElementById('nav-esp-pill');
-      if (online) {
-        espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Online';
-        espPill.className = 'pill pill-ok pill-fixed';
-      } else {
-        espPill.innerHTML = '<span class="pill-dot"></span>ESP32 Offline';
-        espPill.className = 'pill pill-fixed';
       }
 
       const sessionPill = document.getElementById('live-session-pill');
