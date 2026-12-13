@@ -1634,6 +1634,39 @@ tr:last-child td { border-bottom: none; }
   opacity: 0.65;
 }
 
+.filled-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filled-input-wrap input {
+  padding-right: 36px;
+}
+
+.pwd-toggle-btn {
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+.pwd-toggle-btn:hover {
+  color: var(--ink-strong);
+  background: var(--nav-hover);
+}
+
 .btn-auth-solid {
   width: 100%;
   height: 48px;
