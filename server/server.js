@@ -790,13 +790,19 @@ app.post('/api/auth/google', async (req, res) => {
     student = {
       id: studentId || `UM-${Date.now().toString().slice(-6)}`,
       name: name || normalizedEmail.split('@')[0],
+      firstName: '',
+      middleName: '',
+      lastName: '',
       email: normalizedEmail,
-      program: program || 'BS Information Technology',
-      year: year || '3rd Year',
+      college: '',
+      program: program || '',
+      year: year || '',
       cardUid: null,
       strikes: 0,
       banned: false,
       status: 'unregistered',
+      onboardingCompleted: false,
+      tourCompleted: false,
       authProvider: 'google',
       registeredAt: new Date().toISOString()
     };
@@ -855,13 +861,19 @@ app.post('/api/auth/register', async (req, res) => {
   const student = {
     id: (studentId || `UM-${Date.now().toString().slice(-6)}`).trim(),
     name: name.trim(),
+    firstName: '',
+    middleName: '',
+    lastName: '',
     email: normalizedEmail,
-    program: (program || 'BS Information Technology').trim(),
-    year: (year || '3rd Year').trim(),
+    college: '',
+    program: (program || '').trim(),
+    year: (year || '').trim(),
     cardUid: null,
     strikes: 0,
     banned: false,
     status: 'unregistered',
+    onboardingCompleted: false,
+    tourCompleted: false,
     passwordHash: dbHelper.hashPassword(password),
     authProvider: 'local',
     registeredAt: new Date().toISOString()
@@ -947,6 +959,65 @@ app.get('/api/students/:id', (req, res) => {
   const student = dbHelper.findStudentById(req.params.id);
   if (!student) return res.status(404).json({ error: 'Student not found' });
   res.json(sanitizeStudent(student));
+});
+
+// Update Student Profile / Onboarding / Tour State
+app.put('/api/students/:id/profile', async (req, res) => {
+  const db = dbHelper.getDB();
+  const { firstName, middleName, lastName, studentId, college, program, year, onboardingCompleted, tourCompleted, email } = req.body;
+
+  let student = dbHelper.findStudentById(req.params.id);
+  if (!student && email) {
+    student = dbHelper.findStudentByEmail(email);
+  }
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+
+  const oldId = student.id;
+  if (studentId !== undefined) {
+    const cleanId = String(studentId).replace(/\D/g, '').slice(0, 6);
+    if (!/^[0-9]{6}$/.test(cleanId)) {
+      return res.status(400).json({ error: 'UM Student ID must be exactly 6 digits.' });
+    }
+    const conflict = db.students.find(s => s.id === cleanId && s.email.toLowerCase() !== student.email.toLowerCase());
+    if (conflict) {
+      return res.status(409).json({ error: 'That 6-digit UM Student ID is already linked to another account.' });
+    }
+    student.id = cleanId;
+    // Keep any pending registration requests in sync if ID changed
+    db.registrationRequests.forEach(r => {
+      if (r.email && r.email.toLowerCase() === student.email.toLowerCase()) {
+        r.studentId = cleanId;
+      }
+    });
+    // Keep logs/history referencing oldId updated
+    if (oldId && oldId !== cleanId) {
+      db.logs.forEach(l => { if (l.studentId === oldId) l.studentId = cleanId; });
+      db.sessionHistory.forEach(ses => {
+        if (Array.isArray(ses.participants)) {
+          ses.participants.forEach(p => { if (p.id === oldId) p.id = cleanId; });
+        }
+      });
+    }
+  }
+
+  if (firstName !== undefined) student.firstName = String(firstName).trim();
+  if (middleName !== undefined) student.middleName = String(middleName).trim();
+  if (lastName !== undefined) student.lastName = String(lastName).trim();
+
+  if (student.firstName || student.lastName) {
+    student.name = [student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ');
+  }
+
+  if (college !== undefined) student.college = String(college).trim();
+  if (program !== undefined) student.program = String(program).trim();
+  if (year !== undefined) student.year = String(year).trim();
+  if (onboardingCompleted !== undefined) student.onboardingCompleted = Boolean(onboardingCompleted);
+  if (tourCompleted !== undefined) student.tourCompleted = Boolean(tourCompleted);
+
+  await dbHelper.saveDB();
+  dbHelper.broadcastEvent('students_update', db.students.map(sanitizeStudent));
+
+  res.json({ success: true, student: sanitizeStudent(student) });
 });
 
 app.post('/api/students/request-registration', async (req, res) => {

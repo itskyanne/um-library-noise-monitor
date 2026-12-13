@@ -153,13 +153,40 @@ const DEFAULT_POLICY = {
   maxCapacity: 8,
   maxStrikes: 3,
   strikeCooldownSec: 10,
-  strictUmEmail: false,
+  strictUmEmail: true,
   staffInviteCode: 'UM-LIB-2026'
 };
 
+const WHITELISTED_LIBRARIANS = [
+  {
+    id: 'LIB-001',
+    name: 'UM Head Librarian',
+    email: 'librarian@umindanao.edu.ph',
+    role: 'librarian',
+    passwordHash: hashPassword('admin123'),
+    createdAt: '2026-11-20T08:00:00.000Z'
+  },
+  {
+    id: 'LIB-002',
+    name: 'Wacky Paulino (Admin)',
+    email: 'wackyyuandwayne@gmail.com',
+    role: 'librarian',
+    authProvider: 'google',
+    createdAt: '2026-11-20T08:00:00.000Z'
+  },
+  {
+    id: 'LIB-003',
+    name: 'Wacky Paulino (Admin)',
+    email: 'wackyuandwayne@gmail.com',
+    role: 'librarian',
+    authProvider: 'google',
+    createdAt: '2026-11-20T08:00:00.000Z'
+  }
+];
+
 function ensureSchema(db) {
-  if (!Array.isArray(db.students) || db.students.length === 0) {
-    db.students = DEFAULT_STUDENTS.map(s => ({ ...s }));
+  if (!Array.isArray(db.students)) {
+    db.students = [];
   }
   if (!Array.isArray(db.registrationRequests)) db.registrationRequests = [];
   if (!Array.isArray(db.logs)) db.logs = [];
@@ -169,17 +196,14 @@ function ensureSchema(db) {
     db.noiseProfiles = DEFAULT_NOISE_PROFILES.map(p => ({ ...p }));
   }
 
-  if (!Array.isArray(db.librarians) || db.librarians.length === 0) {
-    db.librarians = [
-      {
-        id: 'LIB-001',
-        name: 'UM Head Librarian',
-        email: 'librarian@umindanao.edu.ph',
-        role: 'librarian',
-        passwordHash: hashPassword('admin123'),
-        createdAt: new Date().toISOString()
-      }
-    ];
+  if (!Array.isArray(db.librarians)) {
+    db.librarians = [];
+  }
+  for (const wl of WHITELISTED_LIBRARIANS) {
+    const exists = db.librarians.some(l => (l.email || '').toLowerCase() === wl.email.toLowerCase());
+    if (!exists) {
+      db.librarians.push({ ...wl });
+    }
   }
 
   if (!db.roomState) db.roomState = {};

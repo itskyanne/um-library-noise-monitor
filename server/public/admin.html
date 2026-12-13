@@ -28,6 +28,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="sound-alert-btn" class="nav-icon-btn" onclick="toggleSoundAlerts()" aria-label="Toggle sound alerts" title="Sound Alerts: Off"></button>
         <button type="button" class="nav-icon-btn" data-theme-toggle onclick="toggleSiteTheme()" aria-label="Toggle color theme"></button>
         <button type="button" class="nav-btn-solid" onclick="signOut()">Sign Out</button>
       </div>
@@ -488,6 +489,7 @@
                 <h2 class="panel-title">Completed Room Sessions</h2>
                 <p class="panel-subtitle">Add or edit librarian feedback notes visible to participating students in their History.</p>
               </div>
+              <button type="button" class="btn btn-sm" onclick="exportSessionsCsv()">Export Sessions CSV</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -500,6 +502,13 @@
           </section>
 
           <section class="panel" aria-label="Audit Trail">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Activity Audit Trail</h2>
+                <p class="panel-subtitle">Filter events by category or keyword and export to CSV.</p>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="exportLogsCsv()">Export CSV</button>
+            </div>
             <div class="row" style="margin-bottom: 16px;">
               <input id="log-search" class="input" type="search" placeholder="Search by student name, event, or details..." style="flex: 1; min-width: 220px;" oninput="renderLogs()">
               <select id="log-filter" class="select" style="width: auto; min-width: 170px;" onchange="renderLogs()">
@@ -1256,6 +1265,130 @@
       if (res.ok) { showToast('System reset cleanly for next exhibit demo'); syncOverview(); }
     }
 
+    // ================= CSV EXPORT & LIVE LIBRARIAN ALERTS =================
+    let soundAlertsEnabled = localStorage.getItem('um_lib_sound_alerts') === 'true';
+    let hasInitialSync = false;
+    let lastSeenLogId = null;
+    let lastPendingReqCount = 0;
+
+    function updateSoundToggleUI() {
+      const btn = document.getElementById('sound-alert-btn');
+      if (!btn) return;
+      btn.setAttribute('title', soundAlertsEnabled ? 'Sound Alerts: On' : 'Sound Alerts: Off');
+      btn.setAttribute('aria-pressed', String(soundAlertsEnabled));
+      btn.innerHTML = soundAlertsEnabled
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    }
+
+    function toggleSoundAlerts() {
+      soundAlertsEnabled = !soundAlertsEnabled;
+      localStorage.setItem('um_lib_sound_alerts', String(soundAlertsEnabled));
+      updateSoundToggleUI();
+      if (soundAlertsEnabled) {
+        playAlertChime(false);
+        showToast('Sound alerts enabled');
+      } else {
+        showToast('Sound alerts muted');
+      }
+    }
+
+    function playAlertChime(isUrgent) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = isUrgent ? [880, 660] : [587.33, 880];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.18);
+        });
+      } catch (e) {}
+    }
+
+    function csvEscape(value) {
+      const s = String(value === null || value === undefined ? '' : value);
+      if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const lines = [headers.map(csvEscape).join(',')];
+      rows.forEach(r => lines.push(r.map(csvEscape).join(',')));
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportLogsCsv() {
+      const query = (document.getElementById('log-search')?.value || '').toLowerCase().trim();
+      const filter = document.getElementById('log-filter')?.value || 'ALL';
+      const filtered = state.logs.filter(l => {
+        const text = `${l.type} ${l.details} ${l.studentName || ''}`.toLowerCase();
+        if (query && !text.includes(query)) return false;
+        if (filter === 'STRIKE') return /STRIKE|BAN|DENIED/.test(l.type);
+        if (filter === 'ROOM') return /ROOM_|SESSION_/.test(l.type);
+        if (filter === 'CARD') return /CARD_|REGISTRATION/.test(l.type);
+        if (filter === 'PROFILE') return /PROFILE|POLICY|CALIBRAT/.test(l.type);
+        return true;
+      });
+      if (!filtered.length) {
+        showToast('No matching activity logs to export');
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const rows = filtered.map(l => [
+        new Date(l.timestamp).toLocaleString(),
+        l.type,
+        l.studentName || '',
+        l.studentId || '',
+        l.details || ''
+      ]);
+      downloadCsv(`um-library-activity-logs-${dateStr}.csv`, ['Timestamp', 'Event', 'Student Name', 'Student ID', 'Details'], rows);
+      showToast(`Exported ${filtered.length} activity log(s) to CSV`);
+    }
+
+    function exportSessionsCsv() {
+      const sessions = state.sessionHistory || [];
+      if (!sessions.length) {
+        showToast('No completed sessions to export');
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const rows = sessions.map(s => [
+        s.startedAt ? new Date(s.startedAt).toLocaleString() : '',
+        s.endedAt ? new Date(s.endedAt).toLocaleString() : '',
+        (s.participants || []).map(p => p.name).join('; '),
+        s.avgDecibels !== undefined ? Number(s.avgDecibels).toFixed(1) : '',
+        s.peakDecibels !== undefined ? Number(s.peakDecibels).toFixed(1) : '',
+        `${s.finalStrikes || 0}/${s.maxStrikes || 3}`,
+        s.reason || 'Completed',
+        s.librarianNote || ''
+      ]);
+      downloadCsv(
+        `um-library-sessions-${dateStr}.csv`,
+        ['Started At', 'Ended At', 'Members', 'Avg dB', 'Peak dB', 'Strikes', 'Outcome', 'Librarian Note'],
+        rows
+      );
+      showToast(`Exported ${sessions.length} room session(s) to CSV`);
+    }
+
     async function syncOverview() {
       try {
         const res = await fetch('/api/admin/overview');
@@ -1269,6 +1402,26 @@
         state.requests = d.requests || [];
         state.logs = d.logs || [];
         state.sessionHistory = d.sessionHistory || [];
+
+        // Live Librarian Notifications (Strikes/Bans & New RFID Requests)
+        const newestLog = state.logs[0] || null;
+        const openReqCount = state.requests.filter(r => r.status === 'pending' || r.status === 'approved').length;
+
+        if (hasInitialSync) {
+          if (newestLog && newestLog.id !== lastSeenLogId) {
+            if (/STRIKE|BAN/.test(newestLog.type || '')) {
+              showToast(`Alert: ${newestLog.details}`);
+              if (soundAlertsEnabled) playAlertChime(true);
+            }
+          }
+          if (openReqCount > lastPendingReqCount) {
+            showToast('New RFID Registration Request received!');
+            if (soundAlertsEnabled) playAlertChime(false);
+          }
+        }
+        hasInitialSync = true;
+        if (newestLog) lastSeenLogId = newestLog.id;
+        lastPendingReqCount = openReqCount;
 
         const storagePill = document.getElementById('storage-mode-pill');
         if (d.storageMode === 'firestore') {
@@ -1288,6 +1441,7 @@
       } catch (e) {}
     }
 
+    updateSoundToggleUI();
     navigateTo(window.location.hash.replace('#', '') || 'dashboard');
     syncOverview();
     setInterval(syncOverview, 2000);

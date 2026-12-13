@@ -39,12 +39,15 @@
     <!-- 300px Sticky Left Sidebar -->
     <aside id="student-sidebar" class="sidebar" aria-label="Student Navigation">
       <div class="sidebar-sticky">
-        <div class="notice" style="flex-direction: column; gap: 6px;">
-          <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-strong);" id="sb-student-name">Student</div>
-          <div class="metric-note" id="sb-student-program" style="font-size: 12px; line-height: 1.35;">UM Student</div>
-          <div class="metric-note mono" id="sb-student-id" style="font-size: 12px;">ID Pending</div>
-          <span id="sb-standing-pill" class="pill" style="align-self: flex-start;">Card Not Linked</span>
-        </div>
+        <button type="button" id="sb-profile-card" class="sidebar-profile-card" data-nav="profile" onclick="navigateTo('profile')" title="View or edit your student profile">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;">
+            <div style="font-size: 13.5px; font-weight: 700; color: var(--ink-strong);" id="sb-student-name">Student</div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <div class="metric-note" id="sb-student-program" style="font-size: 12px; line-height: 1.35; margin-bottom: 3px;">UM Student</div>
+          <div class="metric-note mono" id="sb-student-id" style="font-size: 12px; margin-bottom: 7px;">ID Pending</div>
+          <span id="sb-standing-pill" class="pill">Card Not Linked</span>
+        </button>
 
         <div>
           <div class="sidebar-group-title">My Portal</div>
@@ -192,42 +195,25 @@
                   Activate Your RFID Access in 2 Steps
                 </div>
                 <ol>
-                  <li><strong>Submit Registration Request</strong> using your official 6-digit UM Student ID, Year Level, College, and Program below.</li>
+                  <li><strong>Confirm &amp; Submit Registration Request</strong> using your saved UM student profile below.</li>
                   <li><strong>Complete a one-time Binding Tap</strong> by visiting the librarian desk and tapping your physical RFID card on the ESP32 reader.</li>
                 </ol>
               </div>
               <img src="/assets/characters/student-notebook.png" alt="UM Student" class="char-sticker char-bob rfid-callout-char" loading="lazy">
             </div>
 
-            <div class="stack" style="gap: 14px; max-width: 520px;">
-              <div class="field">
-                <label for="req-student-id">UM Student ID (6 digits)</label>
-                <input id="req-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6); validateRfidForm();">
+            <div class="notice" style="justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+              <div>
+                <div class="metric-label" style="margin-bottom: 4px;">Saved Student Details</div>
+                <strong id="card-summary-name" style="color: var(--ink-strong);">—</strong>
+                <div class="metric-note mono" id="card-summary-id" style="margin-top: 2px;">ID: —</div>
+                <div class="metric-note" id="card-summary-academic" style="margin-top: 2px;">—</div>
               </div>
-              <div class="field">
-                <label for="req-year">Year Level</label>
-                <select id="req-year" class="select" required onchange="validateRfidForm()">
-                  <option value="" selected disabled>-- Select Year Level --</option>
-                  <option value="1st Year">1st Year</option>
-                  <option value="2nd Year">2nd Year</option>
-                  <option value="3rd Year">3rd Year</option>
-                  <option value="4th Year">4th Year</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="req-college">College</label>
-                <select id="req-college" class="select" required onchange="populatePrograms(); validateRfidForm();"></select>
-              </div>
-              <div class="field">
-                <label for="req-program">Program</label>
-                <select id="req-program" class="select" required disabled onchange="validateRfidForm()">
-                  <option value="" selected disabled>-- Select a College first --</option>
-                </select>
-              </div>
+              <button type="button" class="btn btn-sm" onclick="navigateTo('profile')">Edit Profile</button>
             </div>
 
             <label class="checkbox-row">
-              <input id="req-terms" type="checkbox" required onchange="validateRfidForm()">
+              <input id="req-terms" type="checkbox" required onchange="document.getElementById('req-submit-btn').disabled = !this.checked">
               <span>I agree to the <a href="#terms" onclick="event.preventDefault(); navigateTo('terms')">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
             </label>
 
@@ -387,6 +373,63 @@
         </div>
       </div>
 
+      <!-- VIEW 6: STUDENT PROFILE -->
+      <div id="view-profile" class="view-section">
+        <div class="view-header">
+          <div>
+            <h1>My Profile</h1>
+            <p>View or update your UM student details used for Collaboration Room RFID access.</p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="startFeatureTour(true)">Replay Feature Tour</button>
+        </div>
+
+        <section class="panel" style="width: 100%;" aria-label="Edit Student Profile">
+          <form id="profile-edit-form" class="stack" style="gap: 14px; max-width: 520px;" autocomplete="off" onsubmit="saveProfileEdit(event)">
+            <div class="field">
+              <label for="prof-first">First Name</label>
+              <input id="prof-first" class="input" type="text" required placeholder="e.g. Wacky">
+            </div>
+            <div class="field">
+              <label for="prof-middle">Middle Name <span style="color:var(--ink-muted);font-weight:400;">(Optional)</span></label>
+              <input id="prof-middle" class="input" type="text" placeholder="Optional">
+            </div>
+            <div class="field">
+              <label for="prof-last">Last Name</label>
+              <input id="prof-last" class="input" type="text" required placeholder="e.g. Paulino">
+            </div>
+            <div class="field">
+              <label for="prof-student-id">UM Student ID (6 digits)</label>
+              <input id="prof-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)">
+            </div>
+            <div class="field">
+              <label for="prof-college">College</label>
+              <select id="prof-college" class="select" required onchange="populateCollegePrograms('prof-college', 'prof-program')"></select>
+            </div>
+            <div class="field">
+              <label for="prof-program">Program</label>
+              <select id="prof-program" class="select" required disabled>
+                <option value="" selected disabled>-- Select a College first --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prof-year">Year Level</label>
+              <select id="prof-year" class="select" required>
+                <option value="" selected disabled>-- Select Year Level --</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+
+            <div id="prof-error" class="notice notice-danger" style="display: none;"></div>
+            <div>
+              <button type="submit" id="prof-save-btn" class="btn btn-primary">Save Profile</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
       <footer class="portal-footer">
         <div class="portal-footer-inner">
           <span>University of Mindanao · UM Library Noise Monitor</span>
@@ -439,6 +482,114 @@
           <div class="metric-label">Librarian Notes &amp; Feedback</div>
           <div id="modal-note" style="color: var(--ink-secondary);">No librarian feedback recorded for this session.</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Student Onboarding Wizard (2 Steps) -->
+  <div id="onboarding-overlay" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="onboarding-container">
+      <div class="onboarding-steps-bar">
+        <span id="ob-pill-1" class="onboarding-step-pill active">Step 1 · Student Details</span>
+        <span id="ob-pill-2" class="onboarding-step-pill">Step 2 · RFID Card (Optional)</span>
+      </div>
+
+      <!-- Step 1: Student Details -->
+      <section id="ob-step-1" class="panel">
+        <div class="row-between" style="margin-bottom: 16px;">
+          <div>
+            <h1 id="ob-title" style="margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--ink-strong);">Complete Your UM Student Profile</h1>
+            <p style="margin: 0; font-size: 13.5px; color: var(--ink-secondary);">Tell us your official student details before accessing Collaboration Room 1.</p>
+          </div>
+          <img src="/assets/characters/greeter-wave.png" alt="UM Greeter" class="char-sticker char-wave" style="height: 76px;">
+        </div>
+
+        <form id="ob-details-form" class="stack" style="gap: 14px;" autocomplete="off" onsubmit="submitOnboardingStep1(event)">
+          <div class="field">
+            <label for="ob-first">First Name</label>
+            <input id="ob-first" class="input" type="text" required autocomplete="off" placeholder="e.g. Wacky" oninput="validateOnboardingStep1()">
+          </div>
+          <div class="field">
+            <label for="ob-middle">Middle Name <span style="color:var(--ink-muted);font-weight:400;">(Optional)</span></label>
+            <input id="ob-middle" class="input" type="text" autocomplete="off" placeholder="Optional">
+          </div>
+          <div class="field">
+            <label for="ob-last">Last Name</label>
+            <input id="ob-last" class="input" type="text" required autocomplete="off" placeholder="e.g. Paulino" oninput="validateOnboardingStep1()">
+          </div>
+          <div class="field">
+            <label for="ob-student-id">UM Student ID (6 digits)</label>
+            <input id="ob-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6); validateOnboardingStep1();">
+            <div id="ob-id-hint" class="id-hint-bar" style="display: none;">
+              <span>Detected from your UM email: <strong class="mono" id="ob-detected-id"></strong></span>
+              <button type="button" id="ob-use-id-btn" class="id-hint-btn" onclick="applyDetectedStudentId()">Use ID</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ob-college">College</label>
+            <select id="ob-college" class="select" required onchange="populateCollegePrograms('ob-college', 'ob-program'); validateOnboardingStep1();"></select>
+          </div>
+          <div class="field">
+            <label for="ob-program">Program</label>
+            <select id="ob-program" class="select" required disabled onchange="validateOnboardingStep1()">
+              <option value="" selected disabled>-- Select a College first --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ob-year">Year Level</label>
+            <select id="ob-year" class="select" required onchange="validateOnboardingStep1()">
+              <option value="" selected disabled>-- Select Year Level --</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+
+          <div id="ob-step1-error" class="notice notice-danger" style="display: none;"></div>
+          <button type="submit" id="ob-next-btn" class="btn btn-primary btn-full" disabled>Continue to Step 2</button>
+        </form>
+      </section>
+
+      <!-- Step 2: Skippable RFID Registration -->
+      <section id="ob-step-2" class="panel" style="display: none;">
+        <h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 700; color: var(--ink-strong);">Request RFID Card Binding</h2>
+        <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--ink-secondary);">Submit your RFID registration now so the librarian can bind your physical card at the desk, or skip and do it later.</p>
+
+        <div class="callout-gold rfid-callout-flex" style="margin-bottom: 16px;">
+          <div>
+            <div class="callout-gold-title">Ready to Activate Room Access</div>
+            <div style="font-size: 13px; line-height: 1.5;" id="ob-summary-text">Your profile is saved!</div>
+          </div>
+          <img src="/assets/characters/student-notebook.png" alt="UM Student" class="char-sticker char-bob" style="height: 82px;">
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom: 16px;">
+          <input id="ob-terms" type="checkbox" onchange="document.getElementById('ob-rfid-submit-btn').disabled = !this.checked">
+          <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
+        </label>
+
+        <div id="ob-step2-error" class="notice notice-danger" style="display: none; margin-bottom: 12px;"></div>
+        <div class="stack" style="gap: 10px;">
+          <button type="button" id="ob-rfid-submit-btn" class="btn btn-primary btn-full" disabled onclick="submitOnboardingRfid()">Submit RFID Registration Request</button>
+          <button type="button" class="btn btn-full" onclick="finishOnboarding(false)">Skip for now</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 4-Step Guided Feature Tour Overlay -->
+  <div id="tour-backdrop" class="tour-backdrop" onclick="finishFeatureTour(true)"></div>
+  <div id="tour-spotlight" class="tour-spotlight-ring"></div>
+  <div id="tour-popover" class="tour-popover" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-popover-step" id="tour-step-label">STEP 1 OF 4</div>
+    <h3 id="tour-title">Your Student Profile</h3>
+    <p id="tour-desc">Click your profile card anytime to update your student details.</p>
+    <div class="tour-popover-actions">
+      <button type="button" class="auth-link-btn" style="color: var(--ink-muted);" onclick="finishFeatureTour(true)">Skip</button>
+      <div class="row" style="gap: 8px;">
+        <button type="button" id="tour-back-btn" class="btn btn-sm" onclick="prevTourStep()">Back</button>
+        <button type="button" id="tour-next-btn" class="btn btn-sm btn-primary" onclick="nextTourStep()">Next</button>
       </div>
     </div>
   </div>
@@ -541,19 +692,19 @@
       }
     };
 
-    function initCollegeDropdowns() {
-      const colSel = document.getElementById('req-college');
+    function populateCollegeSelect(selectId) {
+      const colSel = document.getElementById(selectId);
+      if (!colSel) return;
       colSel.innerHTML = '<option value="" selected disabled>-- Select College --</option>' +
         Object.entries(UM_COLLEGES)
           .map(([code, info]) => `<option value="${code}">${info.label}</option>`)
           .join('');
-      populatePrograms();
-      validateRfidForm();
     }
 
-    function populatePrograms() {
-      const code = document.getElementById('req-college').value;
-      const progSel = document.getElementById('req-program');
+    function populateCollegePrograms(colId, progId, selectedProgram) {
+      const code = document.getElementById(colId)?.value || '';
+      const progSel = document.getElementById(progId);
+      if (!progSel) return;
       const list = (UM_COLLEGES[code] && UM_COLLEGES[code].programs) || [];
       if (!code || !list.length) {
         progSel.disabled = true;
@@ -562,25 +713,297 @@
         progSel.disabled = false;
         progSel.innerHTML = '<option value="" selected disabled>-- Select Program --</option>' +
           list.map(p => `<option value="${p}">${p}</option>`).join('');
+        if (selectedProgram && list.includes(selectedProgram)) {
+          progSel.value = selectedProgram;
+        }
       }
-      validateRfidForm();
     }
 
-    function validateRfidForm() {
-      const id = (document.getElementById('req-student-id')?.value || '').trim();
-      const year = document.getElementById('req-year')?.value || '';
-      const college = document.getElementById('req-college')?.value || '';
-      const program = document.getElementById('req-program')?.value || '';
-      const agreed = Boolean(document.getElementById('req-terms')?.checked);
-      const valid = /^[0-9]{6}$/.test(id) && Boolean(year) && Boolean(college) && Boolean(program) && agreed;
-      const btn = document.getElementById('req-submit-btn');
-      if (btn) btn.disabled = !valid;
+    function initCollegeDropdowns() {
+      populateCollegeSelect('ob-college');
+      populateCollegeSelect('prof-college');
+      populateCollegePrograms('ob-college', 'ob-program');
+      populateCollegePrograms('prof-college', 'prof-program');
     }
 
-    const VALID_VIEWS = ['dashboard', 'card', 'room', 'history', 'terms'];
+    const VALID_VIEWS = ['dashboard', 'card', 'room', 'history', 'terms', 'profile'];
     let loadedSessions = [];
     let studentLineChart = null;
     let lastRoomPayload = null;
+    let currentStudent = null;
+    let profileFormLoaded = false;
+    let onboardingOpen = false;
+    let detectedEmailId = null;
+
+    // Detect 6-digit UM ID in @umindanao.edu.ph email for smart hint (never auto-fills without click)
+    (function detectUmIdHint() {
+      const m = (storedUser?.email || '').match(/(\d{6})/);
+      if (m) {
+        detectedEmailId = m[1];
+        const hintEl = document.getElementById('ob-id-hint');
+        const idSpan = document.getElementById('ob-detected-id');
+        const useBtn = document.getElementById('ob-use-id-btn');
+        if (hintEl && idSpan && useBtn) {
+          idSpan.textContent = detectedEmailId;
+          useBtn.textContent = `Use ${detectedEmailId}`;
+          hintEl.style.display = 'flex';
+        }
+      }
+    })();
+
+    function applyDetectedStudentId() {
+      if (!detectedEmailId) return;
+      document.getElementById('ob-student-id').value = detectedEmailId;
+      validateOnboardingStep1();
+    }
+
+    function validateOnboardingStep1() {
+      const first = (document.getElementById('ob-first')?.value || '').trim();
+      const last = (document.getElementById('ob-last')?.value || '').trim();
+      const id = (document.getElementById('ob-student-id')?.value || '').trim();
+      const college = document.getElementById('ob-college')?.value || '';
+      const program = document.getElementById('ob-program')?.value || '';
+      const year = document.getElementById('ob-year')?.value || '';
+      const valid = Boolean(first) && Boolean(last) && /^[0-9]{6}$/.test(id) && Boolean(college) && Boolean(program) && Boolean(year);
+      const btn = document.getElementById('ob-next-btn');
+      if (btn) btn.disabled = !valid;
+    }
+
+    async function submitOnboardingStep1(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('ob-step1-error');
+      errBox.style.display = 'none';
+      const btn = document.getElementById('ob-next-btn');
+      btn.disabled = true;
+
+      const payload = {
+        firstName: document.getElementById('ob-first').value.trim(),
+        middleName: document.getElementById('ob-middle').value.trim(),
+        lastName: document.getElementById('ob-last').value.trim(),
+        studentId: document.getElementById('ob-student-id').value.trim(),
+        college: document.getElementById('ob-college').value,
+        program: document.getElementById('ob-program').value,
+        year: document.getElementById('ob-year').value,
+        onboardingCompleted: true,
+        email: storedUser.email
+      };
+
+      try {
+        const targetId = (currentStudent && currentStudent.id) || storedUser.id;
+        const res = await fetch(`/api/students/${encodeURIComponent(targetId)}/profile`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save profile');
+
+        currentStudent = data.student;
+        storedUser.id = data.student.id;
+        storedUser.name = data.student.name;
+        localStorage.setItem('um_lib_user', JSON.stringify(storedUser));
+        profileFormLoaded = false;
+
+        document.getElementById('ob-summary-text').textContent =
+          `${data.student.name} · ID ${data.student.id} · ${data.student.college} (${data.student.program}, ${data.student.year})`;
+        document.getElementById('ob-pill-1').className = 'onboarding-step-pill done';
+        document.getElementById('ob-pill-2').className = 'onboarding-step-pill active';
+        document.getElementById('ob-step-1').style.display = 'none';
+        document.getElementById('ob-step-2').style.display = 'block';
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'flex';
+        btn.disabled = false;
+      }
+    }
+
+    async function submitOnboardingRfid() {
+      const errBox = document.getElementById('ob-step2-error');
+      errBox.style.display = 'none';
+      const btn = document.getElementById('ob-rfid-submit-btn');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/students/request-registration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentId: currentStudent.id,
+            name: currentStudent.name,
+            email: currentStudent.email,
+            college: currentStudent.college,
+            program: currentStudent.program,
+            year: currentStudent.year
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not submit RFID request');
+        finishOnboarding(true);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'flex';
+        btn.disabled = false;
+      }
+    }
+
+    function finishOnboarding(submittedRfid) {
+      onboardingOpen = false;
+      document.getElementById('onboarding-overlay').classList.remove('open');
+      if (submittedRfid) {
+        showToast('Profile saved & RFID Request submitted! Visit the library desk for your Binding Tap.');
+      } else {
+        showToast('Welcome to the UM Library Student Portal!');
+      }
+      loadProfileAndHistory().then(() => {
+        if (!currentStudent || !currentStudent.tourCompleted) {
+          setTimeout(() => startFeatureTour(false), 350);
+        }
+      });
+    }
+
+    async function saveProfileEdit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('prof-error');
+      errBox.style.display = 'none';
+      const btn = document.getElementById('prof-save-btn');
+      btn.disabled = true;
+
+      const payload = {
+        firstName: document.getElementById('prof-first').value.trim(),
+        middleName: document.getElementById('prof-middle').value.trim(),
+        lastName: document.getElementById('prof-last').value.trim(),
+        studentId: document.getElementById('prof-student-id').value.trim(),
+        college: document.getElementById('prof-college').value,
+        program: document.getElementById('prof-program').value,
+        year: document.getElementById('prof-year').value,
+        onboardingCompleted: true,
+        email: storedUser.email
+      };
+
+      try {
+        const targetId = (currentStudent && currentStudent.id) || storedUser.id;
+        const res = await fetch(`/api/students/${encodeURIComponent(targetId)}/profile`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not update profile');
+        currentStudent = data.student;
+        storedUser.id = data.student.id;
+        storedUser.name = data.student.name;
+        localStorage.setItem('um_lib_user', JSON.stringify(storedUser));
+        showToast('Student profile updated!');
+        loadProfileAndHistory();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'flex';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 4-Step Guided Feature Tour
+    const TOUR_STEPS = [
+      {
+        selector: '#sb-profile-card',
+        title: 'Your Student Profile',
+        desc: 'Click your profile card anytime to update your student details or replay this tour.'
+      },
+      {
+        selector: '[data-nav="dashboard"]',
+        title: 'Dashboard',
+        desc: 'View your personal strike standing, stats, and latest room session at a glance.'
+      },
+      {
+        selector: '[data-nav="card"]',
+        title: 'RFID Card',
+        desc: 'Request or track your physical RFID card binding status with masked card IDs.'
+      },
+      {
+        selector: '[data-nav="room"]',
+        title: 'Room Status',
+        desc: 'Check live Collaboration Room 1 noise levels and availability before walking over.'
+      }
+    ];
+    let tourIndex = 0;
+    let tourActive = false;
+
+    function startFeatureTour(isReplay) {
+      if (onboardingOpen) return;
+      tourActive = true;
+      tourIndex = 0;
+      if (window.innerWidth <= 996) toggleSidebar(true);
+      document.getElementById('tour-backdrop').classList.add('open');
+      document.getElementById('tour-spotlight').classList.add('open');
+      document.getElementById('tour-popover').classList.add('open');
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      const step = TOUR_STEPS[tourIndex];
+      const target = document.querySelector(step.selector);
+      const ring = document.getElementById('tour-spotlight');
+      const pop = document.getElementById('tour-popover');
+
+      document.getElementById('tour-step-label').textContent = `STEP ${tourIndex + 1} OF ${TOUR_STEPS.length}`;
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-desc').textContent = step.desc;
+      document.getElementById('tour-back-btn').style.display = tourIndex === 0 ? 'none' : 'inline-flex';
+      document.getElementById('tour-next-btn').textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Done' : 'Next';
+
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        ring.style.top = `${rect.top - 4}px`;
+        ring.style.left = `${rect.left - 4}px`;
+        ring.style.width = `${rect.width + 8}px`;
+        ring.style.height = `${rect.height + 8}px`;
+
+        if (window.innerWidth > 640) {
+          const left = Math.min(window.innerWidth - 360, rect.right + 18);
+          const top = Math.max(88, Math.min(window.innerHeight - 210, rect.top));
+          pop.style.left = `${left}px`;
+          pop.style.top = `${top}px`;
+        }
+      }
+    }
+
+    function nextTourStep() {
+      if (tourIndex < TOUR_STEPS.length - 1) {
+        tourIndex++;
+        renderTourStep();
+      } else {
+        finishFeatureTour(true);
+      }
+    }
+
+    function prevTourStep() {
+      if (tourIndex > 0) {
+        tourIndex--;
+        renderTourStep();
+      }
+    }
+
+    async function finishFeatureTour(persist) {
+      tourActive = false;
+      document.getElementById('tour-backdrop').classList.remove('open');
+      document.getElementById('tour-spotlight').classList.remove('open');
+      document.getElementById('tour-popover').classList.remove('open');
+      if (window.innerWidth <= 996) toggleSidebar(false);
+
+      if (persist && currentStudent && !currentStudent.tourCompleted) {
+        currentStudent.tourCompleted = true;
+        try {
+          await fetch(`/api/students/${encodeURIComponent(currentStudent.id)}/profile`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tourCompleted: true, email: storedUser.email })
+          });
+        } catch (e) {}
+      }
+    }
+
+    window.addEventListener('resize', () => { if (tourActive) renderTourStep(); });
 
     function openSessionModal(idx) {
       const ses = loadedSessions[idx];
@@ -674,7 +1097,20 @@
         const lookupRes = await fetch(`/api/students/lookup/email?email=${encodeURIComponent(storedUser.email)}`);
         if (!lookupRes.ok) return;
         const student = await lookupRes.json();
+        currentStudent = student;
         const hasCard = Boolean(student.cardUid);
+
+        // Open 2-step Onboarding Wizard for first-time students
+        if (!student.onboardingCompleted && !onboardingOpen) {
+          onboardingOpen = true;
+          document.getElementById('onboarding-overlay').classList.add('open');
+        } else if (student.onboardingCompleted && !student.tourCompleted && !tourActive && !onboardingOpen) {
+          setTimeout(() => {
+            if (!tourActive && !onboardingOpen && currentStudent && !currentStudent.tourCompleted) {
+              startFeatureTour(false);
+            }
+          }, 300);
+        }
 
         document.getElementById('student-greeting').textContent = student.name;
         const colTag = student.college ? `${student.college} · ` : '';
@@ -684,6 +1120,29 @@
           ? `${student.college} (${student.program || 'Student'})`
           : (student.program || 'UM Student');
         document.getElementById('sb-student-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `ID ${student.id}` : 'ID Pending';
+
+        // Update simplified RFID card summary box
+        document.getElementById('card-summary-name').textContent = student.name || '—';
+        document.getElementById('card-summary-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `UM Student ID: ${student.id}` : 'UM Student ID: Not set';
+        document.getElementById('card-summary-academic').textContent = student.college
+          ? `${student.college} · ${student.program || ''} · ${student.year || ''}`
+          : 'Complete your profile first';
+
+        // Hydrate Profile Edit form once
+        if (!profileFormLoaded && student.onboardingCompleted) {
+          document.getElementById('prof-first').value = student.firstName || '';
+          document.getElementById('prof-middle').value = student.middleName || '';
+          document.getElementById('prof-last').value = student.lastName || '';
+          document.getElementById('prof-student-id').value = /^[0-9]{6}$/.test(student.id || '') ? student.id : '';
+          if (student.college && UM_COLLEGES[student.college]) {
+            document.getElementById('prof-college').value = student.college;
+            populateCollegePrograms('prof-college', 'prof-program', student.program);
+          }
+          if (student.year) {
+            document.getElementById('prof-year').value = student.year;
+          }
+          profileFormLoaded = true;
+        }
 
         // Strike Standing + Locked Blur Overlay when no card is linked
         document.getElementById('my-strikes').textContent = `${student.strikes || 0} / ${currentMaxStrikes}`;
@@ -961,14 +1420,9 @@
       const errBox = document.getElementById('req-error');
       errBox.style.display = 'none';
 
-      const studentId = document.getElementById('req-student-id').value.trim();
-      const college = document.getElementById('req-college').value;
-      const program = document.getElementById('req-program').value;
-      const year = document.getElementById('req-year').value;
       const agreed = document.getElementById('req-terms').checked;
-
-      if (!/^[0-9]{6}$/.test(studentId)) {
-        errBox.textContent = 'Please enter a valid 6-digit numeric UM Student ID (e.g. 553682).';
+      if (!currentStudent || !/^[0-9]{6}$/.test(currentStudent.id || '')) {
+        errBox.textContent = 'Please complete your 6-digit UM Student ID in My Profile first.';
         errBox.style.display = 'flex';
         return;
       }
@@ -982,12 +1436,12 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentId,
-          name: storedUser.name,
-          email: storedUser.email,
-          college,
-          program,
-          year
+          studentId: currentStudent.id,
+          name: currentStudent.name,
+          email: currentStudent.email,
+          college: currentStudent.college || '',
+          program: currentStudent.program || '',
+          year: currentStudent.year || ''
         })
       });
       const data = await res.json();

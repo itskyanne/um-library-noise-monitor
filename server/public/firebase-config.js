@@ -49,11 +49,9 @@ export async function signInWithGooglePopup(strictUmDomain = false) {
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
 
-  const customParams = { prompt: "select_account" };
-  if (strictUmDomain) {
-    customParams.hd = "umindanao.edu.ph";
-  }
-  provider.setCustomParameters(customParams);
+  // Always show account chooser without locking hd so whitelisted Gmail librarians
+  // can pick their account while the backend enforces @umindanao.edu.ph for students.
+  provider.setCustomParameters({ prompt: "select_account" });
 
   const result = await signInWithPopup(auth, provider);
   return {

@@ -1780,3 +1780,184 @@ tr:last-child td { border-bottom: none; }
 .auth-minimal-footer a:hover {
   color: var(--ink-strong);
 }
+
+/* ================= CLICKABLE SIDEBAR PROFILE, ONBOARDING & GUIDED TOUR ================= */
+.sidebar-profile-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  display: block;
+  font-family: var(--font-sans);
+  color: inherit;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.sidebar-profile-card:hover,
+.sidebar-profile-card.active {
+  border-color: var(--maroon-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lw);
+}
+
+.onboarding-overlay {
+  position: fixed;
+  inset: var(--nav-height) 0 0 0;
+  z-index: 48;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: 36px 20px 64px;
+  display: none;
+}
+.onboarding-overlay.open {
+  display: block;
+}
+
+.onboarding-container {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.onboarding-steps-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.onboarding-step-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+.onboarding-step-pill.active {
+  background: var(--maroon-soft);
+  color: var(--maroon);
+  border-color: var(--maroon-border);
+}
+.onboarding-step-pill.done {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.id-hint-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  font-size: 12.5px;
+  color: var(--gold);
+}
+
+.id-hint-btn {
+  border: 1px solid var(--gold-border);
+  background: var(--surface);
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.id-hint-btn:hover {
+  border-color: var(--ink-strong);
+}
+
+/* Guided Feature Tour Spotlight */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.56);
+  display: none;
+}
+.tour-backdrop.open {
+  display: block;
+}
+
+.tour-spotlight-ring {
+  position: fixed;
+  z-index: 92;
+  border-radius: 10px;
+  border: 2.5px solid #F4E4BC;
+  box-shadow: 0 0 0 4px rgba(122, 19, 21, 0.35);
+  pointer-events: none;
+  transition: top 220ms var(--ease), left 220ms var(--ease), width 220ms var(--ease), height 220ms var(--ease);
+  display: none;
+}
+.tour-spotlight-ring.open {
+  display: block;
+}
+
+.tour-popover {
+  position: fixed;
+  z-index: 95;
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-tl);
+  padding: 18px 20px;
+  display: none;
+  transition: top 220ms var(--ease), left 220ms var(--ease);
+}
+.tour-popover.open {
+  display: block;
+}
+
+.tour-popover-step {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--maroon);
+  margin-bottom: 6px;
+}
+
+.tour-popover h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.tour-popover p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.tour-popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .tour-popover {
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 18px !important;
+    top: auto !important;
+    width: auto !important;
+  }
+}

@@ -135,11 +135,6 @@
         emailInput.focus();
         return;
       }
-      if (strictUmEmail && !email.toLowerCase().endsWith('@umindanao.edu.ph')) {
-        showError('Strict UM Email Mode is active. Please use an @umindanao.edu.ph address.');
-        emailInput.focus();
-        return;
-      }
 
       document.getElementById('chosen-email-display').textContent = email;
       currentStep = 2;
