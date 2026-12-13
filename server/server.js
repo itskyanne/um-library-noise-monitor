@@ -60,9 +60,16 @@ function getEnrichedRoomState(db) {
     ? (Date.now() - new Date(room.esp32LastSeen).getTime()) < 15000
     : false;
 
+  const pendingMinutes = (room.sessionStatus === 'pending' && room.pendingSince)
+    ? Math.floor((Date.now() - new Date(room.pendingSince).getTime()) / 60000)
+    : 0;
+  const pendingStale = room.sessionStatus === 'pending' && pendingMinutes >= 5;
+
   return {
     ...room,
     esp32Online,
+    pendingMinutes,
+    pendingStale,
     activeOccupantsDetails
   };
 }
@@ -118,6 +125,7 @@ function endRoomSession(db, reason = 'Ended by Librarian') {
   room.groupStrikes = 0;
   room.isBanned = false;
   room.sessionStatus = 'available';
+  room.pendingSince = null;
   room.lastStrikeAt = null;
   room.sessionMetrics = null;
 }
@@ -706,6 +714,7 @@ app.post('/api/rfid/tap', async (req, res) => {
   if (room.sessionStatus !== 'active') {
     if (count >= minQuorum) {
       room.sessionStatus = 'active';
+      room.pendingSince = null;
       room.sessionMetrics = {
         startedAt: new Date().toISOString(),
         dbSamplesSum: 0,
@@ -714,6 +723,9 @@ app.post('/api/rfid/tap', async (req, res) => {
       };
       sessionJustActivated = true;
     } else {
+      if (room.sessionStatus !== 'pending' || !room.pendingSince) {
+        room.pendingSince = new Date().toISOString();
+      }
       room.sessionStatus = 'pending';
     }
   }

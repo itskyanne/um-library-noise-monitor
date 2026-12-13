@@ -584,7 +584,6 @@ a:hover { color: var(--maroon-hover); }
 .portal-footer {
   margin-top: auto;
   padding-top: 28px;
-  margin-top: auto;
 }
 
 .portal-footer-inner {
@@ -1851,6 +1850,7 @@ tr:last-child td { border-bottom: none; }
 .onboarding-steps-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
 }

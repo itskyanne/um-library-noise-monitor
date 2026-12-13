@@ -837,7 +837,7 @@ void loop() {
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
 
-  if (millis() - lastTelemetryTime >= 3000) {
+  if (millis() - lastTelemetryTime >= 4000) {
     lastTelemetryTime = millis();
     sendTelemetryToBackend();
   }

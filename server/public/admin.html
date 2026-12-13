@@ -93,6 +93,15 @@
         <button type="button" class="btn btn-sm btn-danger" onclick="cancelPairing()">Cancel Binding</button>
       </div>
 
+      <!-- Subtle Pending Quorum > 5 Min Notice -->
+      <div id="pending-stale-banner" class="notice notice-warn" style="display: none; margin-bottom: 20px;">
+        <div>
+          <strong>Room Pending Below Quorum:</strong> Collaboration Room 1 has been waiting for Minimum Quorum for
+          <strong id="pending-stale-mins">5+</strong> minutes (<span id="pending-stale-occ">1/3</span> inside). Live noise monitoring is active, but Strikes remain paused until quorum is met.
+        </div>
+        <button type="button" class="btn btn-sm" onclick="endSessionNow()">Clear Room</button>
+      </div>
+
       <!-- VIEW 1: DASHBOARD -->
       <div id="view-dashboard" class="view-section">
         <div class="view-header">
@@ -255,60 +264,7 @@
         </div>
 
         <div class="stack">
-          <div class="stack" style="margin-bottom: 24px;">
-          <!-- Real-Time Noise Level Line Graph -->
-          <section class="panel" aria-label="Real-Time Noise Line Graph">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Real-Time Room 1 Noise Level (dB)</h2>
-                <p class="panel-subtitle">Last 30 telemetry samples vs. active Noise Profile threshold (dashed line).</p>
-              </div>
-              <span id="admin-chart-pill" class="pill">Waiting for ESP32</span>
-            </div>
-            <div class="chart-box">
-              <canvas id="admin-noise-line"></canvas>
-              <div id="admin-noise-empty" class="chart-empty">
-                <strong>Waiting for ESP32 telemetry...</strong>
-                <span>Power on Collaboration Room 1 to stream live decibel readings.</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- Noise Distribution Donut + Recent Sessions Bar -->
-          <div class="grid-2">
-            <section class="panel" aria-label="Noise Distribution Chart">
-              <div class="panel-header">
-                <div>
-                  <h2 class="panel-title">Noise Distribution</h2>
-                  <p class="panel-subtitle">Quiet, Moderate, and Loud share of recent readings.</p>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="admin-noise-donut"></canvas>
-                <div id="admin-donut-empty" class="chart-empty">
-                  <span>No telemetry samples yet.</span>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel" aria-label="Recent Sessions Bar Chart">
-              <div class="panel-header">
-                <div>
-                  <h2 class="panel-title">Recent Sessions (Avg dB &amp; Strikes)</h2>
-                  <p class="panel-subtitle">Average noise and strike count across the last 6 sessions.</p>
-                </div>
-              </div>
-              <div class="chart-box">
-                <canvas id="admin-sessions-bar"></canvas>
-                <div id="admin-bar-empty" class="chart-empty">
-                  <span>No completed room sessions yet.</span>
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-
-        <div class="grid-main-side">
+          <div class="grid-main-side">
             <section class="panel" aria-label="Room 1 Live Monitor">
               <div class="panel-header">
                 <div>
@@ -962,6 +918,17 @@
         document.getElementById('pairing-target-name').textContent = r.pairingMode.targetStudentName || 'Student';
       } else {
         banner.style.display = 'none';
+      }
+
+      const staleBanner = document.getElementById('pending-stale-banner');
+      if (staleBanner) {
+        if (r.pendingStale) {
+          staleBanner.style.display = 'flex';
+          document.getElementById('pending-stale-mins').textContent = `${r.pendingMinutes || 5}`;
+          document.getElementById('pending-stale-occ').textContent = `${(r.activeOccupants || []).length}/${minQuorum}`;
+        } else {
+          staleBanner.style.display = 'none';
+        }
       }
     }
 
