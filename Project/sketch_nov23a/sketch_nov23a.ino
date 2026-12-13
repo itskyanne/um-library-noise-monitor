@@ -78,8 +78,9 @@ const int BUZZER_PIN = 4;  // Passive buzzer
 // ================= SAMPLING & ACOUSTIC THRESHOLDS =================
 // All policy & threshold values below auto-sync from Node.js backend every 2 seconds!
 const int SAMPLE_WINDOW_MS = 50;
-int noiseThreshold         = 950;  // Synced from active Noise Profile (rawThreshold)
-int sustainedCount         = 20;   // Synced from active Noise Profile (20 x 50ms = 1.0s)
+int noiseThreshold         = 950;   // Synced from active Noise Profile (rawThreshold)
+float thresholdDb          = 75.0;  // Synced from active Noise Profile (dB limit)
+int sustainedCount         = 20;    // Synced from active Noise Profile (20 x 50ms = 1.0s)
 int minQuorum              = 3;    // Synced from Room Policy (1=Testing, 3=Standard, 4=Large)
 int maxStrikes             = 3;    // Synced from Room Policy (1..5)
 int strikeCooldownSec      = 10;   // Synced from Room Policy (5..30s)
@@ -250,6 +251,12 @@ void applyBackendSync(const String &payload) {
     noiseThreshold = newThreshold;
     Serial.print(">>> [SYNC] Noise Threshold updated to raw ");
     Serial.println(noiseThreshold);
+  }
+
+  int dbIdx = payload.indexOf("\"thresholdDb\":");
+  if (dbIdx != -1) {
+    float newDb = payload.substring(dbIdx + 14).toFloat();
+    if (newDb >= 40.0 && newDb <= 100.0) thresholdDb = newDb;
   }
 
   int newSustained = extractJsonInt(payload, "sustainedCount", sustainedCount);
@@ -724,16 +731,16 @@ void loop() {
   }
 
   // -------------------------------------------------------------
-  // 3. Noise Tracking against Threshold
+  // 3. Noise Tracking against Threshold (matches website dB limit)
   // -------------------------------------------------------------
-  if (latestPeakToPeak > noiseThreshold) {
+  if (latestDB >= thresholdDb || latestPeakToPeak > noiseThreshold) {
     loudCounter++;
   } else {
     if (loudCounter > 0) loudCounter--;
   }
 
   // -------------------------------------------------------------
-  // 4. Noise Violation & Strike Logic (Only during Active Session + Cooldown)
+  // 4. Noise Alert (Always Beep + Red LED) & Strike Logic (Active Session Only)
   // -------------------------------------------------------------
   unsigned long cooldownMs = (unsigned long)strikeCooldownSec * 1000UL;
   bool cooldownReady = (lastStrikeMillis == 0) || (millis() - lastStrikeMillis >= cooldownMs);
@@ -762,6 +769,14 @@ void loop() {
 
       // Push immediate strike event to backend & sync updated room state
       sendTelemetryToBackend(true);
+    } else if (sessionStatus != "active" && millis() >= alarmEndTime) {
+      // Room is empty / waiting for quorum: still alert with Red LED + Buzzer (no strike issued)
+      alarmEndTime = millis() + 3000;
+      digitalWrite(LED_GREEN, LOW);
+      digitalWrite(LED_RED, HIGH);
+      Serial.println("\n>>> [NOISE WARNING] Loud room detected (No active session -> no strike)");
+      showLcdMessage("!! TOO LOUD !!", "Quiet Please!", 2500);
+      playLoudWarning();
     }
     loudCounter = 0;
   } else {
