@@ -610,6 +610,45 @@
     </main>
   </div>
 
+  <!-- Edit Noise Profile Modal -->
+  <div id="edit-profile-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-prof-modal-title" onclick="if (event.target === this) closeEditProfileModal()">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="edit-prof-modal-title">Edit Noise Profile</h2>
+          <div class="metric-note">Update name, decibel limit, hold duration, or description.</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeEditProfileModal()" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="edit-profile-form" class="stack" style="gap: 14px;" onsubmit="saveEditedProfile(event)">
+        <input type="hidden" id="edit-prof-id">
+        <div class="field">
+          <label for="edit-prof-name">Profile Name</label>
+          <input id="edit-prof-name" class="input" type="text" required placeholder="e.g. Group Discussion">
+        </div>
+        <div class="grid-2" style="gap: 12px;">
+          <div class="field">
+            <label for="edit-prof-db">Noise Limit (dB)</label>
+            <input id="edit-prof-db" class="input mono" type="number" min="45" max="95" step="0.5" required>
+          </div>
+          <div class="field">
+            <label for="edit-prof-sec">Hold Duration (s)</label>
+            <input id="edit-prof-sec" class="input mono" type="number" min="0.3" max="3.0" step="0.1" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-prof-desc">Description <span style="color:var(--ink-muted);font-weight:400;">(Optional)</span></label>
+          <input id="edit-prof-desc" class="input" type="text" placeholder="Short note about when to use this profile">
+        </div>
+        <div class="row" style="justify-content: flex-end; gap: 8px; margin-top: 4px;">
+          <button type="button" class="btn btn-sm" onclick="closeEditProfileModal()">Cancel</button>
+          <button type="submit" id="edit-prof-save-btn" class="btn btn-sm btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -949,7 +988,7 @@
             </div>
             <div class="row" style="gap: 6px;">
               ${!isActive ? `<button type="button" class="btn btn-sm btn-primary" onclick="activateProfile('${p.id}')">Activate</button>` : ''}
-              <button type="button" class="btn btn-sm" onclick="renameProfile('${p.id}', '${escapeHtml(p.name)}')">Rename</button>
+              <button type="button" class="btn btn-sm" onclick="openEditProfileModal('${p.id}')">Edit</button>
               ${!isActive ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteProfile('${p.id}')">Delete</button>` : ''}
             </div>
           </div>
@@ -1163,15 +1202,56 @@
       if (res.ok) { showToast('Active Noise Profile switched — syncing to ESP32'); syncOverview(); }
     }
 
-    async function renameProfile(id, oldName) {
-      const newName = prompt('Rename Noise Profile:', oldName);
-      if (!newName || !newName.trim() || newName.trim() === oldName) return;
-      const res = await fetch(`/api/profiles/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newName.trim() })
-      });
-      if (res.ok) { showToast(`Renamed to "${newName.trim()}"`); syncOverview(); }
+    function openEditProfileModal(id) {
+      const p = state.noiseProfiles.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-prof-id').value = p.id;
+      document.getElementById('edit-prof-name').value = p.name || '';
+      document.getElementById('edit-prof-db').value = Number(p.thresholdDb || 75).toFixed(1);
+      document.getElementById('edit-prof-sec').value = ((p.sustainedCount || 20) * 0.05).toFixed(1);
+      document.getElementById('edit-prof-desc').value = p.description || '';
+      document.getElementById('edit-profile-modal').classList.add('open');
+      setTimeout(() => document.getElementById('edit-prof-name').focus(), 20);
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeEditProfileModal();
+    });
+
+    async function saveEditedProfile(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-prof-id').value;
+      const name = document.getElementById('edit-prof-name').value.trim();
+      const thresholdDb = parseFloat(document.getElementById('edit-prof-db').value);
+      const holdSec = parseFloat(document.getElementById('edit-prof-sec').value);
+      const description = document.getElementById('edit-prof-desc').value.trim();
+      if (!id || !name || isNaN(thresholdDb) || isNaN(holdSec)) return;
+
+      const btn = document.getElementById('edit-prof-save-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/profiles/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            thresholdDb,
+            sustainedCount: Math.round(holdSec / 0.05),
+            description
+          })
+        });
+        if (res.ok) {
+          closeEditProfileModal();
+          showToast(`Updated "${name}" (${thresholdDb.toFixed(1)} dB)`);
+          syncOverview();
+        }
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function deleteProfile(id) {
