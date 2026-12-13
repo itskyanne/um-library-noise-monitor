@@ -56,10 +56,6 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
               Dashboard
             </a>
-            <a class="sidebar-link" data-nav="card" href="#card" onclick="navigateTo('card')">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-              RFID Card
-            </a>
             <a class="sidebar-link" data-nav="room" href="#room" onclick="navigateTo('room')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
               Room Status
@@ -120,7 +116,7 @@
                 </svg>
                 <h2 style="font-size: 14.5px; margin: 0; font-weight: 700; color: var(--ink-strong);">RFID Card Required</h2>
                 <p style="font-size: 12px;">Link your RFID card at the librarian desk to activate access and strike tracking.</p>
-                <a class="btn btn-primary btn-sm" href="#card" onclick="navigateTo('card')">Link RFID Card</a>
+                <a class="btn btn-primary btn-sm" href="#profile" onclick="navigateTo('profile')">Link RFID Card</a>
               </div>
             </section>
           </div>
@@ -135,7 +131,7 @@
                     <div class="metric-label">RFID Card</div>
                     <strong id="ov-card-summary">Checking...</strong>
                   </div>
-                  <a class="btn btn-sm" href="#card" onclick="navigateTo('card')">Manage</a>
+                  <a class="btn btn-sm" href="#profile" onclick="navigateTo('profile')">Manage</a>
                 </div>
                 <div class="notice">
                   <div>
@@ -161,71 +157,7 @@
         </div>
       </div>
 
-      <!-- VIEW 2: RFID CARD (Full Width Aligned) -->
-      <div id="view-card" class="view-section">
-        <div class="view-header">
-          <div>
-            <h1>RFID Card</h1>
-            <p>Link your student RFID card to check into Collaboration Room 1.</p>
-          </div>
-          <span id="card-status-pill" class="pill">Checking...</span>
-        </div>
-
-        <section class="panel" style="width: 100%;" aria-label="RFID Card Management">
-          <div id="card-active-box" class="notice notice-ok" style="display: none;">
-            <div>
-              <strong>RFID Card Linked &amp; Ready</strong><br>
-              Masked Card UID: <span class="mono" id="masked-uid-text">****0000</span>. Tap at the Room 1 door reader to check in or check out.
-            </div>
-          </div>
-
-          <div id="card-pending-box" class="notice notice-warn" style="display: none; align-items: center; justify-content: space-between; gap: 16px;">
-            <div>
-              <strong>Registration Request Pending Binding Tap</strong><br>
-              Visit the library desk and ask the librarian to click <em>Start Binding Tap</em>, then tap your physical RFID card on the reader.
-            </div>
-            <img src="/assets/characters/officer-peace.png" alt="UM Library Staff" class="char-sticker char-wave rfid-callout-char" loading="lazy">
-          </div>
-
-          <form id="card-request-form" class="stack" style="gap: 16px; display: none;" autocomplete="off" onsubmit="submitCardRequest(event)">
-            <div class="callout-gold rfid-callout-flex">
-              <div>
-                <div class="callout-gold-title">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                  Activate Your RFID Access in 2 Steps
-                </div>
-                <ol>
-                  <li><strong>Confirm &amp; Submit Registration Request</strong> using your saved UM student profile below.</li>
-                  <li><strong>Complete a one-time Binding Tap</strong> by visiting the librarian desk and tapping your physical RFID card on the ESP32 reader.</li>
-                </ol>
-              </div>
-              <img src="/assets/characters/student-notebook.png" alt="UM Student" class="char-sticker char-bob rfid-callout-char" loading="lazy">
-            </div>
-
-            <div class="notice" style="justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
-              <div>
-                <div class="metric-label" style="margin-bottom: 4px;">Saved Student Details</div>
-                <strong id="card-summary-name" style="color: var(--ink-strong);">—</strong>
-                <div class="metric-note mono" id="card-summary-id" style="margin-top: 2px;">ID: —</div>
-                <div class="metric-note" id="card-summary-academic" style="margin-top: 2px;">—</div>
-              </div>
-              <button type="button" class="btn btn-sm" onclick="navigateTo('profile')">Edit Profile</button>
-            </div>
-
-            <label class="checkbox-row">
-              <input id="req-terms" type="checkbox" required onchange="document.getElementById('req-submit-btn').disabled = !this.checked">
-              <span>I agree to the <a href="#terms" onclick="event.preventDefault(); navigateTo('terms')">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
-            </label>
-
-            <div id="req-error" class="notice notice-danger" style="display: none;"></div>
-            <div>
-              <button type="submit" id="req-submit-btn" class="btn btn-primary" disabled>Submit RFID Registration Request</button>
-            </div>
-          </form>
-        </section>
-      </div>
-
-      <!-- VIEW 3: ROOM STATUS (Full Width Aligned + Live Noise Chart) -->
+      <!-- VIEW 2: ROOM STATUS (Full Width Aligned + Live Noise Chart) -->
       <div id="view-room" class="view-section">
         <div class="view-header">
           <div>
@@ -373,61 +305,122 @@
         </div>
       </div>
 
-      <!-- VIEW 6: STUDENT PROFILE -->
+      <!-- VIEW 5: MY PROFILE & RFID CARD (Full-Width 2-Column Layout) -->
       <div id="view-profile" class="view-section">
         <div class="view-header">
           <div>
-            <h1>My Profile</h1>
-            <p>View or update your UM student details used for Collaboration Room RFID access.</p>
+            <h1>My Profile &amp; RFID Card</h1>
+            <p>Manage your UM student details and link your physical RFID card for Collaboration Room 1.</p>
           </div>
           <button type="button" class="btn btn-sm" onclick="startFeatureTour(true)">Replay Feature Tour</button>
         </div>
 
-        <section class="panel" style="width: 100%;" aria-label="Edit Student Profile">
-          <form id="profile-edit-form" class="stack" style="gap: 14px; max-width: 520px;" autocomplete="off" onsubmit="saveProfileEdit(event)">
-            <div class="field">
-              <label for="prof-first">First Name</label>
-              <input id="prof-first" class="input" type="text" required placeholder="e.g. Wacky">
+        <div class="grid-main-side">
+          <!-- Left Column: Student Details Form (100% column width) -->
+          <section class="panel" aria-label="Edit Student Profile">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Student Details</h2>
+                <p class="panel-subtitle">Official UM details displayed on library access records.</p>
+              </div>
             </div>
-            <div class="field">
-              <label for="prof-middle">Middle Name <span style="color:var(--ink-muted);font-weight:400;">(Optional)</span></label>
-              <input id="prof-middle" class="input" type="text" placeholder="Optional">
-            </div>
-            <div class="field">
-              <label for="prof-last">Last Name</label>
-              <input id="prof-last" class="input" type="text" required placeholder="e.g. Paulino">
-            </div>
-            <div class="field">
-              <label for="prof-student-id">UM Student ID (6 digits)</label>
-              <input id="prof-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)">
-            </div>
-            <div class="field">
-              <label for="prof-college">College</label>
-              <select id="prof-college" class="select" required onchange="populateCollegePrograms('prof-college', 'prof-program')"></select>
-            </div>
-            <div class="field">
-              <label for="prof-program">Program</label>
-              <select id="prof-program" class="select" required disabled>
-                <option value="" selected disabled>-- Select a College first --</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="prof-year">Year Level</label>
-              <select id="prof-year" class="select" required>
-                <option value="" selected disabled>-- Select Year Level --</option>
-                <option value="1st Year">1st Year</option>
-                <option value="2nd Year">2nd Year</option>
-                <option value="3rd Year">3rd Year</option>
-                <option value="4th Year">4th Year</option>
-              </select>
+            <form id="profile-edit-form" class="stack" style="gap: 14px;" autocomplete="off" onsubmit="saveProfileEdit(event)">
+              <div class="field">
+                <label for="prof-first">First Name</label>
+                <input id="prof-first" class="input" type="text" required placeholder="e.g. Wacky">
+              </div>
+              <div class="field">
+                <label for="prof-middle">Middle Name <span style="color:var(--ink-muted);font-weight:400;">(Optional)</span></label>
+                <input id="prof-middle" class="input" type="text" placeholder="Optional">
+              </div>
+              <div class="field">
+                <label for="prof-last">Last Name</label>
+                <input id="prof-last" class="input" type="text" required placeholder="e.g. Paulino">
+              </div>
+              <div class="field">
+                <label for="prof-student-id">UM Student ID (6 digits)</label>
+                <input id="prof-student-id" class="input mono" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="e.g. 553682" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)">
+              </div>
+              <div class="field">
+                <label for="prof-college">College</label>
+                <select id="prof-college" class="select" required onchange="populateCollegePrograms('prof-college', 'prof-program')"></select>
+              </div>
+              <div class="field">
+                <label for="prof-program">Program</label>
+                <select id="prof-program" class="select" required disabled>
+                  <option value="" selected disabled>-- Select a College first --</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prof-year">Year Level</label>
+                <select id="prof-year" class="select" required>
+                  <option value="" selected disabled>-- Select Year Level --</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                </select>
+              </div>
+
+              <div id="prof-error" class="notice notice-danger" style="display: none;"></div>
+              <div>
+                <button type="submit" id="prof-save-btn" class="btn btn-primary">Save Profile</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Right Column: RFID Card Status & Registration -->
+          <section class="panel" aria-label="RFID Card Status & Registration">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">RFID Card Status</h2>
+                <p class="panel-subtitle">Bind your physical RFID card at the library desk.</p>
+              </div>
+              <span id="card-status-pill" class="pill">Checking...</span>
             </div>
 
-            <div id="prof-error" class="notice notice-danger" style="display: none;"></div>
-            <div>
-              <button type="submit" id="prof-save-btn" class="btn btn-primary">Save Profile</button>
+            <div id="card-active-box" class="notice notice-ok" style="display: none;">
+              <div>
+                <strong>RFID Card Linked &amp; Ready</strong><br>
+                Masked Card UID: <span class="mono" id="masked-uid-text">****0000</span>. Tap at the Room 1 door reader to check in or check out.
+              </div>
             </div>
-          </form>
-        </section>
+
+            <div id="card-pending-box" class="notice notice-warn" style="display: none; align-items: center; justify-content: space-between; gap: 14px;">
+              <div>
+                <strong>Pending Binding Tap</strong><br>
+                Visit the library desk and ask the librarian to click <em>Start Binding Tap</em>, then tap your physical RFID card on the ESP32 reader.
+              </div>
+              <img src="/assets/characters/officer-peace.png" alt="UM Library Staff" class="char-sticker char-wave rfid-callout-char" loading="lazy">
+            </div>
+
+            <form id="card-request-form" class="stack" style="gap: 16px; display: none;" autocomplete="off" onsubmit="submitCardRequest(event)">
+              <div class="callout-gold rfid-callout-flex">
+                <div>
+                  <div class="callout-gold-title">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    Activate in 2 Steps
+                  </div>
+                  <ol>
+                    <li><strong>Submit Request</strong> below using your saved profile.</li>
+                    <li><strong>Complete Binding Tap</strong> at the librarian desk.</li>
+                  </ol>
+                </div>
+                <img src="/assets/characters/student-notebook.png" alt="UM Student" class="char-sticker char-bob rfid-callout-char" loading="lazy">
+              </div>
+
+              <label class="checkbox-row">
+                <input id="req-terms" type="checkbox" required onchange="document.getElementById('req-submit-btn').disabled = !this.checked">
+                <span>I agree to the <a href="#terms" onclick="event.preventDefault(); navigateTo('terms')">Terms &amp; Conditions and Acoustic Privacy Policy</a> (no audio or voice is ever recorded).</span>
+              </label>
+
+              <div id="req-error" class="notice notice-danger" style="display: none;"></div>
+              <div>
+                <button type="submit" id="req-submit-btn" class="btn btn-primary btn-full" disabled>Submit RFID Registration Request</button>
+              </div>
+            </form>
+          </section>
+        </div>
       </div>
 
       <footer class="portal-footer">
@@ -726,7 +719,7 @@
       populateCollegePrograms('prof-college', 'prof-program');
     }
 
-    const VALID_VIEWS = ['dashboard', 'card', 'room', 'history', 'terms', 'profile'];
+    const VALID_VIEWS = ['dashboard', 'room', 'history', 'terms', 'profile'];
     let loadedSessions = [];
     let studentLineChart = null;
     let lastRoomPayload = null;
@@ -907,8 +900,8 @@
     const TOUR_STEPS = [
       {
         selector: '#sb-profile-card',
-        title: 'Your Student Profile',
-        desc: 'Click your profile card anytime to update your student details or replay this tour.'
+        title: 'My Profile & RFID Card',
+        desc: 'Click your profile card anytime to edit your student details, link your RFID card, or replay this tour.'
       },
       {
         selector: '[data-nav="dashboard"]',
@@ -916,14 +909,14 @@
         desc: 'View your personal strike standing, stats, and latest room session at a glance.'
       },
       {
-        selector: '[data-nav="card"]',
-        title: 'RFID Card',
-        desc: 'Request or track your physical RFID card binding status with masked card IDs.'
-      },
-      {
         selector: '[data-nav="room"]',
         title: 'Room Status',
         desc: 'Check live Collaboration Room 1 noise levels and availability before walking over.'
+      },
+      {
+        selector: '[data-nav="history"]',
+        title: 'My History',
+        desc: 'Review your past study sessions, average/peak noise levels, and librarian feedback notes.'
       }
     ];
     let tourIndex = 0;
@@ -1040,7 +1033,8 @@
     });
 
     function navigateTo(view) {
-      const target = VALID_VIEWS.includes(view) ? view : 'dashboard';
+      const normalized = view === 'card' ? 'profile' : view;
+      const target = VALID_VIEWS.includes(normalized) ? normalized : 'dashboard';
       if (window.location.hash !== '#' + target) {
         window.location.hash = target;
       }
@@ -1120,13 +1114,6 @@
           ? `${student.college} (${student.program || 'Student'})`
           : (student.program || 'UM Student');
         document.getElementById('sb-student-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `ID ${student.id}` : 'ID Pending';
-
-        // Update simplified RFID card summary box
-        document.getElementById('card-summary-name').textContent = student.name || '—';
-        document.getElementById('card-summary-id').textContent = /^[0-9]{6}$/.test(student.id || '') ? `UM Student ID: ${student.id}` : 'UM Student ID: Not set';
-        document.getElementById('card-summary-academic').textContent = student.college
-          ? `${student.college} · ${student.program || ''} · ${student.year || ''}`
-          : 'Complete your profile first';
 
         // Hydrate Profile Edit form once
         if (!profileFormLoaded && student.onboardingCompleted) {
