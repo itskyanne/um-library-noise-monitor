@@ -95,6 +95,7 @@ unsigned long alarmEndTime = 0;
 unsigned long lastStrikeMillis = 0;
 unsigned long lastTelemetryTime = 0;
 unsigned long lastMicDebugTime = 0;
+unsigned long lastWifiRetryTime = 0;
 unsigned long backendOfflineUntil = 0; // Prevents repeated HTTP freezes when server is offline
 
 // Local Fallback Occupancy State
@@ -283,16 +284,20 @@ bool sendCardTapToBackend(String cardUID, String &actionOut, String &studentName
   HTTPClient http;
   String endpoint = String(BACKEND_SERVER_URL) + "/api/rfid/tap";
   http.begin(secureClient, endpoint);
-  http.setConnectTimeout(2500);
-  http.setTimeout(3000);
+  http.setConnectTimeout(6000);
+  http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
 
   String jsonBody = "{\"cardUid\":\"" + cardUID + "\"}";
   int httpCode = http.POST(jsonBody);
 
   if (httpCode <= 0) {
-    // Server unreachable -> back off for 15 seconds so RFID & mic stay instant
-    backendOfflineUntil = millis() + 15000;
+    Serial.print(">>> [RFID SYNC ERROR] HTTP ");
+    Serial.print(httpCode);
+    Serial.print(" (");
+    Serial.print(http.errorToString(httpCode));
+    Serial.println(")");
+    backendOfflineUntil = millis() + 5000;
   }
 
   if (httpCode == 200) {
@@ -314,7 +319,7 @@ bool sendCardTapToBackend(String cardUID, String &actionOut, String &studentName
 // Push Real-Time Telemetry to Backend API & pull updated Noise Profile + Room Policy
 void sendTelemetryToBackend(bool strikeEvent = false) {
   if (WiFi.status() != WL_CONNECTED) return;
-  if (!strikeEvent && millis() < backendOfflineUntil) return; // Don't spam unreachable server
+  if (!strikeEvent && millis() < backendOfflineUntil) return; // Brief cooldown if server failed
 
   WiFiClientSecure secureClient;
   secureClient.setInsecure();
@@ -322,8 +327,8 @@ void sendTelemetryToBackend(bool strikeEvent = false) {
   HTTPClient http;
   String endpoint = String(BACKEND_SERVER_URL) + "/api/telemetry";
   http.begin(secureClient, endpoint);
-  http.setConnectTimeout(2500);
-  http.setTimeout(3000);
+  http.setConnectTimeout(6000); // TLS handshake + Vercel cold start can take 3-5s
+  http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
 
   String noiseText = (latestPeakToPeak > noiseThreshold) ? "Loud" : ((latestPeakToPeak > noiseThreshold * 0.7) ? "Moderate" : "Quiet");
@@ -339,8 +344,16 @@ void sendTelemetryToBackend(bool strikeEvent = false) {
   if (httpCode == 200) {
     String payload = http.getString();
     applyBackendSync(payload);
-  } else if (httpCode <= 0) {
-    backendOfflineUntil = millis() + 15000; // Wait 15s before retrying offline server
+    Serial.println(">>> [CLOUD SYNC] Telemetry OK (HTTP 200)");
+  } else {
+    Serial.print(">>> [CLOUD SYNC ERROR] HTTP ");
+    Serial.print(httpCode);
+    Serial.print(" (");
+    Serial.print(http.errorToString(httpCode));
+    Serial.println(")");
+    if (httpCode <= 0) {
+      backendOfflineUntil = millis() + 5000; // Wait 5s before retrying
+    }
   }
   http.end();
 }
@@ -514,7 +527,7 @@ void setup() {
   Serial.println(WIFI_SSID);
 
   int attempts = 0;
-  while (WiFi.status() != WL_CONNECTED && attempts < 10) {
+  while (WiFi.status() != WL_CONNECTED && attempts < 20) {
     delay(500);
     Serial.print(".");
     attempts++;
@@ -767,9 +780,16 @@ void loop() {
   }
 
   // -------------------------------------------------------------
-  // 6. Periodic Telemetry Push (Every 2 Seconds)
+  // 6. Auto-Reconnect Wi-Fi (Every 15s if disconnected) & Telemetry Push (Every 3s)
   // -------------------------------------------------------------
-  if (millis() - lastTelemetryTime > 2000) {
+  if (WiFi.status() != WL_CONNECTED && millis() - lastWifiRetryTime >= 15000) {
+    lastWifiRetryTime = millis();
+    Serial.print(">>> [WIFI] Reconnecting to ");
+    Serial.println(WIFI_SSID);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  }
+
+  if (millis() - lastTelemetryTime >= 3000) {
     lastTelemetryTime = millis();
     sendTelemetryToBackend();
   }

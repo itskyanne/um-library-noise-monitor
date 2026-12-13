@@ -57,7 +57,7 @@ function getEnrichedRoomState(db) {
   });
 
   const esp32Online = room.esp32LastSeen
-    ? (Date.now() - new Date(room.esp32LastSeen).getTime()) < 10000
+    ? (Date.now() - new Date(room.esp32LastSeen).getTime()) < 15000
     : false;
 
   return {
@@ -162,7 +162,7 @@ app.get('/api/room/public', (req, res) => {
   const db = dbHelper.getDB();
   const r = db.roomState;
   const esp32Online = r.esp32LastSeen
-    ? (Date.now() - new Date(r.esp32LastSeen).getTime()) < 10000
+    ? (Date.now() - new Date(r.esp32LastSeen).getTime()) < 15000
     : false;
 
   res.json({
