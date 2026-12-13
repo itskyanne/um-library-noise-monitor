@@ -40,6 +40,7 @@
   --ink-inverse: #FFFFFF;
   --border: #DADDE1;
   --border-subtle: #EBEBEB;
+  --focus-ring: rgba(0, 0, 0, 0.08);
 
   /* Primary Solid CTA (design-system.md) */
   --cta-bg: #000000;
@@ -119,6 +120,7 @@
   --ink-muted: #A4A9B4;
   --border: #3E4042;
   --border-subtle: #303234;
+  --focus-ring: rgba(255, 255, 255, 0.14);
 
   --cta-bg: #FFFFFF;
   --cta-hover: #E3E3E3;
@@ -915,10 +917,14 @@ a:hover { color: var(--maroon-hover); }
   color: var(--ink-strong);
   font-family: var(--font-sans);
   font-size: 14px;
-  caret-color: var(--maroon);
-  transition: border-color var(--t-fast) var(--ease);
+  caret-color: var(--ink-strong);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
 }
-.input:focus, .select:focus { outline: none; border-color: var(--maroon); }
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--ink-strong);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
 input[type="range"] { width: 100%; accent-color: var(--maroon); cursor: pointer; }
 
 .tabs {
