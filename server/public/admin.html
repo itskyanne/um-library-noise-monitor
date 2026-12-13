@@ -414,13 +414,14 @@
             <div class="panel-header">
               <div>
                 <h2 class="panel-title">Student Directory &amp; Strikes</h2>
-                <p class="panel-subtitle">Manually adjust strikes (+1 / -1) or clear bans for any registered student.</p>
+                <p class="panel-subtitle">Search students, adjust strikes, unlink RFID cards, or remove test accounts.</p>
               </div>
+              <input id="student-search" class="input" type="search" placeholder="Search name, UM ID, or college..." style="max-width: 260px;" oninput="renderStudents()">
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Student</th><th>Card</th><th>Strikes</th><th>Adjust</th></tr>
+                  <tr><th>Student</th><th>Card</th><th>Strikes</th><th>Actions</th></tr>
                 </thead>
                 <tbody id="students-tbody"></tbody>
               </table>
@@ -628,8 +629,34 @@
 
         <div id="binding-error-box" class="notice notice-danger" style="display: none; width: 100%; text-align: left;"></div>
 
-        <div style="width: 100%; margin-top: 4px;">
-          <button type="button" class="btn btn-danger btn-full" onclick="cancelPairing()">Cancel Binding</button>
+        <div style="width: 100%;">
+          <div class="row-between" style="margin-bottom: 6px; font-size: 12.5px;">
+            <span style="color: var(--ink-muted); font-weight: 600;">Auto-expires in</span>
+            <span id="binding-timer-pill" class="pill pill-warn mono">30s remaining</span>
+          </div>
+          <div class="meter-track" style="height: 8px;">
+            <div id="binding-timer-bar" class="meter-fill" style="width: 100%; background: var(--maroon);"></div>
+          </div>
+        </div>
+
+        <div class="row" style="width: 100%; gap: 8px; margin-top: 4px;">
+          <button type="button" class="btn" style="flex: 1;" onclick="extendPairing()">+30s Extend</button>
+          <button type="button" class="btn btn-danger" style="flex: 1;" onclick="cancelPairing()">Cancel Binding</button>
+        </div>
+      </div>
+
+      <!-- Expired State -->
+      <div id="binding-state-expired" class="binding-modal-body" style="display: none;">
+        <div class="binding-icon-circle" style="background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border);" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--ink-strong);">Binding Session Expired</h2>
+        <p style="margin: 0; font-size: 13.5px; color: var(--ink-secondary);">No RFID card was tapped within 30 seconds. Click Try Again when the student is ready at the reader.</p>
+        <div class="row" style="width: 100%; gap: 8px; margin-top: 4px;">
+          <button type="button" class="btn" style="flex: 1;" onclick="closeBindingModal()">Close</button>
+          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="retryExpiredPairing()">Try Again</button>
         </div>
       </div>
 
@@ -1077,15 +1104,22 @@
     function renderStudents() {
       const tbody = document.getElementById('students-tbody');
       const maxStrikes = (state.roomState && state.roomState.policy && state.roomState.policy.maxStrikes) || 3;
-      if (!state.students.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No registered students yet.</td></tr>';
+      const q = (document.getElementById('student-search')?.value || '').toLowerCase().trim();
+      const filtered = state.students.filter(s => {
+        if (!q) return true;
+        const hay = `${s.name || ''} ${s.id || ''} ${s.college || ''} ${s.program || ''} ${s.email || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${state.students.length ? 'No matching students found.' : 'No registered students yet.'}</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.students.map(s => `
+      tbody.innerHTML = filtered.map(s => `
         <tr>
           <td>
             <strong>${escapeHtml(s.name)}</strong>
-            <div class="metric-note">${escapeHtml(s.id)}</div>
+            <div class="metric-note">${escapeHtml(s.id)}${s.college ? ' · ' + escapeHtml(s.college) : ''}</div>
           </td>
           <td class="mono">${s.maskedCardUid ? escapeHtml(s.maskedCardUid) : '<span style="color:var(--ink-muted)">Unlinked</span>'}</td>
           <td>
@@ -1094,10 +1128,12 @@
             </span>
           </td>
           <td>
-            <div class="row" style="gap: 4px; flex-wrap: nowrap;">
+            <div class="row" style="gap: 4px; flex-wrap: wrap;">
               <button type="button" class="btn btn-xs" onclick="adjustStudentStrikes('${s.id}', -1)">-1</button>
               <button type="button" class="btn btn-xs btn-danger" onclick="adjustStudentStrikes('${s.id}', 1)">+1</button>
               ${s.strikes > 0 || s.banned ? `<button type="button" class="btn btn-xs btn-ok" onclick="clearStudentStrikes('${s.id}')">Clear</button>` : ''}
+              ${s.maskedCardUid ? `<button type="button" class="btn btn-xs" onclick="unlinkStudentCard('${s.id}', '${escapeHtml(s.name)}')">Unlink</button>` : ''}
+              <button type="button" class="btn btn-xs btn-danger" onclick="removeStudent('${s.id}', '${escapeHtml(s.name)}')">Remove</button>
             </div>
           </td>
         </tr>
@@ -1327,11 +1363,40 @@
     }
 
     let activeBindingReqId = null;
+    let lastBindingReqId = null;
     let bindingStartedLogId = null;
+    let bindingExpiresAtMs = 0;
+    let bindingTimerInterval = null;
 
-    function openBindingModal(req) {
+    function updateBindingCountdownUI() {
+      if (!activeBindingReqId || !bindingExpiresAtMs) return;
+      const msLeft = Math.max(0, bindingExpiresAtMs - Date.now());
+      const secLeft = Math.ceil(msLeft / 1000);
+      const pct = Math.max(0, Math.min(100, (msLeft / 30000) * 100));
+      const pill = document.getElementById('binding-timer-pill');
+      const bar = document.getElementById('binding-timer-bar');
+      if (pill) {
+        pill.textContent = `${secLeft}s remaining`;
+        pill.className = 'pill mono ' + (secLeft <= 8 ? 'pill-danger' : 'pill-warn');
+      }
+      if (bar) bar.style.width = `${pct}%`;
+
+      if (msLeft <= 0) {
+        clearInterval(bindingTimerInterval);
+        bindingTimerInterval = null;
+        document.getElementById('binding-state-waiting').style.display = 'none';
+        document.getElementById('binding-state-success').style.display = 'none';
+        document.getElementById('binding-state-expired').style.display = 'flex';
+        activeBindingReqId = null;
+      }
+    }
+
+    function openBindingModal(req, expiresAtIso) {
       activeBindingReqId = req.id;
+      lastBindingReqId = req.id;
       bindingStartedLogId = (state.logs[0] && state.logs[0].id) || null;
+      bindingExpiresAtMs = expiresAtIso ? new Date(expiresAtIso).getTime() : (Date.now() + 30000);
+
       document.getElementById('bind-target-name').textContent = req.name || 'Student';
       document.getElementById('bind-target-id').textContent = `UM Student ID: ${req.studentId || '—'}`;
       const acad = [req.college, req.program, req.year].filter(Boolean).join(' · ') || req.email || '';
@@ -1339,28 +1404,43 @@
       document.getElementById('binding-error-box').style.display = 'none';
       document.getElementById('binding-state-waiting').style.display = 'flex';
       document.getElementById('binding-state-success').style.display = 'none';
+      document.getElementById('binding-state-expired').style.display = 'none';
       document.getElementById('binding-modal').classList.add('open');
+
+      clearInterval(bindingTimerInterval);
+      updateBindingCountdownUI();
+      bindingTimerInterval = setInterval(updateBindingCountdownUI, 250);
     }
 
     function closeBindingModal() {
       activeBindingReqId = null;
+      clearInterval(bindingTimerInterval);
+      bindingTimerInterval = null;
       document.getElementById('binding-modal').classList.remove('open');
     }
 
     function updateBindingModalState() {
       if (!activeBindingReqId) return;
       const req = state.requests.find(r => r.id === activeBindingReqId);
-      const pairingActive = Boolean(state.roomState && state.roomState.pairingMode && state.roomState.pairingMode.active);
+      const pm = state.roomState && state.roomState.pairingMode;
+      const pairingActive = Boolean(pm && pm.active);
+
+      if (pm && pm.active && pm.expiresAt) {
+        bindingExpiresAtMs = new Date(pm.expiresAt).getTime();
+      }
 
       if (req && req.status === 'bound' && !pairingActive) {
+        clearInterval(bindingTimerInterval);
+        bindingTimerInterval = null;
         const uid = req.pairedUid || '';
         const masked = uid.length > 4 ? '****' + uid.slice(-4) : (uid || '****');
         document.getElementById('bind-success-name').textContent = req.name || 'Student';
         document.getElementById('bind-success-uid').textContent = `Masked Card UID: ${masked}`;
         document.getElementById('binding-state-waiting').style.display = 'none';
+        document.getElementById('binding-state-expired').style.display = 'none';
         document.getElementById('binding-state-success').style.display = 'flex';
         if (soundAlertsEnabled) playAlertChime(false);
-        activeBindingReqId = null; // Stay open on success screen until Done is clicked
+        activeBindingReqId = null;
         return;
       }
 
@@ -1377,9 +1457,30 @@
       const req = state.requests.find(r => r.id === reqId);
       const res = await fetch(`/api/admin/requests/${reqId}/start-pairing`, { method: 'POST' });
       if (res.ok) {
-        if (req) openBindingModal(req);
-        showToast('Binding Tap active — tap the RFID card on the ESP32');
+        const data = await res.json();
+        if (req) openBindingModal(req, data.pairingMode && data.pairingMode.expiresAt);
+        showToast('Binding Tap active (30s) — tap the RFID card on the ESP32');
         syncOverview();
+      }
+    }
+
+    async function extendPairing() {
+      const res = await fetch('/api/admin/extend-pairing', { method: 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        bindingExpiresAtMs = (data.pairingMode && data.pairingMode.expiresAt)
+          ? new Date(data.pairingMode.expiresAt).getTime()
+          : (Date.now() + 30000);
+        updateBindingCountdownUI();
+        showToast('Extended Binding Tap timer by +30s');
+      }
+    }
+
+    async function retryExpiredPairing() {
+      if (lastBindingReqId) {
+        await startPairing(lastBindingReqId);
+      } else {
+        closeBindingModal();
       }
     }
 
@@ -1388,6 +1489,18 @@
       closeBindingModal();
       showToast('Binding Tap cancelled');
       syncOverview();
+    }
+
+    async function unlinkStudentCard(studentId, studentName) {
+      if (!confirm(`Unlink the RFID card from ${studentName}? This frees the card for re-binding.`)) return;
+      const res = await fetch(`/api/admin/students/${encodeURIComponent(studentId)}/unlink-card`, { method: 'POST' });
+      if (res.ok) { showToast(`RFID card unlinked from ${studentName}`); syncOverview(); }
+    }
+
+    async function removeStudent(studentId, studentName) {
+      if (!confirm(`Permanently remove ${studentName} (${studentId}) and free their RFID card?`)) return;
+      const res = await fetch(`/api/admin/students/${encodeURIComponent(studentId)}`, { method: 'DELETE' });
+      if (res.ok) { showToast(`Removed ${studentName}`); syncOverview(); }
     }
 
     async function rejectRequest(reqId) {

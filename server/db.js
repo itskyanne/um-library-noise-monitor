@@ -109,45 +109,6 @@ const DEFAULT_NOISE_PROFILES = [
   }
 ];
 
-const DEFAULT_STUDENTS = [
-  {
-    id: '553682',
-    name: 'Wacky Yuan Dwayne Paulino',
-    email: 'w.paulino.553682@umindanao.edu.ph',
-    program: 'BS Information Technology',
-    year: '3rd Year',
-    cardUid: '1588C98B',
-    strikes: 0,
-    banned: false,
-    status: 'active',
-    registeredAt: '2026-11-20T08:00:00.000Z'
-  },
-  {
-    id: '512401',
-    name: 'Maria Santos',
-    email: 'm.santos.512401@umindanao.edu.ph',
-    program: 'BS Information Technology',
-    year: '3rd Year',
-    cardUid: '893874E6',
-    strikes: 0,
-    banned: false,
-    status: 'active',
-    registeredAt: '2026-11-22T09:30:00.000Z'
-  },
-  {
-    id: '598712',
-    name: 'John Dela Cruz',
-    email: 'j.delacruz.598712@umindanao.edu.ph',
-    program: 'BS Computer Science',
-    year: '2nd Year',
-    cardUid: 'FBFDB796',
-    strikes: 0,
-    banned: false,
-    status: 'active',
-    registeredAt: '2026-11-23T14:15:00.000Z'
-  }
-];
-
 const DEFAULT_POLICY = {
   minQuorum: 3,
   maxCapacity: 8,

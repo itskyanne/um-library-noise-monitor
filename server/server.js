@@ -29,10 +29,29 @@ app.use('/api', async (req, res, next) => {
   }
 });
 
+// Auto-expire Binding Tap if 30s timer elapsed
+function getPairingRemainingSec(room) {
+  if (!room || !room.pairingMode || !room.pairingMode.active) return 0;
+  if (!room.pairingMode.expiresAt) return 30;
+  const msLeft = new Date(room.pairingMode.expiresAt).getTime() - Date.now();
+  if (msLeft <= 0) {
+    room.pairingMode = {
+      active: false,
+      targetStudentId: null,
+      targetStudentName: null,
+      targetRequestId: null,
+      expiresAt: null
+    };
+    return 0;
+  }
+  return Math.ceil(msLeft / 1000);
+}
+
 // Helper: build the ESP32 sync payload returned on every telemetry/tap response
 function buildEsp32SyncPayload(db) {
   const room = db.roomState;
   const profile = dbHelper.getActiveProfile();
+  const pairingRemainingSec = getPairingRemainingSec(room);
   return {
     rawThreshold: profile.rawThreshold,
     thresholdDb: profile.thresholdDb,
@@ -44,14 +63,16 @@ function buildEsp32SyncPayload(db) {
     sessionStatus: room.sessionStatus,
     occupantsCount: room.activeOccupants.length,
     groupStrikes: room.groupStrikes,
-    pairingActive: Boolean(room.pairingMode && room.pairingMode.active),
-    pairingTarget: (room.pairingMode && room.pairingMode.targetStudentName) || ''
+    pairingActive: Boolean(room.pairingMode && room.pairingMode.active && pairingRemainingSec > 0),
+    pairingTarget: (room.pairingMode && room.pairingMode.targetStudentName) || '',
+    pairingRemainingSec
   };
 }
 
 // Helper: build enriched room state for admin UI
 function getEnrichedRoomState(db) {
   const room = db.roomState;
+  const pairingRemainingSec = getPairingRemainingSec(room);
   const activeOccupantsDetails = room.activeOccupants.map(uid => {
     const s = dbHelper.findStudentByCard(uid);
     return {
@@ -76,6 +97,7 @@ function getEnrichedRoomState(db) {
   return {
     ...room,
     esp32Online,
+    pairingRemainingSec,
     pendingMinutes,
     pendingStale,
     activeOccupantsDetails
@@ -570,8 +592,8 @@ app.post('/api/rfid/tap', async (req, res) => {
   const minQuorum = room.policy.minQuorum || 3;
   room.esp32LastSeen = new Date().toISOString();
 
-  // A. Card Binding Mode (Desk pairing)
-  if (room.pairingMode && room.pairingMode.active) {
+  // A. Card Binding Mode (Desk pairing — auto-expires after 30s)
+  if (getPairingRemainingSec(room) > 0 && room.pairingMode && room.pairingMode.active) {
     const { targetStudentId, targetRequestId } = room.pairingMode;
     let student = dbHelper.findStudentById(targetStudentId);
     const reqRecord = db.registrationRequests.find(r => r.id === targetRequestId);
@@ -1168,30 +1190,104 @@ app.post('/api/admin/requests/:id/start-pairing', async (req, res) => {
     request.approvedAt = new Date().toISOString();
   }
 
+  const nowMs = Date.now();
   db.roomState.pairingMode = {
     active: true,
     targetStudentId: request.studentId,
     targetStudentName: request.name,
     targetRequestId: request.id,
-    startedAt: new Date().toISOString()
+    startedAt: new Date(nowMs).toISOString(),
+    expiresAt: new Date(nowMs + 30000).toISOString()
   };
 
-  dbHelper.logActivity('PAIRING_STARTED', `Binding Tap active for ${request.name}. Tap RFID card now.`, null, request.name, request.studentId);
+  dbHelper.logActivity('PAIRING_STARTED', `Binding Tap active (30s) for ${request.name}. Tap RFID card now.`, null, request.name, request.studentId);
   await dbHelper.saveDB();
   dbHelper.broadcastEvent('requests_update', db.registrationRequests);
   dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
 
-  res.json({ success: true, pairingMode: db.roomState.pairingMode });
+  res.json({ success: true, pairingMode: db.roomState.pairingMode, pairingRemainingSec: 30 });
+});
+
+app.post('/api/admin/extend-pairing', async (req, res) => {
+  const db = dbHelper.getDB();
+  const pm = db.roomState.pairingMode;
+  if (!pm || !pm.active) {
+    return res.status(400).json({ error: 'No active Binding Tap session to extend.' });
+  }
+  pm.expiresAt = new Date(Date.now() + 30000).toISOString();
+  await dbHelper.saveDB();
+  dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
+  res.json({ success: true, pairingMode: pm, pairingRemainingSec: 30 });
 });
 
 app.post('/api/admin/cancel-pairing', async (req, res) => {
   const db = dbHelper.getDB();
-  db.roomState.pairingMode = { active: false, targetStudentId: null, targetStudentName: null, targetRequestId: null };
+  db.roomState.pairingMode = { active: false, targetStudentId: null, targetStudentName: null, targetRequestId: null, expiresAt: null };
 
   dbHelper.logActivity('PAIRING_CANCELLED', 'Binding Tap cancelled by Librarian.');
   await dbHelper.saveDB();
   dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
 
+  res.json({ success: true });
+});
+
+// Unlink physical RFID card from student (frees card for re-binding)
+app.post('/api/admin/students/:id/unlink-card', async (req, res) => {
+  const db = dbHelper.getDB();
+  const student = dbHelper.findStudentById(req.params.id);
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+
+  const oldUid = student.cardUid;
+  student.cardUid = null;
+  student.status = 'unregistered';
+
+  if (oldUid) {
+    db.roomState.activeOccupants = db.roomState.activeOccupants.filter(u => u !== oldUid);
+    if (db.roomState.activeOccupants.length === 0) {
+      endRoomSession(db, 'Occupant card unlinked by Librarian');
+    }
+  }
+  db.registrationRequests.forEach(r => {
+    if (r.studentId === student.id && r.status === 'bound') {
+      r.status = 'unlinked';
+    }
+  });
+
+  dbHelper.logActivity(
+    'CARD_UNLINKED',
+    `RFID card ${oldUid ? dbHelper.maskCardUid(oldUid) : ''} unlinked from ${student.name} (${student.id}).`,
+    oldUid,
+    student.name,
+    student.id
+  );
+  await dbHelper.saveDB();
+  dbHelper.broadcastEvent('students_update', db.students.map(sanitizeStudent));
+  dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
+  res.json({ success: true, student: sanitizeStudent(student) });
+});
+
+// Remove student account completely
+app.delete('/api/admin/students/:id', async (req, res) => {
+  const db = dbHelper.getDB();
+  const idx = db.students.findIndex(s => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Student not found' });
+
+  const [removed] = db.students.splice(idx, 1);
+  if (removed.cardUid) {
+    db.roomState.activeOccupants = db.roomState.activeOccupants.filter(u => u !== removed.cardUid);
+    if (db.roomState.activeOccupants.length === 0) {
+      endRoomSession(db, 'Occupant removed by Librarian');
+    }
+  }
+  db.registrationRequests = db.registrationRequests.filter(
+    r => r.studentId !== removed.id && (r.email || '').toLowerCase() !== (removed.email || '').toLowerCase()
+  );
+
+  dbHelper.logActivity('STUDENT_REMOVED', `Student ${removed.name} (${removed.id}) removed by Librarian.`, removed.cardUid, removed.name, removed.id);
+  await dbHelper.saveDB();
+  dbHelper.broadcastEvent('students_update', db.students.map(sanitizeStudent));
+  dbHelper.broadcastEvent('requests_update', db.registrationRequests);
+  dbHelper.broadcastEvent('room_update', getEnrichedRoomState(db));
   res.json({ success: true });
 });
 

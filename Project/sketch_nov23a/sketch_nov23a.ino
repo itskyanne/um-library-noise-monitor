@@ -96,6 +96,7 @@ bool hasInitialSync        = false;
 String sessionStatus       = "available"; // "available", "pending", or "active"
 bool pairingActive         = false;
 String pairingTarget       = "";
+unsigned long pairingExpiresAtMs = 0;
 
 int loudCounter = 0;
 unsigned int latestPeakToPeak = 0;
@@ -144,9 +145,16 @@ void updateLcdLiveScreen() {
   if (millis() < lcdMessageUntil) return; // Don't overwrite active notification
 
   if (pairingActive) {
-    lcdPrintLine(0, "TAP CARD TO BIND");
-    lcdPrintLine(1, pairingTarget.length() > 0 ? pairingTarget : "Waiting for ID..");
-    return;
+    unsigned long nowMs = millis();
+    if (pairingExpiresAtMs > 0 && nowMs >= pairingExpiresAtMs) {
+      pairingActive = false;
+      pairingExpiresAtMs = 0;
+    } else {
+      unsigned int remSec = (pairingExpiresAtMs > nowMs) ? (unsigned int)((pairingExpiresAtMs - nowMs + 999) / 1000) : 30;
+      lcdPrintLine(0, "BIND CARD (" + String(remSec) + "s)");
+      lcdPrintLine(1, pairingTarget.length() > 0 ? pairingTarget : "Waiting for ID..");
+      return;
+    }
   }
 
   bool currentlyLoud = (millis() < alarmEndTime);
@@ -169,9 +177,6 @@ void updateLcdLiveScreen() {
 
 // ================= STUDENT & OCCUPANCY HELPERS =================
 String getStudentName(String cardUID) {
-  if (cardUID == "1588C98B") return "Wacky Yuan Dwayne Paulino";
-  if (cardUID == "893874E6") return "Maria Santos";
-  if (cardUID == "FBFDB796") return "John Dela Cruz";
   return "Student (" + cardUID + ")";
 }
 
@@ -307,8 +312,16 @@ void applyBackendSync(const String &payload) {
   currentOccupantCount = extractJsonInt(payload, "occupantsCount", currentOccupantCount);
   localGroupStrikes    = extractJsonInt(payload, "groupStrikes", localGroupStrikes);
   sessionStatus        = extractJsonString(payload, "sessionStatus", sessionStatus);
-  pairingActive        = extractJsonBool(payload, "pairingActive", false);
+  bool srvPairing      = extractJsonBool(payload, "pairingActive", false);
+  int srvRemainingSec  = extractJsonInt(payload, "pairingRemainingSec", 0);
   pairingTarget        = extractJsonString(payload, "pairingTarget", "");
+  if (srvPairing && srvRemainingSec > 0) {
+    pairingActive = true;
+    pairingExpiresAtMs = millis() + (unsigned long)srvRemainingSec * 1000UL;
+  } else {
+    pairingActive = false;
+    pairingExpiresAtMs = 0;
+  }
 }
 
 // ================= HTTP BACKEND COMMUNICATION =================
