@@ -573,7 +573,40 @@ a:hover { color: var(--maroon-hover); }
 .docs-main {
   flex: 1;
   min-width: 0;
-  padding: 28px 32px 64px;
+  min-height: calc(100vh - var(--nav-height));
+  padding: 28px 32px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-footer {
+  margin-top: auto;
+  padding-top: 28px;
+  margin-top: auto;
+}
+
+.portal-footer-inner {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.portal-footer-inner a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.portal-footer-inner a:hover {
+  color: var(--ink-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .mobile-menu-btn {
