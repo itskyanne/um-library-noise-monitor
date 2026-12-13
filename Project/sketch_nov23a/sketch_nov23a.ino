@@ -85,6 +85,8 @@ int minQuorum              = 3;    // Synced from Room Policy (1=Testing, 3=Stan
 int maxStrikes             = 3;    // Synced from Room Policy (1..5)
 int strikeCooldownSec      = 10;   // Synced from Room Policy (5..30s)
 
+String activeProfileName   = "Group Discussion";
+bool hasInitialSync        = false;
 String sessionStatus       = "available"; // "available", "pending", or "active"
 bool pairingActive         = false;
 String pairingTarget       = "";
@@ -218,6 +220,13 @@ void playLoudWarning() {
   tone(BUZZER_PIN, 1400, 300);
 }
 
+void playProfileChanged() {
+  // Crisp 2-tone confirmation chime when Librarian activates or adjusts a Noise Profile
+  tone(BUZZER_PIN, 1200, 90);
+  delay(110);
+  tone(BUZZER_PIN, 1700, 140);
+}
+
 // ================= JSON PARSING HELPER FOR BI-DIRECTIONAL SYNC =================
 int extractJsonInt(const String &payload, const String &key, int fallback) {
   String pattern = "\"" + key + "\":";
@@ -246,6 +255,9 @@ bool extractJsonBool(const String &payload, const String &key, bool fallback) {
 void applyBackendSync(const String &payload) {
   if (payload.indexOf("\"rawThreshold\":") == -1) return;
 
+  String prevProfile = activeProfileName;
+  float prevDb = thresholdDb;
+
   int newThreshold = extractJsonInt(payload, "rawThreshold", noiseThreshold);
   if (newThreshold >= 50 && newThreshold <= 3900 && newThreshold != noiseThreshold) {
     noiseThreshold = newThreshold;
@@ -258,6 +270,22 @@ void applyBackendSync(const String &payload) {
     float newDb = payload.substring(dbIdx + 14).toFloat();
     if (newDb >= 40.0 && newDb <= 100.0) thresholdDb = newDb;
   }
+
+  String newProfile = extractJsonString(payload, "profileName", activeProfileName);
+  if (newProfile.length() > 0) activeProfileName = newProfile;
+
+  // Notify with Buzzer + LCD whenever the Librarian switches or adjusts a Noise Profile
+  bool profileChanged = (activeProfileName != prevProfile) || (fabs(thresholdDb - prevDb) >= 0.4);
+  if (hasInitialSync && profileChanged) {
+    Serial.print(">>> [PROFILE UPDATED] ");
+    Serial.print(activeProfileName);
+    Serial.print(" | Limit: ");
+    Serial.print(thresholdDb, 1);
+    Serial.println(" dB");
+    showLcdMessage(activeProfileName, "Limit: " + String(thresholdDb, 1) + " dB", 3000);
+    playProfileChanged();
+  }
+  hasInitialSync = true;
 
   int newSustained = extractJsonInt(payload, "sustainedCount", sustainedCount);
   if (newSustained >= 5 && newSustained <= 60) sustainedCount = newSustained;
@@ -744,7 +772,7 @@ void loop() {
   // -------------------------------------------------------------
   unsigned long cooldownMs = (unsigned long)strikeCooldownSec * 1000UL;
   bool cooldownReady = (lastStrikeMillis == 0) || (millis() - lastStrikeMillis >= cooldownMs);
-  int triggerCount = min(sustainedCount, 5); // ~0.25s of loud sound triggers promptly without false pops
+  int triggerCount = 2; // 2 x 50ms (~0.1s) so ESP32 beeps & shows TOO LOUD in sync with the website!
 
   if (loudCounter >= triggerCount) {
     if (sessionStatus == "active" && cooldownReady) {
@@ -771,12 +799,16 @@ void loop() {
       // Push immediate strike event to backend & sync updated room state
       sendTelemetryToBackend(true);
     } else if (sessionStatus != "active" && millis() >= alarmEndTime) {
-      // Room is empty / waiting for quorum: still alert with Red LED + Buzzer (no strike issued)
+      // Room is empty / waiting for quorum: still alert with Red LED + LCD + Buzzer (no strike issued)
       alarmEndTime = millis() + 3000;
       digitalWrite(LED_GREEN, LOW);
       digitalWrite(LED_RED, HIGH);
-      Serial.println("\n>>> [NOISE WARNING] Loud room detected (No active session -> no strike)");
-      showLcdMessage("!! TOO LOUD !!", "Quiet Please!", 2500);
+      Serial.print("\n>>> [NOISE WARNING] ");
+      Serial.print(latestDB, 1);
+      Serial.print(" dB >= ");
+      Serial.print(thresholdDb, 1);
+      Serial.println(" dB (No active session -> warning beep only)");
+      showLcdMessage("!! TOO LOUD !!", String(latestDB, 1) + "dB > " + String(thresholdDb, 1) + "dB", 2500);
       playLoudWarning();
     }
     loudCounter = 0;
