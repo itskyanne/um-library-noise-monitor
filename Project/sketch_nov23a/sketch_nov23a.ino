@@ -744,8 +744,9 @@ void loop() {
   // -------------------------------------------------------------
   unsigned long cooldownMs = (unsigned long)strikeCooldownSec * 1000UL;
   bool cooldownReady = (lastStrikeMillis == 0) || (millis() - lastStrikeMillis >= cooldownMs);
+  int triggerCount = min(sustainedCount, 5); // ~0.25s of loud sound triggers promptly without false pops
 
-  if (loudCounter >= sustainedCount) {
+  if (loudCounter >= triggerCount) {
     if (sessionStatus == "active" && cooldownReady) {
       alarmEndTime = millis() + 3000;
       lastStrikeMillis = millis();
