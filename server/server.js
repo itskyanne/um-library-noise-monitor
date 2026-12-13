@@ -7,7 +7,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+app.use('/api', (req, res, next) => {
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return origJson(body);
+  };
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Ensure Cloud Firestore / Local DB is fresh before every API call (essential for Vercel Serverless)

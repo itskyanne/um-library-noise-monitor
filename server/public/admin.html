@@ -605,6 +605,57 @@
     </div>
   </div>
 
+  <!-- Focused Card Binding Tap Modal -->
+  <div id="binding-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="binding-modal-title">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <!-- Waiting State -->
+      <div id="binding-state-waiting" class="binding-modal-body">
+        <div class="binding-icon-circle pulsing" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <h2 id="binding-modal-title" style="margin: 0; font-size: 20px; font-weight: 700; color: var(--ink-strong);">Waiting for RFID Card Tap...</h2>
+        <p style="margin: 0; font-size: 13.5px; color: var(--ink-secondary);">Ask the student to tap their physical RFID card on the ESP32 reader.</p>
+
+        <div class="binding-student-box">
+          <div class="metric-label">Target Student</div>
+          <strong id="bind-target-name" style="font-size: 15px; color: var(--ink-strong);">—</strong>
+          <div class="metric-note mono" id="bind-target-id">ID: —</div>
+          <div class="metric-note" id="bind-target-academic">—</div>
+        </div>
+
+        <div id="binding-error-box" class="notice notice-danger" style="display: none; width: 100%; text-align: left;"></div>
+
+        <div style="width: 100%; margin-top: 4px;">
+          <button type="button" class="btn btn-danger btn-full" onclick="cancelPairing()">Cancel Binding</button>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div id="binding-state-success" class="binding-modal-body" style="display: none;">
+        <div class="binding-icon-circle success" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--ink-strong);">Card Linked Successfully!</h2>
+        <p style="margin: 0; font-size: 13.5px; color: var(--ink-secondary);">The physical RFID card is now bound and ready for Collaboration Room 1.</p>
+
+        <div class="binding-student-box">
+          <div class="metric-label">Linked Profile</div>
+          <strong id="bind-success-name" style="font-size: 15px; color: var(--ink-strong);">—</strong>
+          <div class="metric-note mono" id="bind-success-uid">Masked UID: ****0000</div>
+        </div>
+
+        <div style="width: 100%; margin-top: 4px;">
+          <button type="button" class="btn btn-primary btn-full" onclick="closeBindingModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1275,13 +1326,66 @@
       if (res.ok) { showToast('Room Session ended and cleared'); syncOverview(); }
     }
 
+    let activeBindingReqId = null;
+    let bindingStartedLogId = null;
+
+    function openBindingModal(req) {
+      activeBindingReqId = req.id;
+      bindingStartedLogId = (state.logs[0] && state.logs[0].id) || null;
+      document.getElementById('bind-target-name').textContent = req.name || 'Student';
+      document.getElementById('bind-target-id').textContent = `UM Student ID: ${req.studentId || '—'}`;
+      const acad = [req.college, req.program, req.year].filter(Boolean).join(' · ') || req.email || '';
+      document.getElementById('bind-target-academic').textContent = acad;
+      document.getElementById('binding-error-box').style.display = 'none';
+      document.getElementById('binding-state-waiting').style.display = 'flex';
+      document.getElementById('binding-state-success').style.display = 'none';
+      document.getElementById('binding-modal').classList.add('open');
+    }
+
+    function closeBindingModal() {
+      activeBindingReqId = null;
+      document.getElementById('binding-modal').classList.remove('open');
+    }
+
+    function updateBindingModalState() {
+      if (!activeBindingReqId) return;
+      const req = state.requests.find(r => r.id === activeBindingReqId);
+      const pairingActive = Boolean(state.roomState && state.roomState.pairingMode && state.roomState.pairingMode.active);
+
+      if (req && req.status === 'bound' && !pairingActive) {
+        const uid = req.pairedUid || '';
+        const masked = uid.length > 4 ? '****' + uid.slice(-4) : (uid || '****');
+        document.getElementById('bind-success-name').textContent = req.name || 'Student';
+        document.getElementById('bind-success-uid').textContent = `Masked Card UID: ${masked}`;
+        document.getElementById('binding-state-waiting').style.display = 'none';
+        document.getElementById('binding-state-success').style.display = 'flex';
+        if (soundAlertsEnabled) playAlertChime(false);
+        activeBindingReqId = null; // Stay open on success screen until Done is clicked
+        return;
+      }
+
+      // Check for a new PAIRING_FAILED log while modal is waiting
+      const newestLog = state.logs[0];
+      if (newestLog && newestLog.id !== bindingStartedLogId && newestLog.type === 'PAIRING_FAILED') {
+        const errBox = document.getElementById('binding-error-box');
+        errBox.textContent = newestLog.details || 'This RFID card is already linked to another student. Please tap a different card.';
+        errBox.style.display = 'flex';
+      }
+    }
+
     async function startPairing(reqId) {
+      const req = state.requests.find(r => r.id === reqId);
       const res = await fetch(`/api/admin/requests/${reqId}/start-pairing`, { method: 'POST' });
-      if (res.ok) { showToast('Binding Tap active — tap the RFID card on the ESP32'); syncOverview(); }
+      if (res.ok) {
+        if (req) openBindingModal(req);
+        showToast('Binding Tap active — tap the RFID card on the ESP32');
+        syncOverview();
+      }
     }
 
     async function cancelPairing() {
       await fetch('/api/admin/cancel-pairing', { method: 'POST' });
+      closeBindingModal();
       showToast('Binding Tap cancelled');
       syncOverview();
     }
@@ -1480,6 +1584,7 @@
         }
 
         renderAll();
+        updateBindingModalState();
 
         if (Date.now() - lastSliderTouch < 2500) {
           document.getElementById('threshold-slider').value = prevThreshold;

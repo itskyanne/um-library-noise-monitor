@@ -1989,3 +1989,59 @@ tr:last-child td { border-bottom: none; }
     width: auto !important;
   }
 }
+
+/* ================= BINDING TAP MODAL ================= */
+@keyframes rfidPulse {
+  0% { box-shadow: 0 0 0 0 rgba(122, 19, 21, 0.36); transform: scale(1); }
+  70% { box-shadow: 0 0 0 18px rgba(122, 19, 21, 0); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 rgba(122, 19, 21, 0); transform: scale(1); }
+}
+
+.binding-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 8px 4px 4px;
+}
+
+.binding-icon-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--maroon-soft);
+  color: var(--maroon);
+  border: 2px solid var(--maroon-border);
+}
+
+.binding-icon-circle.pulsing {
+  animation: rfidPulse 1.8s ease-out infinite;
+}
+
+.binding-icon-circle.success {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-border);
+  animation: none;
+}
+
+.binding-student-box {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binding-icon-circle.pulsing {
+    animation: none !important;
+  }
+}
