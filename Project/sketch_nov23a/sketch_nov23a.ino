@@ -85,6 +85,12 @@ int minQuorum              = 3;    // Synced from Room Policy (1=Testing, 3=Stan
 int maxStrikes             = 3;    // Synced from Room Policy (1..5)
 int strikeCooldownSec      = 10;   // Synced from Room Policy (5..30s)
 
+// FreeRTOS Dual-Core Sync (Core 0 = Background HTTPS Telemetry, Core 1 = Fast RFID + Mic + LCD)
+SemaphoreHandle_t httpsMutex         = NULL;
+volatile bool rfidTapInProgress      = false;
+volatile bool pendingProfileAlert    = false;
+volatile bool pendingStrikeTelemetry = false;
+
 String activeProfileName   = "Group Discussion";
 bool hasInitialSync        = false;
 String sessionStatus       = "available"; // "available", "pending", or "active"
@@ -274,7 +280,7 @@ void applyBackendSync(const String &payload) {
   String newProfile = extractJsonString(payload, "profileName", activeProfileName);
   if (newProfile.length() > 0) activeProfileName = newProfile;
 
-  // Notify with Buzzer + LCD whenever the Librarian switches or adjusts a Noise Profile
+  // Flag Core 1 to play Buzzer + show LCD notification safely on the I2C bus
   bool profileChanged = (activeProfileName != prevProfile) || (fabs(thresholdDb - prevDb) >= 0.4);
   if (hasInitialSync && profileChanged) {
     Serial.print(">>> [PROFILE UPDATED] ");
@@ -282,8 +288,7 @@ void applyBackendSync(const String &payload) {
     Serial.print(" | Limit: ");
     Serial.print(thresholdDb, 1);
     Serial.println(" dB");
-    showLcdMessage(activeProfileName, "Limit: " + String(thresholdDb, 1) + " dB", 3000);
-    playProfileChanged();
+    pendingProfileAlert = true;
   }
   hasInitialSync = true;
 
@@ -308,10 +313,13 @@ void applyBackendSync(const String &payload) {
 
 // ================= HTTP BACKEND COMMUNICATION =================
 
-// Send Tapped RFID Card to Backend API
+// Send Tapped RFID Card to Backend API (Mutex-guarded against Core 0 telemetry)
 bool sendCardTapToBackend(String cardUID, String &actionOut, String &studentNameOut, int &strikesOut, int &occupantsOut) {
   if (WiFi.status() != WL_CONNECTED) return false;
   if (millis() < backendOfflineUntil) return false; // Skip immediately if backend was just unreachable
+
+  bool locked = (httpsMutex != NULL) && (xSemaphoreTake(httpsMutex, pdMS_TO_TICKS(5000)) == pdTRUE);
+  if (httpsMutex != NULL && !locked) return false;
 
   WiFiClientSecure secureClient;
   secureClient.setInsecure(); // Allows clean HTTPS POST to Vercel without manual root-CA expiry
@@ -335,26 +343,29 @@ bool sendCardTapToBackend(String cardUID, String &actionOut, String &studentName
     backendOfflineUntil = millis() + 5000;
   }
 
+  bool ok = false;
   if (httpCode == 200) {
     String payload = http.getString();
-    http.end();
-
     actionOut      = extractJsonString(payload, "action", "");
     studentNameOut = extractJsonString(payload, "studentName", "");
     strikesOut     = extractJsonInt(payload, "strikes", 0);
     occupantsOut   = extractJsonInt(payload, "occupantsCount", currentOccupantCount);
     applyBackendSync(payload);
-    return true;
+    ok = true;
   }
 
   http.end();
-  return false;
+  if (locked) xSemaphoreGive(httpsMutex);
+  return ok;
 }
 
 // Push Real-Time Telemetry to Backend API & pull updated Noise Profile + Room Policy
 void sendTelemetryToBackend(bool strikeEvent = false) {
   if (WiFi.status() != WL_CONNECTED) return;
-  if (!strikeEvent && millis() < backendOfflineUntil) return; // Brief cooldown if server failed
+  if (!strikeEvent && (rfidTapInProgress || millis() < backendOfflineUntil)) return;
+
+  bool locked = (httpsMutex != NULL) && (xSemaphoreTake(httpsMutex, pdMS_TO_TICKS(500)) == pdTRUE);
+  if (httpsMutex != NULL && !locked) return; // Yield immediately if an RFID tap is using HTTPS
 
   WiFiClientSecure secureClient;
   secureClient.setInsecure();
@@ -366,7 +377,9 @@ void sendTelemetryToBackend(bool strikeEvent = false) {
   http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
 
-  String noiseText = (latestPeakToPeak > noiseThreshold) ? "Loud" : ((latestPeakToPeak > noiseThreshold * 0.7) ? "Moderate" : "Quiet");
+  String noiseText = (latestDB >= thresholdDb || latestPeakToPeak > noiseThreshold)
+    ? "Loud"
+    : ((latestDB >= thresholdDb - 7.0) ? "Moderate" : "Quiet");
 
   String jsonBody = "{";
   jsonBody += "\"decibels\":" + String(latestDB, 1) + ",";
@@ -391,6 +404,38 @@ void sendTelemetryToBackend(bool strikeEvent = false) {
     }
   }
   http.end();
+  if (locked) xSemaphoreGive(httpsMutex);
+}
+
+// Background FreeRTOS Task on Core 0: handles periodic HTTPS telemetry & Wi-Fi reconnect
+// so Core 1 (RFID scanning, Mic sampling, LEDs, Buzzer, LCD) stays 100% instant & non-blocking!
+void telemetryTask(void *pvParameters) {
+  (void)pvParameters;
+  unsigned long lastPeriodicPush = 0;
+
+  for (;;) {
+    // 1. Auto-Reconnect Wi-Fi every 15s if disconnected
+    if (WiFi.status() != WL_CONNECTED && millis() - lastWifiRetryTime >= 15000) {
+      lastWifiRetryTime = millis();
+      Serial.print(">>> [WIFI] Reconnecting to ");
+      Serial.println(WIFI_SSID);
+      WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    }
+
+    // 2. Immediate Strike Telemetry OR Periodic 5-Second Telemetry
+    if (!rfidTapInProgress && WiFi.status() == WL_CONNECTED) {
+      if (pendingStrikeTelemetry) {
+        pendingStrikeTelemetry = false;
+        sendTelemetryToBackend(true);
+        lastPeriodicPush = millis();
+      } else if (millis() - lastPeriodicPush >= 5000) {
+        lastPeriodicPush = millis();
+        sendTelemetryToBackend(false);
+      }
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(150)); // Yield cleanly to Core 0 Wi-Fi/IDLE tasks
+  }
 }
 
 // ================= EMBEDDED WEB DASHBOARD (OFFLINE FALLBACK) =================
@@ -586,6 +631,18 @@ void setup() {
   server.on("/api/reset", handleReset);
   server.begin();
 
+  // 5. Launch Background HTTPS Telemetry Task on Core 0 (keeps Core 1 RFID & Mic instant)
+  httpsMutex = xSemaphoreCreateMutex();
+  xTaskCreatePinnedToCore(
+    telemetryTask,   // Task function
+    "TelemetryTask", // Name
+    8192,            // Stack size (8 KB for WiFiClientSecure TLS)
+    NULL,            // Parameter
+    1,               // Priority
+    NULL,            // Task handle
+    0                // Pin to Core 0 (loop() runs on Core 1)
+  );
+
   // Startup indication
   digitalWrite(LED_GREEN, HIGH);
   digitalWrite(LED_RED, HIGH);
@@ -595,14 +652,27 @@ void setup() {
   digitalWrite(LED_RED, LOW);
 }
 
-// ================= MAIN LOOP =================
+// ================= MAIN LOOP (CORE 1: FAST RFID, MIC, LED, BUZZER, LCD) =================
 void loop() {
   server.handleClient();
 
+  // Safe Core 1 handling for Noise Profile updates received from Core 0
+  if (pendingProfileAlert) {
+    pendingProfileAlert = false;
+    showLcdMessage(activeProfileName, "Limit: " + String(thresholdDb, 1) + " dB", 3000);
+    playProfileChanged();
+  }
+
   // -------------------------------------------------------------
-  // 1. RFID Card Scan & Access Control
+  // 1. RFID Card Scan & Access Control (< 50ms Instant Local Feedback)
   // -------------------------------------------------------------
   if (mfrc522.PICC_IsNewCardPresent() && mfrc522.PICC_ReadCardSerial()) {
+    rfidTapInProgress = true;
+
+    // Instant < 50ms tactile confirmation BEFORE HTTPS network round-trip
+    tone(BUZZER_PIN, 1800, 40);
+    showLcdMessage("Reading Card...", "Please wait...", 4000);
+
     String cardUID = "";
     for (byte i = 0; i < mfrc522.uid.size; i++) {
       cardUID += String(mfrc522.uid.uidByte[i] < 0x10 ? "0" : "");
@@ -620,6 +690,7 @@ void loop() {
 
     // Try communicating with Node.js Backend API
     bool backendSuccess = sendCardTapToBackend(cardUID, action, studentName, strikes, backendOccupants);
+    rfidTapInProgress = false;
 
     if (backendSuccess) {
       Serial.print(">>> Backend Action: ");
@@ -720,7 +791,8 @@ void loop() {
     }
 
     mfrc522.PICC_HaltA();
-    delay(500); // Debounce
+    mfrc522.PCD_StopCrypto1();
+    delay(250); // Snappy debounce for consecutive 3-4 student group taps
   }
 
   // -------------------------------------------------------------
@@ -796,8 +868,8 @@ void loop() {
       // Audio alarm
       playLoudWarning();
 
-      // Push immediate strike event to backend & sync updated room state
-      sendTelemetryToBackend(true);
+      // Flag Core 0 to push immediate strike event to backend without blocking Core 1
+      pendingStrikeTelemetry = true;
     } else if (sessionStatus != "active" && millis() >= alarmEndTime) {
       // Room is empty / waiting for quorum: still alert with Red LED + LCD + Buzzer (no strike issued)
       alarmEndTime = millis() + 3000;
@@ -825,21 +897,6 @@ void loop() {
   if (millis() - lastLcdRefresh >= 500) {
     lastLcdRefresh = millis();
     updateLcdLiveScreen();
-  }
-
-  // -------------------------------------------------------------
-  // 6. Auto-Reconnect Wi-Fi (Every 15s if disconnected) & Telemetry Push (Every 3s)
-  // -------------------------------------------------------------
-  if (WiFi.status() != WL_CONNECTED && millis() - lastWifiRetryTime >= 15000) {
-    lastWifiRetryTime = millis();
-    Serial.print(">>> [WIFI] Reconnecting to ");
-    Serial.println(WIFI_SSID);
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  }
-
-  if (millis() - lastTelemetryTime >= 4000) {
-    lastTelemetryTime = millis();
-    sendTelemetryToBackend();
   }
 
   delay(10);
