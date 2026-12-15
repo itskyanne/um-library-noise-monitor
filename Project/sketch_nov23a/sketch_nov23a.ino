@@ -42,8 +42,8 @@
 
 // ================= USER WI-FI & BACKEND SETTINGS =================
 // Configured with your Wi-Fi credentials:
-const char* WIFI_SSID          = "Yetti";
-const char* WIFI_PASSWORD      = "Blk23Lot13";
+const char* WIFI_SSID          = "YOUR_WIFI_SSID";
+const char* WIFI_PASSWORD      = "YOUR_WIFI_PASSWORD";
 
 // Deployed Production Backend URL on Vercel (HTTPS + Cloud Firestore)
 // Works from ANY Wi-Fi or phone hotspot — no local laptop IP needed!
